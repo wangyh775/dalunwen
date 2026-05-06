@@ -1,0 +1,13 @@
+/* 全局正文行高（覆盖 Bootstrap 默认 1.6） */
+body, .quarto-body, .content {
+  line-height: 1.8;  /* 推荐 1.5~2.0，1.8 为中文长文舒适区间 */
+  text-align: justify;  /* 两端对齐 */
+}
+
+/* 隔离控制：避免代码/公式/表格被全局行高撑开 */
+pre, code {
+  line-height: 1.5;
+}
+li, td, th, figcaption {
+  line-height: 1.6;
+}

@@ -1,0 +1,40 @@
+language:
+  ui:
+    chapter_name: "第"
+    appendix_name: "附录"
+    section_name: "节"
+  crossref:
+    fig_title: "图"
+    tbl_title: "表"
+    eq_title: "公式"
+    lst_title: "代码"
+    thm_title: "定理"
+    lem_title: "引理"
+    cor_title: "推论"
+    prp_title: "命题"
+    def_title: "定义"
+    exm_title: "例"
+    fig_prefix: "图"
+    tbl_prefix: "表"
+    eq_prefix: "公式"
+    lst_prefix: "代码"
+    sec_prefix: "节"
+  bibliography:
+    title: "参考文献"
+    location: "参考文献"
+  abstract:
+    title: "摘要"
+  keywords:
+    title: "关键词"
+  toc:
+    title: "目录"
+  download:
+    title: "下载"
+  other:
+    in: "收录于"
+    and: "和"
+    by: "作者"
+    cited: "引用"
+    version: "版本"
+    last_updated: "最后更新"
+    license: "许可协议"

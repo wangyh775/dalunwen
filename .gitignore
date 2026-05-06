@@ -1,0 +1,11 @@
+_book/
+.quarto/
+.history/
+site_libs/
+ref.bib
+/.quarto/
+build/
+
+**/*.quarto_ipynb
+
+/.luarc.json
