@@ -1,5 +1,3 @@
 # Introduction
 
-This is a book created from markdown and executable code.
 
-See for additional discussion of literate programming.

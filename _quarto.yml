@@ -10,12 +10,8 @@ book:
     - index.qmd
     - chapter1-introduction.qmd
     - chapter2-system-design.qmd
-    - chapter3-mpc-temperature.qmd
-    - chapter4-vibration-suppression.qmd
-    - chapter5-extrusion-control.qmd
-    - chapter6-integration-test.qmd
     - chapter7-conclusion.qmd
-    - references.qmd
+#    - references.qmd
 
 
 format:
@@ -23,23 +19,19 @@ format:
     theme: Cosmo
     citations-hover: true
     toc: true
-    #number-sections: true
+    number-sections: false
     self-contained: true # 将图片嵌入 HTML，方便单文件分享
     css: style/styles.css
   
   docx:
     #toc: true
     #number-sections: true
-    highlight-style: github
+    #highlight-style: github
     reference-doc: style/template.docx
-    fig-width: 6.5
-    fig-height: 4.5
-    dpi: 300
-    prefer-html: false
-    filters:
-      - style/docx-custom.lua
+    #prefer-html: false
 
 lang: zh-CN
-bibliography: ref.bib
+bibliography: d:/references.bib
 csl: style/GB-T-7714—2025.csl
 link-citations: true
+reference-location: block
