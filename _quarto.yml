@@ -8,11 +8,14 @@ book:
   date: "2026年4月"
   chapters:
     - index.qmd
-    - chapter1-introduction.qmd
-    - chapter2-system-design.qmd
-    - chapter7-conclusion.qmd
-#    - references.qmd
-
+    - docs/chapter1-introduction.qmd
+    - docs/chapter2-system-design.qmd
+    # - docs/chapter3-mpc-temperature.qmd
+    # - docs/chapter4-vibration-suppression.qmd
+    # - docs/chapter5-extrusion-control.qmd
+    # - docs/chapter6-integration-test.qmd
+    - docs/chapter7-conclusion.qmd
+    # - docs/references.qmd
 
 format:
   html:
@@ -20,18 +23,14 @@ format:
     citations-hover: true
     toc: true
     number-sections: false
-    self-contained: true # 将图片嵌入 HTML，方便单文件分享
+    self-contained: true
     css: style/styles.css
-  
+
   docx:
-    #toc: true
-    #number-sections: true
-    #highlight-style: github
     reference-doc: style/template.docx
-    #prefer-html: false
 
 lang: zh-CN
-bibliography: d:/references.bib
+bibliography: references.bib
 csl: style/GB-T-7714—2025.csl
 link-citations: true
 reference-location: block

@@ -1,190 +1,62 @@
-# QMD + Word 论文写作工作流
+# 高温FFF 3D打印机控制系统研究 —— 硕士论文项目
 
-## 文件说明
+基于 Quarto book 的硕士论文写作项目，研究高温 FFF（Fused Filament Fabrication）3D 打印机的控制系统设计。
 
-| 文件 | 说明 |
-|------|------|
-| `thesis-reference.docx` | **修复后的 Pandoc Reference Doc**，样式 ID 与学校模板一致，移除了自动编号 |
-| `thesis.qmd` | 示例论文 QMD 文件 |
-| `build.bat` | 一键导出脚本 |
-| `大论文模板.docx` | 学校原始模板（保留封面、声明、目录等前置页） |
-
-## 核心问题解决方案
-
-### 问题 1：样式 ID 不匹配
-**原因**：学校模板 Heading 1 样式 ID = `1`，你的模板 Heading 1 样式 ID = `10`
-
-**解决**：将 `template.docx` 的 Heading 样式 ID 修改为与学校模板一致
-- Heading 1: `10` → `1`
-- Heading 2: `2` (不变)
-- Heading 3: `3` (不变)
-- Heading 4: `4` (不变)
-- Heading 5: `5` (不变)
-- Heading 6: `6` (不变)
-
-### 问题 2：重复编号
-**原因**：你的模板中 Heading 样式绑定了 Word 多级列表 (`<w:numPr>`)，Quarto 导出时又会添加 Markdown 编号
-
-**解决**：
-1. 移除 Heading 样式中的 `<w:numPr>` 自动编号绑定
-2. QMD 中设置 `number-sections: false`
-3. 在 Word 中使用学校模板的自动编号功能
-
-### 问题 3：粘贴后样式错乱
-**解决**：样式 ID 一致后，粘贴时选择"保留源格式"或"合并格式"
-
-## 使用步骤
-
-### 1. 准备工作
-确保已安装：
-- [Quarto](https://quarto.org/docs/get-started/)
-- Microsoft Word
-
-### 2. 编写论文
-编辑 `thesis.qmd` 文件：
-
-```markdown
-# 绪论
-
-## 研究背景
-
-正文内容...
-
-### 三级标题
-
-更多内容...
-```
-
-**注意**：
-- 不要在标题前加数字（如"1 绪论"），Word 会自动编号
-- 使用 `{#sec-xxx}` 添加锚点用于交叉引用
-- 公式用 `$$...$$ {#eq-xxx}`，表格用 `: 表名 {#tbl-xxx}`，图片用 `![说明](路径){#fig-xxx}`
-
-### 3. 导出 Word
-双击运行 `build.bat`，或命令行执行：
+## 快速开始
 
 ```bash
-quarto render thesis.qmd --to docx
+# 预览整篇论文
+quarto preview
+
+# 渲染 HTML 输出
+quarto render --to html
+
+# 渲染 DOCX 输出
+quarto render --to docx
+
+# 单章独立预览
+quarto render docs/chapter2-system-design.qmd --to html
 ```
 
-### 4. 合并到学校模板
-1. 打开 `大论文模板.docx`
-2. 删除正文部分（从"绪论"开始的所有内容）
-3. 打开导出的 `thesis.docx`
-4. **全选** → **复制**
-5. 回到学校模板，在"绪论"位置**粘贴**
-6. 粘贴时选择：**保留源格式** 或 **合并格式**
+## 项目结构
 
-### 5. 完善格式
-1. **更新目录**：右键目录 → 更新域 → 更新整个目录
-2. **检查编号**：确保章节编号连续正确
-3. **检查页眉页脚**：确保页码、页眉文字正确
-4. **添加图表题注**：在 Word 中为图表添加题注（图 1-1、表 1-1 等）
+| 目录           | 用途                                                  |
+| -------------- | ----------------------------------------------------- |
+| `docs/`        | 论文章节 `.qmd` 文件                                  |
+| `fig/`         | 论文图片，按章节目录组织                              |
+| `literature/`  | 文献翻译、阅读笔记、原版 PDF                          |
+| `data/`        | 实验数据（CSV 等）                                    |
+| `scripts/`     | 辅助脚本（DOCX 工具、质量检查）                       |
+| `style/`       | Quarto 渲染样式（CSS、CSL、Lua 过滤器、Word 模板）    |
+| `temp/`        | 临时文件                                              |
+| `build/`       | 构建输出（自动生成）                                  |
 
-## QMD 写作技巧
+## 学校模板合并流程
 
-### 交叉引用
-```markdown
-如 @sec-intro 所述，公式 @eq-emc2 展示了...
+```bash
+# 1. 渲染 DOCX
+quarto render --to docx
 
-$$
-E = mc^2
-$$ {#eq-emc2}
+# 2. 将生成的 Lunwen.docx 合并到学校模板
+python scripts/docx-tools/merge_thesis.py
+
+# 3. 输出文件：大论文_合并版.docx
 ```
 
-### 图表
-```markdown
-| 列1 | 列2 |
-|:---:|:---:|
-| A | B |
+详细说明见 `docs/MERGE_README.md`。
 
-: 表格标题 {#tbl-example}
+## 章节列表
 
-![图片标题](image.png){#fig-example}
-```
+1. 绪论（`docs/chapter1-introduction.qmd`）
+2. 高温FFF打印机控制系统总体设计（`docs/chapter2-system-design.qmd`）
+3. MPC热端温度控制系统（预留）
+4. Input Shaping振动抑制系统（预留）
+5. 基于压力传感的挤出控制系统（预留）
+6. 系统集成与整机测试（预留）
+7. 总结与展望（`docs/chapter7-conclusion.qmd`）
 
-### 参考文献
-1. 创建 `references.bib` 文件：
-```bibtex
-@article{key2024,
-  title={文章标题},
-  author={作者},
-  journal={期刊名},
-  year={2024}
-}
-```
+## 依赖
 
-2. 在文中引用：`[@key2024]`
-
-3. 下载国标 CSL 文件：
-   - 访问 [Zotero Style Repository](https://www.zotero.org/styles)
-   - 搜索 "GB/T 7714-2015"
-   - 下载 `gb-t-7714-2015-numeric.csl`
-
-## 自定义样式
-
-如需修改样式，编辑 `thesis-reference.docx`：
-1. 在 Word 中打开 `thesis-reference.docx`
-2. 修改样式（右键样式 → 修改）
-3. 保存后重新导出 QMD
-
-**注意**：不要修改样式名称，只修改样式定义！
-
-## 常见问题
-
-### Q1: 导出后中文显示不正常？
-确保 `thesis-reference.docx` 中：
-- 正文样式：中文字体 = 宋体，英文字体 = Times New Roman
-- 标题样式：中文字体 = 黑体
-
-### Q2: 粘贴后格式变了？
-粘贴时选择"保留源格式"，或：
-1. 粘贴后选中所有内容
-2. 清除格式（Ctrl+空格）
-3. 重新应用样式
-
-### Q3: 目录不更新？
-右键目录 → 更新域 → 更新整个目录
-
-### Q4: 页码从封面开始？
-在学校模板中设置分节符，正文部分重新设置页码格式
-
-## 工作流程图
-
-```
-┌─────────────────┐
-│  编辑 thesis.qmd │
-│  (Markdown写作)  │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ 运行 build.bat  │
-│ 或 quarto render│
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ 生成 thesis.docx│
-│ (带正确样式)     │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ 复制内容        │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ 粘贴到学校模板  │
-│ (保留源格式)    │
-└────────┬────────┘
-         │
-         ▼
-┌─────────────────┐
-│ Word中完善格式  │
-│ - 更新目录      │
-│ - 检查页眉页脚  │
-│ - 添加图表题注  │
-└─────────────────┘
-```
+- [Quarto](https://quarto.org/) >= 1.9
+- Python + `python-docx`（Word 后处理）
+- conda 环境 `quarto-env`

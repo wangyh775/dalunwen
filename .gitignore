@@ -1,11 +1,20 @@
+# Quarto 生成产物
 _book/
 .quarto/
-.history/
-site_libs/
-ref.bib
-/.quarto/
 build/
-
 **/*.quarto_ipynb
 
+# 编辑器配置
+.history/
 /.luarc.json
+
+# 本地参考文献备份（已入库为 references.bib）
+ref.bib
+
+# 文献原文（体积大，不入库）
+literature/PDF/
+
+# 临时文件
+temp/
+
+/.quarto/
