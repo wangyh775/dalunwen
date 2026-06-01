@@ -43,7 +43,7 @@ python scripts/docx-tools/merge_thesis.py
 # 3. 输出文件：大论文_合并版.docx
 ```
 
-详细说明见 `docs/MERGE_README.md`。
+详细说明见 `docs/guides/MERGE_README.md`。
 
 ## 章节列表
 

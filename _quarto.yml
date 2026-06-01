@@ -30,7 +30,7 @@ format:
     reference-doc: style/template.docx
 
 lang: zh-CN
-bibliography: references.bib
+bibliography: D:/DJTU/references.bib
 csl: style/GB-T-7714—2025.csl
 link-citations: true
 reference-location: block

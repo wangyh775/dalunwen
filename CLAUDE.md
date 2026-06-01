@@ -87,7 +87,7 @@ Quarto book 模式，`_quarto.yml` 定义章节顺序、输出格式、参考文
 
 ### 3. DOCX 导出定制
 
-DOCX 配置在 `_quarto.yml`（`reference-doc`、`filters`）。`style/docx-custom.lua` 解包单单元格表格以减少"容器表格"问题。排障文档：`docs/DOCX-FIX-GUIDE.md`、`docs/DOCX-CONTAINER-FIX.md`。
+DOCX 配置在 `_quarto.yml`（`reference-doc`、`filters`）。`style/docx-custom.lua` 解包单单元格表格以减少"容器表格"问题。排障文档：`docs/guides/DOCX-FIX-GUIDE.md`、`docs/guides/DOCX-CONTAINER-FIX.md`。
 
 ### 4. 内容按技术子系统组织
 
@@ -104,7 +104,108 @@ DOCX 配置在 `_quarto.yml`（`reference-doc`、`filters`）。`style/docx-cust
 - `scripts/docx-tools/inspect_docs.py` —— 检查段落样式、分节边界
 - `scripts/docx-tools/merge_thesis.py` —— 基于正文起始标记插入 + 样式名称映射
 
-修改模板路径或样式映射前，先阅读 `docs/MERGE_README.md`。
+修改模板路径或样式映射前，先阅读 `docs/guides/MERGE_README.md`。
+
+## 工作流程规则
+
+- **优先检查可用技能**：在开始任何用户交付的工作之前，必须先检查是否有可用的、合适的技能（Skill）或 MCP 工具。如果存在与任务相关的技能或 MCP，应优先使用它们完成任务，而非手动实现
+
+## 命名规范
+
+- **Python 脚本/目录**：小写英文 + 下划线（`my_script/`、`check_*.py`）
+- **QMD 文档**：中划线分隔的英文（`chapter2-system-design.qmd`）
+- **文献翻译**：`作者_年份_中文简称_论文翻译.qmd`
+- **图片**：中文或英文描述性名称均可
+- **测试文件**：`test_功能描述.py`
+
+## 新文件添加指南
+
+| 用户说 | 放在哪里 | 命名规则 |
+|--------|----------|----------|
+| "写一篇新章节/论文" | `docs/` | 中划线分隔英文 |
+| "翻译一篇文献" | `literature/translations/` | `作者_年份_中文简称_论文翻译.qmd` |
+| "加一张重要图片" | `fig/` + 对应章节目录 | 描述性名称 |
+| "加重要实验数据" | `data/` + 对应子目录 | 描述性命名 |
+| "加一个辅助脚本" | `scripts/` + 对应子目录 | 描述性名称 |
+| "加一个质量检查" | `scripts/quality-checks/` | `check_*.py` 或 `fix_*.py` |
+| "加一个 DOCX 工具" | `scripts/docx-tools/` | 描述性名称 |
+| "加一篇阅读笔记" | `literature/notes/` | 描述性名称 |
+| "临时调试文件" | `temp/` | 任意，可随时清理 |
+
+## 输出目录规则
+
+- Quarto 输出：`build/`
+- 脚本输出：`build/scripts/`（若有）
+- 临时文件：`temp/`
+
+## 清理规则
+
+- `temp/` 可随时清空
+- `build/` 可随时重新生成
+- `fig/` 需谨慎，存放重要论文图片资源
+- `data/` 需谨慎，存放重要实验数据，由用户手动管理
+
+## 参数外部化
+
+模型参数、实验配置等用外部配置文件管理，不硬编码在脚本中。
+
+## 学术绘图规范
+
+所有 Python 脚本生成的图表必须遵循 SCI 学术出版标准：
+
+- **输出格式**：所有图表必须同时输出 SVG 和 PNG 两种格式。SVG 用于论文排版（无损缩放），PNG 用于预览和嵌入（≥ 300 DPI）。`save_fig` 函数应自动遍历两种格式输出，调用时路径仍以 `.png` 结尾，函数内部自动替换扩展名
+- **全局样式定义**：所有绘图样式（字体、字号、线宽等）必须通过 `plt.rcParams.update()` 或脚本顶部的 `PUB_STYLE` 字典统一定义，禁止在 `set_title()`、`set_xlabel()`、`set_ylabel()`、`legend()`、`tick_params()` 等调用中硬编码 `fontsize` 参数。需要与全局样式有差异的特殊位置（如注释文本框 `ax.text`）才允许显式指定字号
+- **suptitle 字号**：使用 `fontsize=plt.rcParams['axes.titlesize'] + 1` 与全局联动，禁止硬编码
+- **分辨率**：矢量图为主，默认输出 SVG 格式（无损缩放、适合论文排版），`savefig()` 统一使用 `.svg` 扩展名；仅在需要嵌入 PNG 的特殊场景（如幻灯片、网页缩略图）时才输出 PNG（≥ 300 DPI）
+- **背景**：纯白背景，去除图表区浅色阴影、灰色底色和网格线
+- **坐标轴边框**：加粗（linewidth ≥ 1.5），四边完整显示
+- **线条与标记**：使用区分度高的颜色方案与不同标记（Markers），确保黑白打印时可辨识
+- **字体**：统一使用英文学术字体（Times New Roman 或 Arial），字号 ≥ 8 pt
+- **图例**：确保缩小至双栏排版（约 3.5 英寸宽）时依然清晰可读，避免图例遮挡数据
+- **matplotlib 参考配置**：
+
+```python
+import matplotlib.pyplot as plt
+
+PUB_STYLE = {
+    'font.family': 'sans-serif',
+    'font.sans-serif': ['Arial', 'Helvetica', 'SimHei'],
+    'font.size': 11,
+    'axes.labelsize': 12,
+    'axes.titlesize': 13,
+    'xtick.labelsize': 10,
+    'ytick.labelsize': 10,
+    'legend.fontsize': 10,
+    'figure.dpi': 150,
+    'savefig.dpi': 300,
+    'axes.linewidth': 1.0,
+    'xtick.major.width': 0.8,
+    'ytick.major.width': 0.8,
+    'xtick.minor.width': 0.5,
+    'ytick.minor.width': 0.5,
+    'lines.linewidth': 1.2,
+    'lines.markersize': 5,
+    'mathtext.default': 'regular',
+}
+
+def save_fig(fig, path):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    base, _ = os.path.splitext(path)
+    for fmt in ('png', 'svg'):
+        out = f'{base}.{fmt}'
+        fig.savefig(out, format=fmt, bbox_inches='tight')
+        print(f'  Saved: {out}')
+    plt.close(fig)
+```
+
+## 反模式（Anti-Patterns）
+
+- **禁止硬编码参数**：模型参数、实验配置等必须通过外部配置文件加载
+- **禁止硬编码绘图字号**：禁止在 `set_title(fontsize=...)`、`set_xlabel(fontsize=...)`、`legend(fontsize=...)` 等调用中硬编码字号，必须通过全局 `PUB_STYLE` / `plt.rcParams` 统一管理
+- **禁止在 docs/ 放 Python 脚本**：docs/ 仅用于 QMD 文档
+- **禁止在 fig/ 放临时图片**：临时图片放 temp/ 或 build/
+- **禁止在 data/ 放临时/脚本输出数据**：data/ 仅存重要实验数据，由用户手动管理
+- **禁止在 build/ 放源文件**：build/ 仅用于生成输出
 
 ## 约束
 
