@@ -3,18 +3,17 @@ project:
   output-dir: build
 
 book:
-  title: "高温FFF 3D打印机控制系统研究"
+  title: "高温FFF 3D打印机控制系统设计与稳定挤出研究"
   author: "您的姓名"
-  date: "2026年4月"
+  date: "2026年6月"
   chapters:
     - index.qmd
     - docs/chapter1-introduction.qmd
     - docs/chapter2-system-design.qmd
-    # - docs/chapter3-mpc-temperature.qmd
-    # - docs/chapter4-vibration-suppression.qmd
-    # - docs/chapter5-extrusion-control.qmd
-    # - docs/chapter6-integration-test.qmd
-    - docs/chapter7-conclusion.qmd
+    - docs/chapter3-mpc-temperature.qmd
+    - docs/chapter4-extrusion-study.qmd
+    - docs/chapter5-integration-test.qmd
+    - docs/chapter6-conclusion.qmd
     # - docs/references.qmd
 
 format:
@@ -22,7 +21,7 @@ format:
     theme: Cosmo
     citations-hover: true
     toc: true
-    number-sections: false
+    number-sections: true
     self-contained: true
     css: style/styles.css
 
