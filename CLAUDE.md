@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Python 代码默认使用 conda 环境 `quarto-env`
 - 绘图输出优先使用 SVG 格式（矢量图，适合论文插图）
 - 生成论文内容时无需生成章节编号
+- 所有数学公式使用 Markdown 标准格式：行内公式用 `$...$`，独立公式块用 `$$...$$`。禁止使用 LaTeX 的 `\(` `\)` 或 `\[` `\]` 格式
 
 ## 概述
 
@@ -200,6 +201,7 @@ def save_fig(fig, path):
 
 ## 反模式（Anti-Patterns）
 
+- **禁止 LaTeX 公式定界符**：禁止使用 `\(` `\)` 或 `\[` `\]` 格式的公式，统一使用 `$...$`（行内）和 `$$...$$`（独立块）
 - **禁止硬编码参数**：模型参数、实验配置等必须通过外部配置文件加载
 - **禁止硬编码绘图字号**：禁止在 `set_title(fontsize=...)`、`set_xlabel(fontsize=...)`、`legend(fontsize=...)` 等调用中硬编码字号，必须通过全局 `PUB_STYLE` / `plt.rcParams` 统一管理
 - **禁止在 docs/ 放 Python 脚本**：docs/ 仅用于 QMD 文档
