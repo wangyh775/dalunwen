@@ -1,0 +1,209 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 720" width="980" height="720">
+  <style>
+    text { font-family: "Microsoft YaHei", "SimHei", "Courier New", monospace; fill: #0f172a; letter-spacing: 0.03em; }
+    .title-large { font-weight: bold; fill: #0f172a; }
+    .text-secondary { fill: #475569; }
+    .text-accent-blue { fill: #2563eb; }
+    .text-accent-orange { fill: #ea580c; }
+    .text-accent-green { fill: #16a34a; }
+    .grid-line { stroke: #e5e7eb; stroke-width: 0.5; }
+  </style>
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="980" height="720" fill="#ffffff"/>
+  <rect width="980" height="720" fill="url(#grid)" opacity="0.8"/>
+  <!-- Container: 供电系统 -->
+  <rect x="30" y="60" width="180" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 42,60 L 30,60 L 30,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 198,60 L 210,60 L 210,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 30,438 L 30,450 L 42,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 198,450 L 210,450 L 210,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="38" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">供电系统</text>
+  <!-- Node: DR-UPS-BT 不间断电源 -->
+  <rect x="45" y="80" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">DR-UPS-BT 不间断电源</text>
+  <text x="120.0" y="118" text-anchor="middle" font-size="10" fill="#475569">明纬UPS控制器</text>
+  <text x="120.0" y="132" text-anchor="middle" font-size="10" fill="#475569">应急断电保护</text>
+  <!-- Node: 明纬24V开关电源 -->
+  <rect x="45" y="170" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">明纬24V开关电源</text>
+  <text x="120.0" y="208" text-anchor="middle" font-size="10" fill="#475569">24V 14.6A 350W</text>
+  <text x="120.0" y="222" text-anchor="middle" font-size="10" fill="#475569">逻辑供电 加热器供电</text>
+  <!-- Node: 明纬48V开关电源 -->
+  <rect x="45" y="260" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">明纬48V开关电源</text>
+  <text x="120.0" y="298" text-anchor="middle" font-size="10" fill="#475569">48V 10A 480W</text>
+  <text x="120.0" y="312" text-anchor="middle" font-size="10" fill="#475569">步进电机动力供电</text>
+  <!-- Node: 铅酸蓄电池组 -->
+  <rect x="45" y="350" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="370" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">铅酸蓄电池组</text>
+  <text x="120.0" y="388" text-anchor="middle" font-size="10" fill="#475569">24V蓄电池组</text>
+  <text x="120.0" y="402" text-anchor="middle" font-size="10" fill="#475569">异常断电时自动接管</text>
+  <!-- Container: 主控系统 -->
+  <rect x="240" y="60" width="180" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 252,60 L 240,60 L 240,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 408,60 L 420,60 L 420,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 240,438 L 240,450 L 252,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 408,450 L 420,450 L 420,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="248" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">主控系统</text>
+  <!-- Node: RK3588 上位机 -->
+  <rect x="255" y="80" width="150" height="90" rx="2" ry="2" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="330.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">RK3588 上位机</text>
+  <text x="330.0" y="118" text-anchor="middle" font-size="10" fill="#475569">Klipper Host主进程</text>
+  <text x="330.0" y="132" text-anchor="middle" font-size="10" fill="#475569">Web服务器 打印管理</text>
+  <text x="330.0" y="146" text-anchor="middle" font-size="10" fill="#475569">Debian Linux操作系统</text>
+  <!-- Node: Spider V3 主控板 -->
+  <rect x="255" y="200" width="150" height="90" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330.0" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Spider V3 主控板</text>
+  <text x="330.0" y="238" text-anchor="middle" font-size="10" fill="#475569">STM32F446主控MCU</text>
+  <text x="330.0" y="252" text-anchor="middle" font-size="10" fill="#475569">Klipper固件</text>
+  <text x="330.0" y="266" text-anchor="middle" font-size="10" fill="#475569">PWM加热器驱动</text>
+  <!-- Node: RP2040 协处理器 -->
+  <rect x="255" y="320" width="150" height="90" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330.0" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">RP2040 协处理器</text>
+  <text x="330.0" y="358" text-anchor="middle" font-size="10" fill="#475569">树莓派RP2040</text>
+  <text x="330.0" y="372" text-anchor="middle" font-size="10" fill="#475569">Klipper副MCU</text>
+  <text x="330.0" y="386" text-anchor="middle" font-size="10" fill="#475569">SPI传感器数据采集</text>
+  <!-- Container: 步进驱动系统 -->
+  <rect x="450" y="60" width="210" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 462,60 L 450,60 L 450,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 648,60 L 660,60 L 660,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 450,438 L 450,450 L 462,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 648,450 L 660,450 L 660,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="458" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">步进驱动系统</text>
+  <!-- Node: 雷赛CL57C闭环驱动器 X -->
+  <rect x="465" y="80" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">雷赛CL57C闭环驱动器 X</text>
+  <text x="555.0" y="118" text-anchor="middle" font-size="10" fill="#475569">闭环步进驱动 X轴</text>
+  <text x="555.0" y="132" text-anchor="middle" font-size="10" fill="#475569">Step/Dir与报警信号</text>
+  <!-- Node: 雷赛CL57C闭环驱动器 Y -->
+  <rect x="465" y="165" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">雷赛CL57C闭环驱动器 Y</text>
+  <text x="555.0" y="203" text-anchor="middle" font-size="10" fill="#475569">闭环步进驱动 Y轴</text>
+  <text x="555.0" y="217" text-anchor="middle" font-size="10" fill="#475569">Step/Dir与报警信号</text>
+  <!-- Node: 雷赛CL57C闭环驱动器 Z -->
+  <rect x="465" y="250" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">雷赛CL57C闭环驱动器 Z</text>
+  <text x="555.0" y="288" text-anchor="middle" font-size="10" fill="#475569">闭环步进驱动 Z轴</text>
+  <text x="555.0" y="302" text-anchor="middle" font-size="10" fill="#475569">Step/Dir与报警信号</text>
+  <!-- Node: HGX挤出机驱动器 -->
+  <rect x="465" y="335" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="355" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HGX挤出机驱动器</text>
+  <text x="555.0" y="373" text-anchor="middle" font-size="10" fill="#475569">TMC2209 36圆饼电机</text>
+  <text x="555.0" y="387" text-anchor="middle" font-size="10" fill="#475569">双齿轮挤出驱动</text>
+  <!-- Container: 运动与挤出执行机构 -->
+  <rect x="690" y="60" width="260" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 702,60 L 690,60 L 690,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,60 L 950,60 L 950,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 690,438 L 690,450 L 702,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,450 L 950,450 L 950,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="698" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">运动与挤出执行机构</text>
+  <!-- Node: 57CME06闭环电机 X -->
+  <rect x="705" y="80" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">57CME06闭环电机 X</text>
+  <text x="820.0" y="118" text-anchor="middle" font-size="10" fill="#475569">闭环步进电机 X轴</text>
+  <text x="820.0" y="132" text-anchor="middle" font-size="10" fill="#475569">1000线编码器反馈</text>
+  <!-- Node: 57CME06闭环电机 Y -->
+  <rect x="705" y="165" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">57CME06闭环电机 Y</text>
+  <text x="820.0" y="203" text-anchor="middle" font-size="10" fill="#475569">闭环步进电机 Y轴</text>
+  <text x="820.0" y="217" text-anchor="middle" font-size="10" fill="#475569">1000线编码器反馈</text>
+  <!-- Node: 57CME26闭环电机 Z -->
+  <rect x="705" y="250" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">57CME26闭环电机 Z</text>
+  <text x="820.0" y="288" text-anchor="middle" font-size="10" fill="#475569">闭环步进电机 Z轴</text>
+  <text x="820.0" y="302" text-anchor="middle" font-size="10" fill="#475569">单Z轴编码器反馈</text>
+  <!-- Node: HGX 36圆饼挤出电机 -->
+  <rect x="705" y="335" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="355" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HGX 36圆饼挤出电机</text>
+  <text x="820.0" y="373" text-anchor="middle" font-size="10" fill="#475569">高温挤出机</text>
+  <text x="820.0" y="387" text-anchor="middle" font-size="10" fill="#475569">双齿轮挤出机构</text>
+  <!-- Container: 热控与传感采集系统 -->
+  <rect x="30" y="480" width="920" height="110" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 42,480 L 30,480 L 30,492" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,480 L 950,480 L 950,492" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 30,578 L 30,590 L 42,590" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,590 L 950,590 L 950,578" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="38" y="470" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">热控与传感采集系统</text>
+  <!-- Node: 加热器 -->
+  <rect x="45" y="500" width="260" height="70" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="175.0" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">加热器</text>
+  <text x="175.0" y="538" text-anchor="middle" font-size="10" fill="#475569">高温喷头加热棒</text>
+  <text x="175.0" y="552" text-anchor="middle" font-size="10" fill="#475569">高温热床加热板</text>
+  <text x="175.0" y="566" text-anchor="middle" font-size="10" fill="#475569">保温腔室加热器</text>
+  <!-- Node: 22路温度采集卡 -->
+  <rect x="350" y="500" width="270" height="70" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="485.0" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">22路温度采集卡</text>
+  <text x="485.0" y="538" text-anchor="middle" font-size="10" fill="#475569">PT100/PT1000 高精度温测</text>
+  <text x="485.0" y="552" text-anchor="middle" font-size="10" fill="#475569">腔室/热床/喷头/驱动温度</text>
+  <text x="485.0" y="566" text-anchor="middle" font-size="10" fill="#475569">实时温度反馈</text>
+  <!-- Node: ADS1220 挤压力传感器 -->
+  <rect x="660" y="500" width="275" height="70" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="797.5" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ADS1220 挤压力传感器</text>
+  <text x="797.5" y="538" text-anchor="middle" font-size="10" fill="#475569">24位Delta-Sigma模数转换器</text>
+  <text x="797.5" y="552" text-anchor="middle" font-size="10" fill="#475569">应变片电桥信号采集</text>
+  <text x="797.5" y="566" text-anchor="middle" font-size="10" fill="#475569">挤出压力实时监测</text>
+  <polyline points="45,110 20,110 20,380 45,380" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="-1.5" y="223" width="43" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="20" y="233" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">蓄电池连接</text>
+  <polyline points="120,170 120,140" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,200 220,200 220,125 255,125" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="191.5" y="153" width="57" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="220" y="163" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">24V逻辑供电</text>
+  <polyline points="195,200 220,200 220,245 255,245" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,200 220,200 220,365 255,365" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,290 430,290 430,112.5 465,112.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="291.5" y="283" width="57" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="320" y="293" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">48V动力供电</text>
+  <polyline points="430,290 430,197.5 465,197.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="430,290 430,282.5 465,282.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="430,290 430,367.5 465,367.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,110 230,110 230,220 255,220" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="205.0" y="143" width="50" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="230" y="153" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">断电报警信号</text>
+  <polyline points="330,170 330,200" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="277.0" y="178" width="106" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="330" y="188" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">USB串口通信 115200</text>
+  <polyline points="405,125 420,125 420,365 405,365" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="377.5" y="163" width="85" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="420" y="173" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">USB/SPI通信链路</text>
+  <polyline points="405,245 440,245 440,95 465,95" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="390.5" y="123" width="99" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="440" y="133" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">Step/Dir与报警信号</text>
+  <polyline points="440,245 440,180 465,180" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="440,245 440,265 465,265" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="440,245 440,350 465,350" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="645,112.5 705,112.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="650.0" y="105.5" width="50" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="675" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">闭环位置反馈</text>
+  <polyline points="645,197.5 705,197.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="645,282.5 705,282.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="645,367.5 705,367.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="650.0" y="360.5" width="50" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="675" y="370.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">电机驱动相线</text>
+  <polyline points="270,290 270,310 235,310 235,455 175,455 175,500" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="143.0" y="448" width="64" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="175" y="458" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">PWM加热器控制</text>
+  <polyline points="485,500 485,465 412,465 412,310 385,310 385,290" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <rect x="456.5" y="458" width="57" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="485" y="468" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">温度传感器反馈</text>
+  <polyline points="797,500 797,475 330,475 330,410" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="493.5" y="468" width="113" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="550" y="478" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">ADS1220 SPI数字信号</text>
+  <rect x="710" y="635" width="240" height="65" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <line x1="710" y1="655" x2="950" y2="655" stroke="#2563eb" stroke-width="0.75"/>
+  <text x="830" y="648" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">高温三维打印机控制系统</text>
+  <text x="830" y="682" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">硬件系统拓扑图</text>
+</svg>

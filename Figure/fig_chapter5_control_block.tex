@@ -1,0 +1,123 @@
+% 大型高温FDM控制系统功能框图
+% 编译：在 latex/ 目录下执行 latexmk -xelatex fig_chapter5_control_block.tex
+% 输出：fig_chapter5_control_block.pdf
+
+\documentclass[12pt]{standalone}
+\usepackage{ctex}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, matrix, shadows}
+
+% 定义颜色
+\definecolor{hightemp}{RGB}{255, 230, 230}   % 高温模块浅红色
+\definecolor{blockblue}{RGB}{230, 240, 255}  % 常温模块浅蓝色
+\definecolor{blockgreen}{RGB}{230, 255, 230} % 传感模块浅绿色
+\definecolor{blockyellow}{RGB}{255, 255, 220} % 安全模块浅黄色
+\definecolor{linecolor}{RGB}{50, 50, 50}
+\definecolor{buscolor}{RGB}{0, 0, 150}
+
+\tikzstyle{module}=[rectangle, draw, thick, rounded corners=3pt, 
+    text centered, minimum height=1.2cm, minimum width=2.8cm, 
+    font=\small, inner sep=4pt, line width=0.5pt]
+\tikzstyle{hightemp-module}=[module, fill=hightemp, draw=red!60!black]
+\tikzstyle{normal-module}=[module, fill=blockblue, draw=blue!60!black]
+\tikzstyle{sensor-module}=[module, fill=blockgreen, draw=green!50!black]
+\tikzstyle{safety-module}=[module, fill=blockyellow, draw=orange!70!black]
+\tikzstyle{layer-label}=[font=\large\bfseries, align=center]
+\tikzstyle{signal-line}=[->, line width=0.5pt, color=linecolor]
+\tikzstyle{bus-line}=[<->, line width=1.5pt, color=buscolor]
+\tikzstyle{feedback-line}=[->, line width=0.5pt, color=red!60!black, dashed]
+\tikzstyle{legend-module}=[rectangle, draw, thick, minimum width=0.6cm, minimum height=0.4cm, line width=0.5pt]
+
+\begin{document}
+\begin{tikzpicture}[node distance=0.5cm and 0.8cm]
+
+% ========== 图例 ==========
+\begin{scope}[local bounding box=legendbox]
+\node[above right] at (0,0) {\small\textbf{图例：}};
+\node[legend-module, fill=hightemp, draw=red!60!black, below right=0.3cm and 0cm of legendbox.north west, xshift=2.5cm] (leg1) {};
+\node[right=0.15cm of leg1, font=\small] {高温设备模块};
+\node[legend-module, fill=blockblue, draw=blue!60!black, right=0.8cm of leg1] (leg2) {};
+\node[right=0.15cm of leg2, font=\small] {常温模块};
+\node[legend-module, fill=blockgreen, draw=green!50!black, right=0.8cm of leg2] (leg3) {};
+\node[right=0.15cm of leg3, font=\small] {传感模块};
+\node[legend-module, fill=blockyellow, draw=orange!70!black, right=0.8cm of leg3] (leg4) {};
+\node[right=0.15cm of leg4, font=\small] {安全回路};
+\node[above=0.15cm of leg1, font=\small] {总线: 粗双线 \hspace{0.3cm} 信号: 细线 \hspace{0.3cm} 反馈: 红色虚线};
+\end{scope}
+
+% ========== 标题 ==========
+\node[above=0.3cm of legendbox, font=\large\bfseries] {大型高温FDM 3D打印整机控制系统框图};
+
+% ========== 五大顶层模块 ==========
+
+% 1. 上位人机交互层
+\node[normal-module, minimum width=6cm] (hmi) at (-5, -1.5) {工业触摸屏HMI / 工控上位机};
+\node[below=0.15cm of hmi, font=\tiny, align=center, text width=5.5cm] {切片文件导入 | 参数设定 | 状态曲线\\故障报警记录 | 远程以太网通讯};
+
+% 2. 核心运动主控层
+\node[normal-module, minimum width=6cm, minimum height=2.5cm] (mcu) at (0, -1.5) {运动控制主板\\ARM / 运动控制卡 / 工业PLC};
+\node[below=0.15cm of mcu, font=\tiny, align=center, text width=5.5cm] {EtherCAT总线 | RS485 Modbus | DI/DO\\AI/AO | 多轴插补 | PID温控 | 限位逻辑 | 故障联锁};
+
+% 3. 运动驱动子模块
+\node[normal-module, minimum width=3.5cm] (drive_xy) at (-5, -5.5) {X/Y大型龙门\\伺服驱动+电机};
+\node[normal-module, below=0.3cm of drive_xy] (drive_z) {Z轴升降\\伺服驱动+电机};
+\node[normal-module, below=0.3cm of drive_z] (drive_e) {挤出E轴\\高温步进/伺服};
+\node[normal-module, below=0.3cm of drive_e] (drive_fan) {冷却风机驱动};
+
+% 4. 高温温控执行子模块
+\node[hightemp-module, minimum width=4cm] (heat_nozzle) at (3, -5) {高温喷嘴加热模块\\450°C陶瓷加热圈+SSR};
+\node[hightemp-module, below=0.3cm of heat_nozzle] (heat_chamber) {腔体红外加热管\\+SSR功率调节};
+\node[hightemp-module, below=0.3cm of heat_chamber] (heat_bed) {硅橡胶高温加热板\\+SSR};
+\node[hightemp-module, below=0.3cm of heat_bed] (heat_water) {冷水机控制回路\\（水冷散热）};
+
+% 5. 多通道传感闭环
+\node[sensor-module, minimum width=3.5cm] (sensor_pt) at (-5, -10.5) {PT100/PT1000\\高温铂电阻};
+\node[sensor-module, below=0.3cm of sensor_pt] (sensor_di) {DI数字输入\\限位/门控/流量};
+\node[sensor-module, below=0.3cm of sensor_di] (sensor_encoder) {编码器反馈\\位置闭环};
+
+% 6. 安全硬联锁回路
+\node[safety-module, minimum width=4cm] (safety) at (3, -10.5) {安全硬联锁回路};
+\node[below=0.15cm of safety, font=\tiny, align=center, text width=4.5cm] {急停按钮 | 安全门\\超温熔断 | 漏电保护 | 过载\\触发后直接切断所有加热/动力电源};
+
+% ========== 层标签 ==========
+\node[left=0.3cm of hmi, xshift=-0.5cm, layer-label, text width=2.5cm] {上位人机\\交互层};
+\node[left=0.3cm of mcu, xshift=-0.5cm, layer-label, text width=2.5cm] {核心运动\\主控层};
+\node[left=0.3cm of drive_xy, xshift=-0.5cm, layer-label, text width=2.5cm] {运动驱动\\执行层};
+\node[left=0.3cm of heat_nozzle, xshift=0.5cm, layer-label, text width=2.5cm] {高温温控\\执行层};
+\node[left=0.3cm of sensor_pt, xshift=-0.5cm, layer-label, text width=2.5cm] {多通道传感\\反馈层};
+\node[left=0.3cm of safety, xshift=0.5cm, layer-label, text width=2.5cm] {安全硬\\联锁层};
+
+% ========== 通讯总线 ==========
+% 上位机 ↔ 主控
+\draw[bus-line] (hmi.east) -- ++(0.5,0) |- (mcu.north);
+% 主控 → 运动驱动
+\draw[bus-line] (mcu.south) -- ++(0,-0.5) -| (drive_xy.north);
+\draw[signal-line] (mcu.south) -- ++(0,-0.3) -| (drive_z.north);
+\draw[signal-line] (mcu.south) -- ++(0,-0.6) -| (drive_e.north);
+\draw[signal-line] (mcu.south) -- ++(0,-0.9) -| (drive_fan.north);
+% 主控 → 温控
+\draw[bus-line] (mcu.south) -- ++(0,-0.5) -| (heat_nozzle.north);
+\draw[signal-line] (mcu.south) -- ++(0,-0.3) -| (heat_chamber.north);
+\draw[signal-line] (mcu.south) -- ++(0,-0.6) -| (heat_bed.north);
+\draw[signal-line] (mcu.south) -- ++(0,-0.9) -| (heat_water.north);
+
+% ========== 反馈回路 ==========
+% 传感器 → 主控
+\draw[feedback-line] (sensor_pt.east) -- ++(0.5,0) |- (mcu.south east);
+\draw[feedback-line] (sensor_di.east) -- ++(0.5,0) |- (mcu.south east);
+\draw[feedback-line] (sensor_encoder.east) -- ++(0.5,0) |- (mcu.south east);
+
+% 安全回路 → 主控（紧急切断信号）
+\draw[feedback-line, color=orange!80!black] (safety.west) -- ++(-0.5,0) |- (mcu.south);
+
+% ========== 模块间关系标注 ==========
+% 温控闭环标注
+\node[font=\tiny, color=red!60!black, align=center] at (3.5, -7.2) {PID闭环控制\\主控→SSR→加热→\\PT100测温→主控};
+
+% ========== 整体边框 ==========
+\begin{scope}[on background layer]
+\draw[thick, dashed, color=gray!50] ($(hmi.north west)+(-2.5,0.8)$) rectangle ($(sensor_encoder.south east)+(3.5,-0.5)$);
+\end{scope}
+
+\end{tikzpicture}
+\end{document}

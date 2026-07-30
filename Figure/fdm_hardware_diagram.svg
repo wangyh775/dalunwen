@@ -1,0 +1,214 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 720" width="980" height="720">
+  <style>
+    text { font-family: "Courier New", "Lucida Console", "Microsoft YaHei", "SimHei", monospace; fill: #0f172a; letter-spacing: 0.03em; }
+    .title-large { font-weight: bold; fill: #0f172a; }
+    .text-secondary { fill: #475569; }
+    .text-accent-blue { fill: #2563eb; }
+    .text-accent-orange { fill: #ea580c; }
+    .text-accent-green { fill: #16a34a; }
+    .grid-line { stroke: #e5e7eb; stroke-width: 0.5; }
+  </style>
+  <defs>
+    <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+      <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#f1f5f9" stroke-width="0.5"/>
+    </pattern>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#16a34a"/>
+    </marker>
+  </defs>
+  <rect width="980" height="720" fill="#ffffff"/>
+  <rect width="980" height="720" fill="url(#grid)" opacity="0.8"/>
+  <!-- Container: POWER SYSTEM / 供电系统 -->
+  <rect x="30" y="60" width="180" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 42,60 L 30,60 L 30,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 198,60 L 210,60 L 210,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 30,438 L 30,450 L 42,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 198,450 L 210,450 L 210,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="38" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">POWER SYSTEM / 供电系统</text>
+  <!-- Node: DR-UPS-BT UPS -->
+  <rect x="45" y="80" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">DR-UPS-BT UPS</text>
+  <text x="120.0" y="118" text-anchor="middle" font-size="10" fill="#475569">UPS Backup Module</text>
+  <text x="120.0" y="132" text-anchor="middle" font-size="10" fill="#475569">明纬 24V UPS 控制器</text>
+  <!-- Node: Mean Well 24V PSU -->
+  <rect x="45" y="170" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Mean Well 24V PSU</text>
+  <text x="120.0" y="208" text-anchor="middle" font-size="10" fill="#475569">24V @ 14.6A (350W)</text>
+  <text x="120.0" y="222" text-anchor="middle" font-size="10" fill="#475569">Logic &amp; Heaters Power</text>
+  <!-- Node: Mean Well 48V PSU -->
+  <rect x="45" y="260" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="280" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Mean Well 48V PSU</text>
+  <text x="120.0" y="298" text-anchor="middle" font-size="10" fill="#475569">48V @ 10A (480W)</text>
+  <text x="120.0" y="312" text-anchor="middle" font-size="10" fill="#475569">Stepper Motion Power</text>
+  <!-- Node: UPS Lead-Acid Battery -->
+  <rect x="45" y="350" width="150" height="60" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="120.0" y="370" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">UPS Lead-Acid Battery</text>
+  <text x="120.0" y="388" text-anchor="middle" font-size="10" fill="#475569">24V Lead-Acid Battery</text>
+  <text x="120.0" y="402" text-anchor="middle" font-size="10" fill="#475569">蓄电池组 (应急断电保护)</text>
+  <!-- Container: CONTROL CORE / 主控系统 -->
+  <rect x="240" y="60" width="180" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 252,60 L 240,60 L 240,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 408,60 L 420,60 L 420,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 240,438 L 240,450 L 252,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 408,450 L 420,450 L 420,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="248" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">CONTROL CORE / 主控系统</text>
+  <!-- Node: RK3588 (上位机) -->
+  <rect x="255" y="80" width="150" height="90" rx="2" ry="2" fill="#f1f5f9" stroke="#0f172a" stroke-width="1.5"/>
+  <text x="330.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">RK3588 (上位机)</text>
+  <text x="330.0" y="118" text-anchor="middle" font-size="10" fill="#475569">Klipper Host Daemon</text>
+  <text x="330.0" y="132" text-anchor="middle" font-size="10" fill="#475569">OctoPrint / Web Server</text>
+  <text x="330.0" y="146" text-anchor="middle" font-size="10" fill="#475569">Debian Linux (OS)</text>
+  <!-- Node: Spider V3 (主板 MCU) -->
+  <rect x="255" y="200" width="150" height="90" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330.0" y="220" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Spider V3 (主板 MCU)</text>
+  <text x="330.0" y="238" text-anchor="middle" font-size="10" fill="#475569">STM32F446 Core MCU</text>
+  <text x="330.0" y="252" text-anchor="middle" font-size="10" fill="#475569">Klipper firmware</text>
+  <text x="330.0" y="266" text-anchor="middle" font-size="10" fill="#475569">PWM Heater Drivers</text>
+  <!-- Node: RP2040 (协处理器 MCU) -->
+  <rect x="255" y="320" width="150" height="90" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="330.0" y="340" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">RP2040 (协处理器 MCU)</text>
+  <text x="330.0" y="358" text-anchor="middle" font-size="10" fill="#475569">Raspberry Pi RP2040</text>
+  <text x="330.0" y="372" text-anchor="middle" font-size="10" fill="#475569">Klipper secondary MCU</text>
+  <text x="330.0" y="386" text-anchor="middle" font-size="10" fill="#475569">SPI Sensor Reader</text>
+  <!-- Container: STEPPER DRIVERS / 步进驱动 -->
+  <rect x="450" y="60" width="210" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 462,60 L 450,60 L 450,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 648,60 L 660,60 L 660,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 450,438 L 450,450 L 462,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 648,450 L 660,450 L 660,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="458" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">STEPPER DRIVERS / 步进驱动</text>
+  <!-- Node: Leadshine CL57C (X) -->
+  <rect x="465" y="80" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Leadshine CL57C (X)</text>
+  <text x="555.0" y="118" text-anchor="middle" font-size="10" fill="#475569">Closed-Loop Drive (X)</text>
+  <text x="555.0" y="132" text-anchor="middle" font-size="10" fill="#475569">Step/Dir &amp; Alarm</text>
+  <text x="555.0" y="146" text-anchor="middle" font-size="10" fill="#475569">Leadshine 雷赛</text>
+  <!-- Node: Leadshine CL57C (Y) -->
+  <rect x="465" y="165" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Leadshine CL57C (Y)</text>
+  <text x="555.0" y="203" text-anchor="middle" font-size="10" fill="#475569">Closed-Loop Drive (Y)</text>
+  <text x="555.0" y="217" text-anchor="middle" font-size="10" fill="#475569">Step/Dir &amp; Alarm</text>
+  <text x="555.0" y="231" text-anchor="middle" font-size="10" fill="#475569">Leadshine 雷赛</text>
+  <!-- Node: Leadshine CL57C (Z) -->
+  <rect x="465" y="250" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Leadshine CL57C (Z)</text>
+  <text x="555.0" y="288" text-anchor="middle" font-size="10" fill="#475569">Closed-Loop Drive (Z)</text>
+  <text x="555.0" y="302" text-anchor="middle" font-size="10" fill="#475569">Step/Dir &amp; Alarm</text>
+  <text x="555.0" y="316" text-anchor="middle" font-size="10" fill="#475569">Leadshine 雷赛</text>
+  <!-- Node: HGX Extruder Driver -->
+  <rect x="465" y="335" width="180" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="555.0" y="355" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HGX Extruder Driver</text>
+  <text x="555.0" y="373" text-anchor="middle" font-size="10" fill="#475569">Extrusion Stepper Drive</text>
+  <text x="555.0" y="387" text-anchor="middle" font-size="10" fill="#475569">TMC2209/Pancake motor</text>
+  <text x="555.0" y="401" text-anchor="middle" font-size="10" fill="#475569">36-Motor Drive</text>
+  <!-- Container: ACTUATORS / 运动与挤出机构 -->
+  <rect x="690" y="60" width="260" height="390" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 702,60 L 690,60 L 690,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,60 L 950,60 L 950,72" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 690,438 L 690,450 L 702,450" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,450 L 950,450 L 950,438" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="698" y="50" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">ACTUATORS / 运动与挤出机构</text>
+  <!-- Node: Leadshine 57CME06 (X) -->
+  <rect x="705" y="80" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="100" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Leadshine 57CME06 (X)</text>
+  <text x="820.0" y="118" text-anchor="middle" font-size="10" fill="#475569">Closed-Loop Motor (X)</text>
+  <text x="820.0" y="132" text-anchor="middle" font-size="10" fill="#475569">CoreXY Left Motor &amp; Enc</text>
+  <!-- Node: Leadshine 57CME06 (Y) -->
+  <rect x="705" y="165" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Leadshine 57CME06 (Y)</text>
+  <text x="820.0" y="203" text-anchor="middle" font-size="10" fill="#475569">Closed-Loop Motor (Y)</text>
+  <text x="820.0" y="217" text-anchor="middle" font-size="10" fill="#475569">CoreXY Right Motor &amp; Enc</text>
+  <!-- Node: Leadshine 57CME26 (Z) -->
+  <rect x="705" y="250" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="270" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Leadshine 57CME26 (Z)</text>
+  <text x="820.0" y="288" text-anchor="middle" font-size="10" fill="#475569">Closed-Loop Motor (Z)</text>
+  <text x="820.0" y="302" text-anchor="middle" font-size="10" fill="#475569">Single Z Stepper &amp; Enc</text>
+  <!-- Node: HGX Pancake Motor -->
+  <rect x="705" y="335" width="230" height="65" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="820.0" y="355" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">HGX Pancake Motor</text>
+  <text x="820.0" y="373" text-anchor="middle" font-size="10" fill="#475569">HGX High-Temp Extruder</text>
+  <text x="820.0" y="387" text-anchor="middle" font-size="10" fill="#475569">36-Circular Motor</text>
+  <text x="820.0" y="401" text-anchor="middle" font-size="10" fill="#475569">Dual-Gear Extrusion</text>
+  <!-- Container: THERMAL & SENSOR SYSTEM / 热控与传感采集系统 -->
+  <rect x="30" y="480" width="920" height="110" fill="#f8fafc" fill-opacity="0.5" stroke="#cbd5e1" stroke-width="1.2" stroke-dasharray="6,4"/>
+  <path d="M 42,480 L 30,480 L 30,492" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,480 L 950,480 L 950,492" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 30,578 L 30,590 L 42,590" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <path d="M 938,590 L 950,590 L 950,578" fill="none" stroke="#2563eb" stroke-width="2"/>
+  <text x="38" y="470" font-size="12" font-weight="700" fill="#2563eb" text-anchor="start">THERMAL &amp; SENSOR SYSTEM / 热控与传感采集系统</text>
+  <!-- Node: Thermal Heaters / 加热器 -->
+  <rect x="45" y="500" width="260" height="70" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="175.0" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">Thermal Heaters / 加热器</text>
+  <text x="175.0" y="538" text-anchor="middle" font-size="10" fill="#475569">Hotend Heater (高温喷头加热棒)</text>
+  <text x="175.0" y="552" text-anchor="middle" font-size="10" fill="#475569">Heated Bed (高温热床加热板)</text>
+  <text x="175.0" y="566" text-anchor="middle" font-size="10" fill="#475569">Chamber Heater (保温腔室加热器)</text>
+  <!-- Node: 22-Channel Temperature Sensing / 温测 -->
+  <rect x="350" y="500" width="270" height="70" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="485.0" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">22-Channel Temperature Sensing / 温测</text>
+  <text x="485.0" y="538" text-anchor="middle" font-size="10" fill="#475569">22路高精度温度采集卡 (PT100/PT1000)</text>
+  <text x="485.0" y="552" text-anchor="middle" font-size="10" fill="#475569">Chamber/Bed/Hotend/Driver Temps</text>
+  <text x="485.0" y="566" text-anchor="middle" font-size="10" fill="#475569">实时温控反馈</text>
+  <!-- Node: ADS1220 Strain-Gauge Load Cell -->
+  <rect x="660" y="500" width="275" height="70" rx="2" ry="2" fill="#f1f5f9" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="797.5" y="520" text-anchor="middle" font-size="13" font-weight="700" fill="#0f172a">ADS1220 Strain-Gauge Load Cell</text>
+  <text x="797.5" y="538" text-anchor="middle" font-size="10" fill="#475569">Extrusion Force Measurement</text>
+  <text x="797.5" y="552" text-anchor="middle" font-size="10" fill="#475569">24-Bit Delta-Sigma ADC</text>
+  <text x="797.5" y="566" text-anchor="middle" font-size="10" fill="#475569">挤出压力传感器反馈</text>
+  <polyline points="45,110 20,110 20,380 45,380" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="-8.5" y="223" width="57" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="20" y="233" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">UPS BAT</text>
+  <polyline points="120,170 120,140" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,200 220,200 220,125 255,125" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="184.5" y="153" width="71" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="220" y="163" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">24V LOGIC</text>
+  <polyline points="195,200 220,200 220,245 255,245" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,200 220,200 220,365 255,365" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,290 430,290 430,112.5 465,112.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="263.5" y="283" width="113" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="320" y="293" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">48V MOTOR POWER</text>
+  <polyline points="430,290 430,197.5 465,197.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="430,290 430,282.5 465,282.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="430,290 430,367.5 465,367.5" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <polyline points="195,110 230,110 230,220 255,220" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="180.5" y="143" width="99" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="230" y="153" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">AC FAIL ALARM</text>
+  <polyline points="330,170 330,200" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="259.5" y="178" width="141" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="330" y="188" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">USB-SERIAL (115200)</text>
+  <polyline points="405,125 420,125 420,365 405,365" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="374.0" y="163" width="92" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="420" y="173" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">USB/SPI LINK</text>
+  <polyline points="405,245 440,245 440,95 465,95" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="380.0" y="123" width="120" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="440" y="133" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">STEP/DIR &amp; ALARM</text>
+  <polyline points="440,245 440,180 465,180" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="440,245 440,265 465,265" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="440,245 440,350 465,350" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="645,112.5 705,112.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="601.0" y="105.5" width="148" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="675" y="115.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">CLOSED LOOP POSITION</text>
+  <polyline points="645,197.5 705,197.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="645,282.5 705,282.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <polyline points="645,367.5 705,367.5" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="632.5" y="360.5" width="85" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="675" y="370.5" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">DRIVE PHASE</text>
+  <polyline points="270,290 270,310 235,310 235,455 175,455 175,500" fill="none" stroke="#ea580c" stroke-width="1.5" marker-end="url(#arrow-orange)"/>
+  <rect x="118.5" y="448" width="113" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="175" y="458" text-anchor="middle" font-size="9" font-weight="700" fill="#c2410c">PWM HEATER CTRL</text>
+  <polyline points="485,500 485,465 412,465 412,310 385,310 385,290" fill="none" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arrow-green)"/>
+  <rect x="397.0" y="458" width="176" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="485" y="468" text-anchor="middle" font-size="9" font-weight="700" fill="#15803d">TEMPERATURE RTD FEEDBACK</text>
+  <polyline points="797,500 797,475 330,475 330,410" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+  <rect x="479.5" y="468" width="141" height="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.5" rx="2" opacity="0.95"/>
+  <text x="550" y="478" text-anchor="middle" font-size="9" font-weight="700" fill="#1d4ed8">ADS1220 SPI DIGITAL</text>
+  <rect x="710" y="635" width="240" height="65" fill="#f8fafc" stroke="#2563eb" stroke-width="1.5"/>
+  <line x1="710" y1="655" x2="950" y2="655" stroke="#2563eb" stroke-width="0.75"/>
+  <text x="830" y="648" text-anchor="middle" fill="#475569" font-size="9" font-weight="700">HIGH-TEMPERATURE 3D PRINTER</text>
+  <text x="830" y="682" text-anchor="middle" fill="#0f172a" font-size="12" font-weight="700">HARDWARE SCHEMATIC TOPOLOGY</text>
+</svg>

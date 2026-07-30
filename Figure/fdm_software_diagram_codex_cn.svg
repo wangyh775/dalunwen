@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" style="background-color:#ffffff; font-family: 'Microsoft YaHei', SimHei, sans-serif;">
+<defs>
+<style>
+.layer-box { fill: none; stroke: #b0bec5; stroke-width: 2; stroke-dasharray: 8,4; rx: 12; }
+.layer-title { font-size: 20px; font-weight: bold; fill: #455a64; }
+.comp-box { fill: #f8f9fa; stroke: #2c3e50; stroke-width: 2; rx: 8; ry: 8; }
+.comp-highlight { fill: #e3f2fd; stroke: #1976d2; stroke-width: 2; rx: 8; ry: 8; }
+.comp-loop { fill: #fce4ec; stroke: #c2185b; stroke-width: 2; rx: 8; ry: 8; }
+.title { font-size: 24px; font-weight: bold; fill: #2c3e50; text-anchor: middle; }
+.label { font-size: 16px; font-weight: bold; fill: #2c3e50; text-anchor: middle; }
+.sub-label { font-size: 13px; fill: #546e7a; text-anchor: middle; }
+.line { stroke: #546e7a; stroke-width: 2; fill: none; }
+.line-bidir { stroke: #1976d2; stroke-width: 2; fill: none; }
+.line-loop { stroke: #c2185b; stroke-width: 2; stroke-dasharray: 5,5; fill: none; }
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#546e7a" />
+</marker>
+<marker id="arrow-bidir" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#1976d2" />
+</marker>
+<marker id="arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#c2185b" />
+</marker>
+</defs>
+<text x="600" y="40" class="title">高温 CoreXY 软件系统架构图 (Software Architecture)</text>
+<rect x="100" y="80" width="1000" height="120" class="layer-box" />
+<text x="120" y="110" class="layer-title">L1: 用户层 (User Layer)</text>
+<rect x="150" y="120" width="260" height="60" class="comp-box" />
+<text x="280" y="145" class="label">Fluidd / Mainsail</text>
+<text x="280" y="165" class="sub-label">Web UI 界面</text>
+<rect x="470" y="120" width="260" height="60" class="comp-box" />
+<text x="600" y="145" class="label">KlipperScreen</text>
+<text x="600" y="165" class="sub-label">本地触屏控制</text>
+<rect x="790" y="120" width="260" height="60" class="comp-highlight" />
+<text x="920" y="145" class="label">Moonraker</text>
+<text x="920" y="165" class="sub-label">API 核心与状态机网关</text>
+<rect x="100" y="240" width="1000" height="180" class="layer-box" />
+<text x="120" y="270" class="layer-title">L2: 主机层 (Host Layer - Debian OS)</text>
+<rect x="250" y="290" width="700" height="110" class="comp-highlight" />
+<text x="600" y="315" class="label">Klippy Python Daemon (上位机服务)</text>
+<rect x="270" y="330" width="150" height="50" class="comp-box" />
+<text x="345" y="350" class="label">G-code 解析</text>
+<text x="345" y="365" class="sub-label">宏命令与配置</text>
+<rect x="440" y="330" width="150" height="50" class="comp-box" />
+<text x="515" y="350" class="label">Look-ahead</text>
+<text x="515" y="365" class="sub-label">前瞻规划器</text>
+<rect x="610" y="330" width="150" height="50" class="comp-box" />
+<text x="685" y="350" class="label">CoreXY 解算</text>
+<text x="685" y="365" class="sub-label">运动学 (Kinematics)</text>
+<rect x="780" y="330" width="150" height="50" class="comp-box" />
+<text x="855" y="350" class="label">MPC 预测</text>
+<text x="855" y="365" class="sub-label">热力学模型预测</text>
+<rect x="100" y="460" width="1000" height="160" class="layer-box" />
+<text x="120" y="490" class="layer-title">L3: 固件层 (Firmware Layer - MCUs)</text>
+<rect x="250" y="510" width="300" height="90" class="comp-box" />
+<text x="400" y="540" class="label">Spider V3 (STM32)</text>
+<text x="400" y="560" class="sub-label">Klipper MCU 固件 (C语言)</text>
+<text x="400" y="580" class="sub-label">实时步进脉冲, PWM 硬件定时器</text>
+<rect x="650" y="510" width="300" height="90" class="comp-box" />
+<text x="800" y="540" class="label">RP2040 辅助控制</text>
+<text x="800" y="560" class="sub-label">Klipper MCU 固件</text>
+<text x="800" y="580" class="sub-label">ADS1220 SPI 驱动与温度过采样</text>
+<rect x="100" y="660" width="1000" height="200" class="layer-box" />
+<text x="120" y="690" class="layer-title">L4: 控制环路 (Control Loops &amp; Feedback)</text>
+<rect x="150" y="730" width="250" height="100" class="comp-loop" />
+<text x="275" y="760" class="label">位置闭环 (Hardware)</text>
+<text x="275" y="780" class="sub-label">CL57C 内部 DSP 闭环</text>
+<text x="275" y="800" class="sub-label">编码器实时纠偏</text>
+<rect x="475" y="730" width="250" height="100" class="comp-loop" />
+<text x="600" y="760" class="label">挤出压力闭环 (Software)</text>
+<text x="600" y="780" class="sub-label">ADS1220 -&gt; Klippy</text>
+<text x="600" y="800" class="sub-label">动态流量补偿计算</text>
+<rect x="800" y="730" width="250" height="100" class="comp-loop" />
+<text x="925" y="760" class="label">MPC 温度闭环</text>
+<text x="925" y="780" class="sub-label">模型预测控制</text>
+<text x="925" y="800" class="sub-label">消除热滞后，精准控温</text>
+<path d="M 280 180 L 280 210 L 920 210 L 920 180" class="line-bidir" marker-start="url(#arrow-bidir)" marker-end="url(#arrow-bidir)"/>
+<path d="M 600 180 L 600 210" class="line-bidir" marker-start="url(#arrow-bidir)" marker-end="url(#arrow-bidir)"/>
+<path d="M 920 210 L 920 290" class="line-bidir" marker-start="url(#arrow-bidir)" marker-end="url(#arrow-bidir)"/>
+<text x="930" y="245" class="sub-label" style="fill:#1976d2">UDS / API 交互</text>
+<path d="M 400 400 L 400 510" class="line-bidir" marker-start="url(#arrow-bidir)" marker-end="url(#arrow-bidir)"/>
+<text x="410" y="450" class="sub-label" style="fill:#1976d2">串行总线 (Klipper Protocol)</text>
+<path d="M 800 400 L 800 510" class="line-bidir" marker-start="url(#arrow-bidir)" marker-end="url(#arrow-bidir)"/>
+<text x="810" y="450" class="sub-label" style="fill:#1976d2">USB (Klipper Protocol)</text>
+<path d="M 275 600 L 275 730" class="line-loop" marker-end="url(#arrow-loop)" marker-start="url(#arrow-loop)"/>
+<text x="285" y="660" class="sub-label" style="fill:#c2185b">Step/Dir (单向命令)</text>
+<path d="M 600 600 L 600 730" class="line-loop" marker-end="url(#arrow-loop)" marker-start="url(#arrow-loop)"/>
+<text x="610" y="660" class="sub-label" style="fill:#c2185b">ADC 应变力反馈</text>
+<path d="M 925 600 L 925 730" class="line-loop" marker-end="url(#arrow-loop)" marker-start="url(#arrow-loop)"/>
+<text x="935" y="660" class="sub-label" style="fill:#c2185b">PWM 控制 &amp; 热敏传感</text>
+<path d="M 600 830 L 600 840 L 40 840 L 40 380 L 250 380" class="line-loop" marker-end="url(#arrow-loop)"/>
+<text x="45" y="830" class="sub-label" style="fill:#c2185b">压力补偿反馈链路</text>
+<path d="M 925 830 L 925 850 L 1150 850 L 1150 380 L 950 380" class="line-loop" marker-end="url(#arrow-loop)"/>
+<text x="1140" y="830" class="sub-label" style="fill:#c2185b" text-anchor="end">MPC 计算反馈链路</text>
+</svg>

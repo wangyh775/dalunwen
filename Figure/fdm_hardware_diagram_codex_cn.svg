@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" style="background-color:#ffffff; font-family: 'Microsoft YaHei', SimHei, sans-serif;">
+<defs>
+<style>
+.box { fill: #f8f9fa; stroke: #2c3e50; stroke-width: 2; rx: 8; ry: 8; }
+.box-highlight { fill: #e3f2fd; stroke: #1976d2; stroke-width: 2; rx: 8; ry: 8; }
+.box-power { fill: #fff3e0; stroke: #f57c00; stroke-width: 2; rx: 8; ry: 8; }
+.box-motor { fill: #e8f5e9; stroke: #388e3c; stroke-width: 2; rx: 8; ry: 8; }
+.title { font-size: 24px; font-weight: bold; fill: #2c3e50; text-anchor: middle; }
+.label { font-size: 16px; font-weight: bold; fill: #2c3e50; text-anchor: middle; }
+.sub-label { font-size: 12px; fill: #546e7a; text-anchor: middle; }
+.line { stroke: #546e7a; stroke-width: 2; fill: none; }
+.line-power { stroke: #f57c00; stroke-width: 2; stroke-dasharray: 5,5; fill: none; }
+.line-data { stroke: #1976d2; stroke-width: 2; fill: none; }
+.group-rect { fill: none; stroke: #cfd8dc; stroke-width: 2; stroke-dasharray: 8,4; rx: 12; }
+.group-title { font-size: 18px; font-weight: bold; fill: #78909c; }
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#546e7a" />
+</marker>
+<marker id="arrow-data" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#1976d2" />
+</marker>
+<marker id="arrow-power" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#f57c00" />
+</marker>
+</defs>
+<text x="600" y="40" class="title">高温 CoreXY FDM 3D 打印机硬件架构图 (Hardware Block Diagram)</text>
+<rect x="40" y="600" width="300" height="260" class="group-rect" />
+<text x="50" y="625" class="group-title">电源系统 (Power)</text>
+<rect x="60" y="640" width="260" height="60" class="box-power" />
+<text x="190" y="665" class="label">Mean Well 24V (Logic)</text>
+<text x="190" y="685" class="sub-label">主板逻辑及周边供电</text>
+<rect x="60" y="710" width="260" height="60" class="box-power" />
+<text x="190" y="735" class="label">Mean Well 48V (Motors)</text>
+<text x="190" y="755" class="sub-label">闭环步进电机供电</text>
+<rect x="60" y="780" width="260" height="60" class="box-power" />
+<text x="190" y="805" class="label">DR-UPS-BT 模块</text>
+<text x="190" y="825" class="sub-label">电池备电, AC-Fail 中断</text>
+<rect x="400" y="80" width="400" height="140" class="group-rect" />
+<text x="410" y="105" class="group-title">上位机 (Host)</text>
+<rect x="420" y="120" width="360" height="80" class="box-highlight" />
+<text x="600" y="145" class="label">RK3588 (Debian OS)</text>
+<text x="600" y="165" class="sub-label">Klipper Host, Fluidd/Mainsail Web UI, Moonraker API</text>
+<rect x="400" y="260" width="400" height="180" class="group-rect" />
+<text x="410" y="285" class="group-title">控制系统 (Controllers)</text>
+<rect x="420" y="300" width="170" height="120" class="box" />
+<text x="505" y="340" class="label">Spider V3 主控</text>
+<text x="505" y="360" class="sub-label">STM32F446, 24V Logic</text>
+<rect x="610" y="300" width="170" height="120" class="box" />
+<text x="695" y="340" class="label">RP2040 辅助控制</text>
+<text x="695" y="360" class="sub-label">SPI controller</text>
+<rect x="840" y="80" width="320" height="460" class="group-rect" />
+<text x="850" y="105" class="group-title">运动系统 (Motion &amp; Actuators)</text>
+<rect x="860" y="120" width="280" height="70" class="box-motor" />
+<text x="1000" y="145" class="label">Leadshine CL57C 驱动 + 57CME06</text>
+<text x="1000" y="165" class="sub-label">X/Y 轴, 1000线编码器反馈</text>
+<rect x="860" y="210" width="280" height="70" class="box-motor" />
+<text x="1000" y="235" class="label">Leadshine CL57C 驱动 + 57CME26</text>
+<text x="1000" y="255" class="sub-label">单 Z 轴闭环</text>
+<rect x="860" y="300" width="280" height="70" class="box-motor" />
+<text x="1000" y="325" class="label">HGX 挤出机 (36步进电机)</text>
+<text x="1000" y="345" class="sub-label">近程挤出</text>
+<rect x="860" y="390" width="280" height="70" class="box" />
+<text x="1000" y="415" class="label">加热器 (Heaters)</text>
+<text x="1000" y="435" class="sub-label">热端, 热床, 恒温箱 SSR</text>
+<rect x="840" y="560" width="320" height="240" class="group-rect" />
+<text x="850" y="585" class="group-title">传感器 (Sensors)</text>
+<rect x="860" y="600" width="280" height="80" class="box" />
+<text x="1000" y="635" class="label">ADS1220 24-bit ADC</text>
+<text x="1000" y="655" class="sub-label">应变片动态挤出压力采集</text>
+<rect x="860" y="700" width="280" height="80" class="box" />
+<text x="1000" y="735" class="label">22通道温度采集卡</text>
+<text x="1000" y="755" class="sub-label">多点热场温度监控</text>
+<path d="M 600 200 L 600 240 L 505 240 L 505 295" class="line-data" marker-end="url(#arrow-data)"/>
+<path d="M 600 240 L 695 240 L 695 295" class="line-data" marker-end="url(#arrow-data)"/>
+<text x="600" y="235" class="sub-label" style="fill:#1976d2">USB / UART</text>
+<path d="M 590 350 L 855 350" class="line-data" marker-end="url(#arrow-data)"/>
+<text x="750" y="340" class="sub-label" style="fill:#1976d2">DIR/STEP, PWM</text>
+<path d="M 590 380 L 780 380 L 780 425 L 855 425" class="line-data" marker-end="url(#arrow-data)"/>
+<text x="760" y="415" class="sub-label" style="fill:#1976d2">PWM / IO</text>
+<path d="M 695 420 L 695 640 L 855 640" class="line-data" marker-end="url(#arrow-data)"/>
+<text x="760" y="630" class="sub-label" style="fill:#1976d2">SPI</text>
+<path d="M 695 640 L 695 740 L 855 740" class="line-data" marker-end="url(#arrow-data)"/>
+<path d="M 320 670 L 370 670 L 370 390 L 420 390" class="line-power" marker-end="url(#arrow-power)"/>
+<text x="375" y="520" class="sub-label" style="fill:#f57c00" transform="rotate(-90 375,520)">24V DC</text>
+<path d="M 320 740 L 1180 740 L 1180 155 L 1145 155" class="line-power" marker-end="url(#arrow-power)"/>
+<path d="M 1180 245 L 1145 245" class="line-power" marker-end="url(#arrow-power)"/>
+<text x="1170" y="500" class="sub-label" style="fill:#f57c00" transform="rotate(-90 1170,500)">48V DC</text>
+<path d="M 320 810 L 450 810 L 450 425" class="line-data" marker-end="url(#arrow-data)"/>
+<text x="460" y="600" class="sub-label" style="fill:#1976d2" transform="rotate(-90 460,600)">AC-Fail (Interrupt)</text>
+</svg>

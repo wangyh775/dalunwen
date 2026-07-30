@@ -1,0 +1,170 @@
+<mxfile host="Electron" agent="Hermes">
+  <diagram name="软件系统架构图" id="0">
+    <mxGraphModel dx="1433" dy="625" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1200" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;fontSize=16;fontColor=#0f172a;align=center;verticalAlign=middle;fontStyle=1;" value="&lt;b&gt;高温三维打印机控制系统 — 软件系统架构图&lt;/b&gt;" vertex="1">
+          <mxGeometry height="26" width="920" x="30" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="c_l1" parent="1" style="swimlane;startSize=24;horizontal=0;fillColor=#e8f4f8;strokeColor=#2563eb;fontSize=11;fontStyle=1;fontColor=#1e40af;html=1;" value="L1 用户交互与网关层" vertex="1">
+          <mxGeometry height="90" width="920" x="30" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="webui" parent="c_l1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;Fluidd / Mainsail&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;Web 浏览器界面 · G代码查看器 · 命令行终端&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="240" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="klipperscreen" parent="c_l1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;KlipperScreen&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;本地 TFT 触屏 · X11 桌面环境&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="240" x="290" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="moonraker" parent="c_l1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#2563eb;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;Moonraker API 网关&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;REST API / WebSocket · 文件上传 · 电源管理&lt;/font&gt;" vertex="1">
+          <mxGeometry height="50" width="340" x="560" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="c_l2" parent="1" style="swimlane;startSize=24;horizontal=0;fillColor=#fef3c7;strokeColor=#d97706;fontSize=11;fontStyle=1;fontColor=#92400e;html=1;" value="L2 上位机核心运行环境 (RK3588 + Armbian Linux)" vertex="1">
+          <mxGeometry height="130" width="920" x="30" y="155" as="geometry" />
+        </mxCell>
+        <mxCell id="klippy" parent="c_l2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#0f172a;strokeWidth=2.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;Klippy Python 主进程&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;G代码解析 · 前瞻路径规划 · CoreXY 运动学&lt;br&gt;速度控制 · MPC 温度估计器 · MCU 同步调度&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="360" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="syssvc" parent="c_l2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d97706;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;系统服务层&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;Armbian/Debian Linux · udev 规则&lt;br&gt;systemd 服务管理 · Unix Socket IPC&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="220" x="410" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="virtsd" parent="c_l2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d97706;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;虚拟 SD 卡与配置文件&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;printer.cfg · 宏定义命令&lt;br&gt;上传队列 · 系统日志&lt;/font&gt;" vertex="1">
+          <mxGeometry height="90" width="240" x="660" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="c_l3" parent="1" style="swimlane;startSize=24;horizontal=0;fillColor=#e8f5e9;strokeColor=#16a34a;fontSize=11;fontStyle=1;fontColor=#166534;html=1;" value="L3 下位机微控制器固件层" vertex="1">
+          <mxGeometry height="130" width="920" x="30" y="310" as="geometry" />
+        </mxCell>
+        <mxCell id="spider_fw" parent="c_l3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;Spider V3 主板固件 (主 MCU)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;Klipper MCU 固件 · 实时步进脉冲&lt;br&gt;PWM 热输出驱动 · 限位开关触发&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="380" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="rp2040_fw" parent="c_l3" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#16a34a;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;RP2040 协处理器固件 (副 MCU)&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;Klipper 副 MCU 实例 · SPI 主控&lt;br&gt;ADS1220 通信 · 应变片采集&lt;/font&gt;" vertex="1">
+          <mxGeometry height="80" width="380" x="430" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="mcu_bus" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f1f5f9;strokeColor=#64748b;strokeWidth=1;fontSize=10;fontColor=#334155;verticalAlign=middle;align=center;" value="&lt;b&gt;MCU 通信总线&lt;/b&gt;　&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;Klipper 串口协议 (USB) · 微步定时调度 · 硬件中断处理&lt;/font&gt;" vertex="1">
+          <mxGeometry height="28" width="880" x="50" y="460" as="geometry" />
+        </mxCell>
+        <mxCell id="c_l4" parent="1" style="swimlane;startSize=24;horizontal=0;fillColor=#fce4ec;strokeColor=#dc2626;fontSize=11;fontStyle=1;fontColor=#991b1b;html=1;" value="L4 闭环控制算法层" vertex="1">
+          <mxGeometry height="110" width="920" x="30" y="510" as="geometry">
+            <mxRectangle height="121" width="31" x="30" y="510" as="alternateBounds" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="mpc" parent="c_l4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#dc2626;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;🔥 MPC 温度控制环&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;预测型温度控制器&lt;br&gt;系统参数在线估计 · 超调量最小化&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="posloop" parent="c_l4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#dc2626;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;⚙️ 闭环位置控制环&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;雷赛 CL57C DSP 硬件闭环&lt;br&gt;编码器脉冲比对 · 丢步修正&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="300" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="forceloop" parent="c_l4" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#dc2626;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;📊 挤压力控制环&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;24 位应变片力反馈&lt;br&gt;动态流量补偿 · 堵塞保护&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="580" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="c_l5" parent="1" style="swimlane;startSize=24;horizontal=0;fillColor=#f3e8ff;strokeColor=#9333ea;fontSize=11;fontStyle=1;fontColor=#6b21a8;html=1;" value="L5 硬件执行层" vertex="1">
+          <mxGeometry height="100" width="920" x="30" y="650" as="geometry" />
+        </mxCell>
+        <mxCell id="heater" parent="c_l5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;🔥 加热器组&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;对称双循环强制对流加热箱&lt;br&gt;热床舍弃 · 单热源方案&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="20" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="stepper" parent="c_l5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;⚙️ 闭环步进电机&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;雷赛 CL57C · CoreXY 运动机构&lt;br&gt;单 Z 轴 · 编码器闭环&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="300" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="extruder" parent="c_l5" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9333ea;strokeWidth=1.5;fontSize=10;fontColor=#0f172a;verticalAlign=middle;align=center;" value="&lt;b&gt;🧬 HGX 挤出机&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:9px;color:#475569;&quot;&gt;大尺寸高温挤出 · 应变片力传感器&lt;br&gt;动态流量补偿 · 堵塞检测&lt;/font&gt;" vertex="1">
+          <mxGeometry height="60" width="240" x="580" y="10" as="geometry" />
+        </mxCell>
+        <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8fafc;strokeColor=#94a3b8;strokeWidth=1;fontSize=10;fontColor=#0f172a;verticalAlign=top;spacingTop=4;" value="&lt;b&gt;图例&lt;/b&gt;" vertex="1">
+          <mxGeometry height="190" width="100" x="980" y="40" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_l1" parent="1" style="text;html=1;fontSize=9;fontColor=#475569;verticalAlign=middle;" value="&lt;font color=&quot;#1e40af&quot;&gt;■&lt;/font&gt; 用户交互层" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="60" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_l2" parent="1" style="text;html=1;fontSize=9;fontColor=#475569;verticalAlign=middle;" value="&lt;font color=&quot;#92400e&quot;&gt;■&lt;/font&gt; 上位机核心" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="78" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_l3" parent="1" style="text;html=1;fontSize=9;fontColor=#475569;verticalAlign=middle;" value="&lt;font color=&quot;#166534&quot;&gt;■&lt;/font&gt; MCU 固件层" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="96" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_l4" parent="1" style="text;html=1;fontSize=9;fontColor=#475569;verticalAlign=middle;" value="&lt;font color=&quot;#991b1b&quot;&gt;■&lt;/font&gt; 控制算法层" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="114" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_l5" parent="1" style="text;html=1;fontSize=9;fontColor=#475569;verticalAlign=middle;" value="&lt;font color=&quot;#6b21a8&quot;&gt;■&lt;/font&gt; 硬件执行层" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="132" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_arrow" parent="1" style="text;html=1;fontSize=9;fontColor=#475569;verticalAlign=middle;" value="→ 控制指令" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="150" as="geometry" />
+        </mxCell>
+        <mxCell id="leg_fb" parent="1" style="text;html=1;fontSize=9;fontColor=#15803d;verticalAlign=middle;" value="→ 传感反馈" vertex="1">
+          <mxGeometry height="16" width="84" x="988" y="168" as="geometry" />
+        </mxCell>
+        <mxCell id="e_webui_ks" edge="1" parent="1" source="webui" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;endArrow=block;endFill=1;" target="klipperscreen" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ks_moon" edge="1" parent="1" source="klipperscreen" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;endArrow=block;endFill=1;" target="moonraker" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_moon_klippy" edge="1" parent="1" source="moonraker" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;fontSize=9;fontColor=#1d4ed8;endArrow=block;endFill=1;" target="klippy" value="JSON-RPC (Unix Socket)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_klippy_syssvc" edge="1" parent="1" source="klippy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#d97706;strokeWidth=1.5;startArrow=block;startFill=1;endArrow=block;endFill=1;" target="syssvc" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_syssvc_virtsd" edge="1" parent="1" source="syssvc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#d97706;strokeWidth=1.5;fontSize=9;fontColor=#92400e;endArrow=block;endFill=1;" target="virtsd" value="文件读写">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_klippy_spider" edge="1" parent="1" source="klippy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.35;exitY=1;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;strokeColor=#16a34a;strokeWidth=1.5;fontSize=9;fontColor=#15803d;endArrow=block;endFill=1;" target="spider_fw" value="Klipper 串口协议 (USB)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_klippy_rp2040" edge="1" parent="1" source="klippy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.65;exitY=1;exitDx=0;exitDy=0;entryX=0.35;entryY=0;entryDx=0;entryDy=0;strokeColor=#16a34a;strokeWidth=1.5;fontSize=9;fontColor=#15803d;endArrow=block;endFill=1;" target="rp2040_fw" value="副 MCU 链路">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_spider_bus" edge="1" parent="1" source="spider_fw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" target="mcu_bus" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rp2040_bus" edge="1" parent="1" source="rp2040_fw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.75;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#64748b;strokeWidth=1.2;endArrow=block;endFill=1;" target="mcu_bus" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_spider_mcu_mpc" edge="1" parent="1" source="spider_fw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=0.25;entryY=0;entryDx=0;entryDy=0;strokeColor=#ea580c;strokeWidth=1.5;fontSize=9;fontColor=#c2410c;endArrow=block;endFill=1;" target="mpc" value="PWM 输出">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_spider_mcu_pos" edge="1" parent="1" source="spider_fw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;fontSize=9;fontColor=#1d4ed8;endArrow=block;endFill=1;" target="posloop" value="Step/Dir">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_rp2040_mcu_force" edge="1" parent="1" source="rp2040_fw" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;fontSize=9;fontColor=#1d4ed8;endArrow=block;endFill=1;" target="forceloop" value="SPI 数据">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mpc_heater" edge="1" parent="1" source="mpc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#ea580c;strokeWidth=1.5;fontSize=9;fontColor=#c2410c;endArrow=block;endFill=1;" target="heater" value="PWM 功率">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_pos_stepper" edge="1" parent="1" source="posloop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;fontSize=9;fontColor=#1d4ed8;endArrow=block;endFill=1;" target="stepper" value="Step/Dir">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_force_extruder" edge="1" parent="1" source="forceloop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=1.5;fontSize=9;fontColor=#1d4ed8;endArrow=block;endFill=1;" target="extruder" value="力控补偿">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow_arrow" edge="1" parent="1" source="moonraker" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#2563eb;strokeWidth=2.5;fontSize=9;fontColor=#ffffff;endArrow=block;endFill=1;startArrow=block;startFill=1;html=1;labelBackgroundColor=#2563eb;verticalAlign=middle;align=center;" target="heater" value="&lt;b&gt;控制指令流&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="10" y="95" />
+              <mxPoint x="10" y="710" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_fb_feedback" edge="1" parent="1" source="forceloop" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#16a34a;strokeWidth=2;dashed=1;dashPattern=6 3;fontSize=9;fontColor=#ffffff;startArrow=block;startFill=1;endArrow=block;endFill=1;html=1;labelBackgroundColor=#16a34a;verticalAlign=middle;align=center;" target="klippy" value="&lt;b&gt;传感反馈信号&lt;/b&gt;">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="730" y="630" />
+              <mxPoint x="975" y="630" />
+              <mxPoint x="975" y="237" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e_mpc_fb" edge="1" parent="1" source="mpc" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;strokeColor=#16a34a;strokeWidth=1.5;dashed=1;dashPattern=6 3;fontSize=9;fontColor=#15803d;endArrow=block;endFill=1;html=1;labelBackgroundColor=#ffffff;" target="klippy" value="MPC 温度估计">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="170" y="630" />
+              <mxPoint x="975" y="630" />
+              <mxPoint x="975" y="237" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
