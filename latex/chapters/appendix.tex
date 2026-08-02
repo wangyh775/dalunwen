@@ -1,0 +1,31 @@
+\chapter*{附\quad 录}
+\addcontentsline{toc}{chapter}{附录}
+\markboth{附录}{}
+
+\section*{附录A\quad 系统主要元器件清单}
+
+% TODO: 补充系统主要元器件清单
+
+\begin{table}[htbp]
+  \centering
+  \caption{系统主要元器件清单}
+  \label{tab:components}
+  \small
+  \begin{tabularx}{\textwidth}{l l l >{\centering\arraybackslash}X}
+    \toprule
+    \textbf{类别} & \textbf{名称} & \textbf{型号} & \textbf{主要参数} \\
+    \midrule
+    主控板 & FYSETC Spider 3 H7 & STM32H723VGT6 & 550MHz, 8轴驱动 \\
+    上位机 & RK3588计算板 & --- & 8核, 6TOPS NPU \\
+    挤出驱动 & CAN扩展板 & SHT36 MAX V3 & TMC2209, PT1000 \\
+    热端 & 水冷热端 & Dragon Water WHF & 最高500°C \\
+    加热棒 & 陶瓷加热棒 & Fly3D & 100W/24V \\
+    温度传感器 & PT1000 & 二线制 & A级±0.3°C \\
+    步进电机 & 闭环步进 & 57CME06 & 0.6N·m \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section*{附录B\quad Klipper关键配置参数}
+
+% TODO: 补充Klipper关键配置参数
