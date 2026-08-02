@@ -17,6 +17,21 @@ literature/PDF/
 # 临时文件
 temp/
 
+# LaTeX 编译产物
+*.aux
+*.log
+*.bbl
+*.bcf
+*.blg
+*.fls
+*.fdb_latexmk
+*.out
+*.run.xml
+*.synctex.gz
+*.xdv
+*.toc
+latex/main.pdf
+
 /.quarto/
 .workbuddy/
 .claude/
