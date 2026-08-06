@@ -3,45 +3,128 @@
 
 \section{研究背景与意义}
 
-% TODO: 补充研究背景与意义内容
-
 \subsection{高性能材料FFF打印的工程需求}
 
-% TODO: 补充PEEK、PEI等高性能材料的应用背景和打印需求
+熔融沉积成形（Fused Filament Fabrication, FFF）作为一种材料挤出增材制造（MEX）技术，打破了传统模具对复杂拓扑结构与内部空心结构的加工限制，在工业制造领域得到了广泛应用\cite{zanjanijamFusedFilamentFabrication2020}。随着航空航天轻量化件、生物医疗植入物及高端装备制造对材料耐极端环境性能的要求提高，常规工程塑料（如PA、PC）以及通用塑料（如PLA、ABS）在耐热极限、力学强度和化学稳定性上的短板日益凸显。
 
-\subsection{高温FFF打印面临的关键问题}
+以聚醚醚酮（PEEK）、聚醚酰亚胺（PEI）为代表的高性能特种工程塑料，其主链中引入了刚性苯环与柔性醚键/酰亚胺键，赋予了材料极高的比强度、耐辐射性、自润滑性与耐化学腐蚀性能\cite{duaApplications3DPrintedPEEK2021}。在航空航天领域，PEEK和PEI复合材料被用于替代传统铝合金和钛合金制造轻量化支架及风道件，显著降低飞行器自重；在生物医疗领域，PEEK的弹性模量（3.7~4.0 GPa）接近人类皮质骨，能有效缓解传统金属植入物导致的“应力遮蔽”效应。然而，PEEK等材料硬度高、热导率低，采用切削、铣削等减材加工时刀具磨损严重，且材料去除率常超80\%，造成极大的成本浪费。利用FFF增材制造实现PEEK/PEI复杂件的高效近净成形，具有直接的工程应用价值。
 
-% TODO: 补充温度控制、挤出稳定性、运动精度等关键问题
+但这类聚合物特有的分子结构对FFF成形装备的热管理能力与工艺控制提出了极高的物理约束。以半结晶聚合物PEEK为例，其玻璃化转变温度（$T_g$）为$143^{\circ}\mathrm{C}$，熔点（$T_m$）达$343^{\circ}\mathrm{C}$\cite{esmailPEEKBest3D2021}。为保证高分子链段充分熔融流动及跨界面缠结重组，喷头工作温度需高达$380\sim500^{\circ}\mathrm{C}$。同时，半结晶聚合物在冷却结晶过程中体积收缩明显，若成形腔体温度过低，沉积层急剧冷却，不仅分子链来不及扩散而削弱层间结合力，还会累积巨大的各向异性残余热应力，诱发制件翘曲、剥离开裂甚至脱床失效\cite{gaoFusedFilamentFabrication2021}。因此，构建能维持$150\sim200^{\circ}\mathrm{C}$的高温封闭腔体与热床，实现全域热平衡调控与高精度挤出闭环，是突破特种工程塑料3D打印瓶颈的核心工程需求。
 
-\subsection{研究意义}
+\subsection{高温FFF打印装备与控制系统面临的关键瓶颈}
 
-% TODO: 补充本研究的理论意义和工程应用价值
+将低温通用FFF技术向极端高温打印跨越，装备开发与控制系统面临着商业设备价格昂贵且系统封闭、开源固件算力不足以及热-力物理缺陷三重瓶颈。
+
+首先，商业高温3D打印装备存在高昂的“经济成本”与“私有技术黑箱”壁垒。目前能满足PEEK/PEI打印要求（喷头$\ge500^{\circ}\mathrm{C}$、热床$\ge150^{\circ}\mathrm{C}$、腔室$\ge120^{\circ}\mathrm{C}$）的设备普遍售价高昂。表~\ref{tab:market-compare}整理了市场主流机型的调研数据：远铸FUNMAT PRO 610HT、BigRep ALTRA 280等工业级大型设备售价在100万至150万元人民币；一迈MAGIC-HT-MAX、兴秀ibridger i341等中型设备售价在20万至40万元；即便 CreatBot PEEK-300、佰韧BR-PEEK-4040等紧凑型商业机售价也达11万至15万元。如此高的成本限制了高温3D打印在科研院所及中小企业的推广。更关键的是，商业设备普遍采用私有封闭固件，PID参数、驱动时序和底层传感数据对用户完全封锁，无法接入自定义传感器或嵌入高级控制算法，难以作为开展控制理论研究的科研平台。
+
+\begin{table}[htbp]
+  \centering
+  \caption{主流商业高温FFF 3D打印机与本论文系统对比}
+  \label{tab:market-compare}
+  \fontsize{9pt}{11pt}\selectfont
+  \begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{2.5cm} c >{\centering\arraybackslash}p{2.0cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{设备机型 / 方案} & \textbf{参考售价} & \textbf{喷头/热床/}\\[-2pt]\textbf{腔室最高温度} & \textbf{控制系统架构} & \textbf{系统开放性与算法扩展能力} \\
+    \midrule
+    远铸 FUNMAT PRO 610HT & ~150万元 & 500/300/50\,°C & 商业私有伺服 & 封闭黑箱，参数不可调，无法接入自定义算法 \\
+    德国 BigRep ALTRA 280 & 100万元+ & 450/180/180\,°C & 商业工业级系统 & 封闭系统，硬件与软件均不可扩展 \\
+    一迈 MAGIC-HT-MAX & ~40万元 & 500/200/150\,°C & STM32F4 + RK3588 (Marlin) & 商业定制，固件封闭，无法运行高级控制算法 \\
+    兴秀 ibridger i341 & 20~30万元 & 440/160/125\,°C & ARM Cortex M3 + RK3288 & 商业封闭，无法提取高频数据或实现闭环 \\
+    佰韧科技 BR-PEEK-4040 & 15.8万元 & 450/120/120\,°C & 商业集成控制板 & 封闭黑箱，无法修改底层控制策略 \\
+    CreatBot PEEK-300 & 11.9万元 & 480/200/120\,°C & ATmega2560 (Marlin) & 8位MCU算力受限，无MPC/EKF算法支持 \\
+    \midrule
+    \textbf{本文设计系统} & \textbf{低成本开源} & \textbf{500/200/200\,°C} & \textbf{Klipper (RK3588 + STM32H7)} & \textbf{完全开源开放，支持EKF-NMPC温控与双传感闭环} \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+其次，开源控制固件面临“算力瓶颈与高温适配空白”。传统开源3D打印机多采用Marlin或Repetier等运行在单颗微控制器（MCU，如ATmega2560或普通STM32）上的单板固件。由于MCU算力有限，在处理高频脉冲与运动插补的同时，无法实时运行非线性模型预测控制（NMPC）、扩展卡尔曼滤波（EKF）等高复杂度算法。虽然Klipper固件采用了“上位机Linux+下位机MCU”的计算与执行分离架构，但官方社区版主要面向低温桌面级打印机，缺乏针对500°C水冷热端、200°C气凝胶隔热腔体、22路全域温场及共位差分挤出力传感器的硬件适配与固件支持。
+
+最后，高温打印跨越了复杂的“热-力-流”多物理场耦合，面临着严峻的物理控制难题：
+\begin{enumerate}[label=(\arabic*)]
+    \item \textbf{高温热端与腔体的高精度热管理困境}：在$400^{\circ}\mathrm{C}$以上高温工况下，热端辐射与强迫对流热损失呈非线性剧增；动态挤出时常温丝材吸热造成变流量热耗散，传统PID极易产生温度下冲或超调\cite{gaoFusedFilamentFabrication2021}，引发未充分熔融堵头或高分子热降解。同时，大尺寸腔体内三维流场与温度场分布不均，导致制件局部冷却速率失控，诱发翘曲变形与层间剥离。
+    \item \textbf{高温高黏度熔体的动态挤出不稳定}：PEEK/PEI熔体具备高黏度与剪切变稀非牛顿流体特性\cite{serdecznyExperimentalAnalyticalStudy2020a}。狭长热端流道内数兆帕的熔体阻力要求进给电机提供极大推力，进给丝材的弹性形变与熔腔可压缩性使得“进给-挤出”存在严重的动态响应迟滞。在拐角变速或回退丝工况下，易发生送丝齿轮打滑磨丝、欠挤出或过挤出，破坏制件尺寸精度。
+    \item \textbf{系统集成与多子系协同问题}：高温FFF打印是机械、电气、控制、传感多子系深度耦合的复杂装备系统。高温工况下电子元件（MCU、驱动器、传感器）易产生温漂与信号干扰；运动控制、温度调控、挤出送料与多路传感数据需在严格时序下协同运行；长时间高温打印中失步、堵料、断电等异常风险显著上升\cite{skrzypczakOpenSourceHightemperature2020}。现有开源固件（如Marlin）采用单MCU单线程架构，难以同时承载高频运动插补、多路传感采集与高级控制算法部署，构成了制约高温FFF装备从实验室样机走向工业应用的第三重物理瓶颈\cite{Klipper3dKlipper2026}。
+\end{enumerate}
+
+\subsection{研究切入点与研究意义}
+
+针对商业设备昂贵封闭、开源固件算力不足以及高温热-力控制瓶颈三大难题，本文搭建了一套基于Klipper分布式架构的高温FFF 3D打印机硬件实机平台，并围绕控制系统设计与挤出稳定性开展研究，其必要性与切入点体现在两个同等重要的维度：
+
+在\textbf{控制系统设计维度}：为打破商业高价封闭设备的壁垒并克服开源单板固件的算力限制，本文基于RK3588上位机与STM32H7下位机构建了四层分布式控制架构，结合CAN总线工具板与48V/24V双电压隔离供电设计，搭建了一套低成本、高扩展性、全参数可调的开源高温FFF打印机实机平台。该平台集成了500°C水冷热端、200°C强迫热风自循环腔体、22路全域温度传感及共位差分挤出力传感器，为后续高级控制算法的部署与挤出工艺研究奠定了硬件与软件框架。
+
+在\textbf{挤出稳定性研究维度}：针对高温热端大热惯性与高黏度熔体动态迟滞难题，本文建立了热端三节点热网络模型，提出了EKF-NMPC非线性模型预测控制算法，目标实现喷头温度$\pm1^{\circ}\mathrm{C}$级高精度调控；建立了腔体三维流热耦合CFD模型与局域等效加权温控策略；开展了PEEK/PEI高温材料挤出力-速度流变特性实验，建立了基于力/流量双传感的挤出闭环控制方案，提升了高温打印的挤出稳定性与成形质量。
+
+综上所述，本研究的学术理论意义在于揭示了高温热端传热与高黏度聚合物动态挤出的物理响应机制，建立了EKF-NMPC与双传感闭环控制理论；工程实用意义在于提供了一套高性价比、全开放的高温FFF打印机整机控制系统解决方案，为国产特种工程塑料增材制造装备的高精度控制与产业化应用提供了工程验证与实物支撑。
 
 \section{国内外研究现状}
 
-% TODO: 补充国内外研究现状综述
+针对前述商业设备高价封闭、开源固件算力不足以及高温热-力-流耦合控制三大瓶颈，本节从高温FFF打印设备、温度控制技术、挤出过程控制三个维度梳理国内外研究进展，并在 1.2.4 节归纳现有工作的三方面不足，为本文研究内容的展开提供研究现状依据。
 
 \subsection{高温FFF打印设备研究现状}
 
-% TODO: 补充高温打印设备的发展现状
+高温FFF打印设备的发展经历了从桌面级低温机型向工业级高温专用设备演进的过程。围绕喷头温度、腔体温度与系统开放性三个核心维度，国内外研究现状可大致划分为商业封闭设备与开源改造方案两类。
+
+商业封闭设备方面，国外厂商起步较早。德国BigRep公司推出的ALTRA 280工业级设备实现了$450^{\circ}\mathrm{C}$喷头与$180^{\circ}\mathrm{C}$腔体温度，可稳定打印PEEK与PEI制件，但售价超百万元人民币且软硬件完全封闭\cite{longFDM3DPrinter2023}。国内厂商近年来亦推出多款高温机型，如远铸FUNMAT PRO 610HT（喷头$500^{\circ}\mathrm{C}$）、一迈MAGIC-HT-MAX（喷头$500^{\circ}\mathrm{C}$、腔体$150^{\circ}\mathrm{C}$）等\cite{fangDevelopmentPolyetherEther2025a}，但这些设备普遍采用私有固件与定制驱动板，PID参数、运动时序与底层传感数据对用户封锁，难以作为控制理论研究的二次开发平台。此外，CreatBot PEEK-300等紧凑型商业机虽售价相对较低，但其8位ATmega2560微控制器算力严重受限，无法承载高级控制算法\cite{PEEK3DPrinter2025}。
+
+针对商业设备的封闭性与高成本问题，研究者们开始探索基于开源固件的高温FFF设备改造方案。Skrzypczak等人\cite{skrzypczakOpenSourceHightemperature2020}基于RAMPS开源主板搭建了一台$500^{\circ}\mathrm{C}$喷头的高温FFF打印机，验证了开源方案在高温打印中的可行性，但其单MCU架构在多路传感采集与高级控制算法部署方面存在明显瓶颈。国内学者李超凡\cite{LiChaoFanRongRongChenJiShiLuoGanJiChu3DDaYinJiSheJiJiShiYanYanJiu2023}基于CoreXY构型开发了高温3D打印机硬件平台，但控制系统仍采用传统Marlin固件，未能发挥分布式计算架构的优势。胡建新\cite{HuJianXinWeiZhenDongFuZhuJiChuShiShuiNingXiao3DDaYinJiKongZhiXiTongYanJiu2024}在3D打印机控制系统研究中提出了多子系协同设计思路，但对高温工况下的热管理优化缺乏深入探讨。
+
+近年来，以Klipper为代表的开源固件采用"上位机Linux+下位机MCU"计算与执行分离架构，为高温FFF设备的算力瓶颈提供了新思路\cite{Klipper3dKlipper2026}。该架构将运动插补与高级控制算法部署于算力充沛的上位机，下位机仅负责实时脉冲生成与传感采集，提升了系统扩展性。然而，Klipper官方社区版主要面向桌面级低温打印机，缺乏针对$500^{\circ}\mathrm{C}$水冷热端、高温强迫风冷腔体及多路挤出力传感器的硬件适配与固件支持\cite{luHighSpeed3DPrinting2024}。李晓童\cite{LiXiaoTongFDMShi3DDaYinJiKongZhiXiTongSheJiJiGongYiCanShuYouHua2021}在FDM控制系统设计中亦指出，开源方案在高温场景下的算法扩展仍存在明显空白。
+
+综上，现有高温FFF设备研究在硬件平台搭建方面已取得一定进展，但在控制系统开放性、算力可扩展性与高温算法部署能力方面仍存在显著不足，后续研究有必要搭建兼顾高温硬件与算法可扩展性的开源平台。
 
 \subsection{FFF温度控制技术研究现状}
 
-% TODO: 补充温度控制方法的研究进展
+温度控制是高温FFF打印中影响制件质量的核心环节之一。针对热端与腔体两类受控对象，研究路径整体经历了从经典PID到模型前馈、再到模型预测控制（MPC）与基于扩展卡尔曼滤波（EKF）的状态估计控制演进。
+
+经典PID控制因其结构简单、易于实现，在早期FFF温控中应用最为广泛。Liu等人\cite{liuPracticalNozzleTemperature2019}针对喷嘴温度的实用控制需求，分析了PID参数整定对打印质量的影响，指出传统PID在热惯性较大的高温热端中易产生温度下冲或超调。Mousakazemi等人\cite{mousakazemiComparisonErrorintegralPerformance2021}对比了不同误差积分准则下的PID改进算法，表明模糊PID与自适应PID在变工况下具备一定优势，但仍难以应对高温段强烈的非线性热损失\cite{el-fakharanyFuzzyControllerAlgorithm2017}。刘金昆\cite{LiuJinKunXianJinPIDKongZhiMATLABFangZhen2023}系统总结了先进PID控制方法，为FFF温控算法改进提供了理论基础。
+
+为克服纯反馈控制的滞后问题，研究者引入基于热模型的前馈补偿。Gerling等人\cite{gerlingNovelLumpedparameterThermal2005}较早提出集总参数热网络模型，将加热块、热端与喷嘴抽象为多节点热容-热阻网络，为前馈控制提供了物理基础。Mishra等人\cite{mishraLumpedElectrochemicalthermalModel2024}进一步扩展了集总参数模型的应用场景。Tichy\cite{tichyMathematicalModellingTemperature2021}建立了喷嘴传热的数学模型，通过有限元仿真揭示了热端内部温度分布的非均匀性。Wolff等人\cite{wolffHeatTransferModelling2024}基于实验验证的传热模型对热端进行了优化设计。此外，Pollard\cite{pollardFilamentTemperatureDynamics2017}与Zhang等人\cite{zhangLinearTimeThermalSimulation2018,zhangTemperatureGradientNozzle2023}分别从丝材温度动力学与喷嘴温度梯度角度，分析了动态挤出对热端温度场的扰动。Shanmugam等人\cite{shanmugamThermalPropertiesFDM2024}与Ufodike等人\cite{ufodikeInvestigationThermalEvolution2022}研究了FDM工艺中的热性质演化与温度场演变。然而，模型前馈方法对参数辨识精度要求较高，且难以处理不可测扰动。
+
+随着控制理论的发展，模型预测控制（MPC）因其能显式处理约束、多变量耦合与未来工况，逐渐被引入FFF温控领域。Schmidtke等人\cite{schmidtkeModelPredictiveControl2023}将MPC应用于3D打印喷头温度控制，相较PID降低了超调与稳态误差。Vanblitterswijk等人\cite{vanblitterswijkModelPredictiveControl2024}对比了线性与非线性MPC在增材制造温控中的性能。Tombrazier\cite{tombrazierModelPredictiveTemperature2025}进一步将MPC推广至喷嘴温度预测控制。Oskolkov等人\cite{oskolkovRapidTemperatureControl2022,oskolkovIndirectTemperatureMeasurement2021}研究了快速温度控制与间接温度测量方法，为高温场景下的传感融合提供了参考。Santos等人\cite{santosControlTemperatureDistribution2025}针对温度分布不均问题提出了分布式温度控制策略。Gao等人\cite{gaoFusedFilamentFabrication2021}结合FFF工艺特点分析了温度控制对制件质量的影响。然而，传统MPC依赖精确的机理模型，对参数不确定性与不可测状态的处理能力有限。
+
+针对模型不确定性与不可测状态问题，基于扩展卡尔曼滤波（EKF）的状态估计控制成为近年研究热点。Zhang等人\cite{zhangEKFEnhancedMPC2023}提出了一种EKF增强的MPC温控方法，通过EKF实时估计热端不可测状态（如内部温度、热损失），反馈给MPC进行优化求解，在桌面级FFF中验证了相较于PID与纯MPC的优越性。Zhang等人\cite{zhangEKFEnhancedMPC2023a}进一步将该方法推广至变工况场景。Miao等人\cite{miaoCyberphysicalSystemThermal2019}从信息物理系统角度构建了热端数字孪生模型。Ma等人\cite{maWideTemperatureRange2023}与Mi等人\cite{miSimulationAnalysisTemperature2025}分别在宽温度范围控制与仿真分析方面进行了探索。Zhang等人\cite{zhangInvestigationTemperatureControl2022}对温度控制方法进行了系统综述。
+
+综上，FFF温度控制技术已从经典PID发展到EKF-MPC融合控制，但现有研究主要面向低温桌面级设备，针对$400^{\circ}\mathrm{C}$以上高温热端与高温腔体的EKF-NMPC应用研究仍较为匮乏，这一空白对应本文第\ref{chap:mpc-temperature}章的研究内容。
 
 \subsection{FFF挤出过程控制研究现状}
 
-% TODO: 补充挤出控制技术的研究进展
+挤出过程是FFF打印中决定制件尺寸精度与力学性能的另一核心环节。高温高黏度聚合物熔体在狭长热端流道内表现出强烈的非牛顿流变特性与动态迟滞，使得"进给-挤出"映射关系严重非线性。相关研究主要分布在挤出过程建模、挤出力传感、流量闭环控制与压力模型四个层面。
+
+在挤出过程建模方面，Bellini\cite{belliniLiquefierDynamicsFused2004}较早建立了FFF熔融器的动力学模型，将热端抽象为"固体输送-熔融-挤出"三阶段系统，为后续挤出建模工作提供了参照。Serdeczny等人\cite{serdecznyExperimentalAnalyticalStudy2020a,serdecznyExperimentalValidationNumerical2018}通过实验与解析方法系统研究了聚合物熔体在喷嘴内的流动行为，提出了熔体黏度、流道阻力与挤出力的解析关系\cite{serdecznyNumericalModelingPolymer2020}。随后Serdeczny等人\cite{serdecznyViscoelasticSimulationOptimisation2022}基于粘弹性仿真优化了流道几何参数。Phan等人\cite{phanRheologicalHeatTransfer2018,phanComputationalFluidDynamics2020}从流变学与CFD角度分析了熔体传热与流动耦合。Kattinger等人\cite{kattingerNumericalSimulationComplex2022,kattingerAnalysisMeltingFlow2023}对复杂流道内的熔融流动进行了数值模拟。Wolff等人\cite{wolffExperimentallyValidatedNumerical2023a}基于实验验证的数值模型对挤出过程进行了高保真建模。Oehlmann\cite{oehlmannModelingFusedFilament2021}与Luan等人\cite{luanModelingAnalysisNonisothermal2026}分别从不同角度对FFF丝材熔融与非等温过程进行了建模分析。Pigeonneau等人\cite{pigeonneauHeatingFlowComputations2020}、Liu等人\cite{liuMeltFlowAnalysis2024}与Xu等人\cite{xuNumericalModellingViscoelastic2024}进一步丰富了熔体流动与粘弹性建模方法。
+
+在挤出力传感与直接测量方面，Greeff等人\cite{greeffClosedLoopControl2017}率先提出了基于挤出力直接测量的闭环控制方案，通过在喷嘴与挤出机之间安装测力传感器，实现了挤出力的实时反馈，后续闭环控制研究多沿用此思路。Guidetti等人\cite{guidettiDataDrivenExtrusionForce2024,guidettiForceControlledPrinting2024a}转向数据驱动的挤出力测量方法，提升了传感精度与鲁棒性。Fischer等人\cite{fischerInlineMeasurementExtrusion2023}实现了挤出过程的在线测量，为工艺监控提供了硬件支持。Hong等人\cite{hongInsituObservationExtrusion2022}通过原位观测揭示了挤出过程的动态特性。
+
+在流量闭环与丝材传输控制方面，Moretti等人\cite{morettiClosedLoopFilamentFeed2023,morettiDevelopmentSmartFused2020}开发了基于丝料进给闭环的智能FFF系统，通过监测丝材进给量实现了流量自适应补偿。Rossi等人\cite{rossiFilamentTransportControl2022}研究了丝材在Bowden管中的传输动力学，揭示了传输迟滞对挤出稳定性的影响。Kim等人\cite{kimRealtimeInprocessControl2024}提出了基于实时传感的过程控制方法。Li等人\cite{liFeedbackControlBased3d2024}从反馈控制角度对3D打印过程进行了系统分析。
+
+在挤出压力模型与先进控制方面，Vries等人\cite{vriesPressureDropNonlinearities2024,vriesPressureMonitoringNozzle}研究了喷嘴压力降的非线性特性，为压力前馈控制提供了模型基础。Luo等人\cite{luoNewPressureModel2025}提出了一种新的挤出压力模型，提升了变工况下的预测精度。Tronvoll等人\cite{tronvollInvestigatingPressureAdvance2019}系统研究了开源固件中"压力提前"（Pressure Advance）算法的机理与局限性，指出其依赖经验整定、缺乏物理模型的不足。此外，Comminal等人\cite{comminalNumericalModelingStrand2018,comminalMotionPlanningNumerical2019}从运动规划与数值建模角度分析了挤出过程的几何精度问题。Estelle等人\cite{estellePrecisionFlowRate2024}对挤出流量精度进行了基准测试。
+
+综上，FFF挤出过程控制已从开环送料发展到力传感直接测量、流量闭环与压力模型预测，但现有研究多聚焦于单一传感维度（力或流量），针对高温高黏度工况下"挤出力-流量"双传感融合的闭环控制研究尚不多见，本文第\ref{chap:extrusion-study}章将就此展开。
 
 \subsection{文献综述总结}
 
-% TODO: 补充文献综述的总结与不足分析
+综合上述国内外研究现状，现有工作在高温FFF设备搭建、温度控制算法与挤出过程建模方面已有较多积累，但仍存在以下三方面不足：
+
+其一，设备层面，商业高温FFF设备普遍存在"高价封闭"问题，开源改造方案受限于单MCU架构的算力瓶颈，缺乏既满足高温硬件需求、又支持高级控制算法二次开发的开放性平台。本文将在第\ref{chap:system-design}章针对该问题构建基于Klipper分布式架构的高温FFF打印机控制系统。
+
+其二，温度控制层面，现有EKF-MPC研究主要面向低温桌面级设备，针对$400^{\circ}\mathrm{C}$以上高温热端大热惯性、大滞后、强非线性工况的EKF-NMPC应用研究仍较为匮乏。本文将在第\ref{chap:mpc-temperature}章建立热端三节点热网络模型，提出并验证EKF-NMPC高温温控算法。
+
+其三，挤出控制层面，现有研究多聚焦于挤出力或流量单一传感维度，针对高温高黏度工况下"挤出力-流量"双传感融合的闭环控制研究尚未充分展开。本文将在第\ref{chap:extrusion-study}章开展PEEK/PEI高温材料挤出力-速度流变特性实验，建立基于双传感的挤出闭环控制方案。
+
+上述三方面不足构成了本文的研究切入点，也决定了本文"控制系统设计+挤出稳定性研究"两条主线的章节安排。
 
 \section{研究内容与论文结构}
 
-% TODO: 补充本文主要研究内容和论文各章安排
+围绕上述三方面研究切入点，本文以"控制系统设计"与"挤出稳定性研究"为两条主线开展研究工作。在控制系统设计主线中，本文基于Klipper分布式架构搭建高温FFF打印机硬件与控制平台，并建立热端三节点热网络模型，提出基于扩展卡尔曼滤波（EKF）状态估计的非线性模型预测控制（NMPC）温度调控算法，以突破高温热端大热惯性、强非线性带来的温控精度瓶颈。在挤出稳定性研究主线中，本文针对PEEK/PEI高温高黏度熔体开展挤出力-速度流变特性实验，建立多解析模型对比验证框架，提出基于力/流量双传感的挤出闭环控制方案，以提升高温变工况下的挤出稳定性与制件成形质量。基于上述两条主线，本文的主要研究内容可归纳为以下四个方面：
 
-本论文共分为六章，各章主要内容安排如下：
+\begin{enumerate}[label=(\arabic*)]
+    \item \textbf{高温FFF打印机控制系统总体设计}：基于Klipper"上位机Linux+下位机MCU"分布式架构，搭建低成本、高扩展性、全参数可调的高温FFF打印机硬件实机平台，集成$500^{\circ}\mathrm{C}$水冷热端、$200^{\circ}\mathrm{C}$强迫热风自循环腔体、22路全域温场传感及共位差分挤出力传感器，为后续算法部署奠定软硬件框架；
+    \item \textbf{热端传热建模与EKF-NMPC温度控制}：建立热端三节点集总参数热网络模型，基于EKF实时估计不可测热状态（内部温度、热损失），反馈至NMPC进行滚动优化求解，实现喷头温度$\pm 1^{\circ}\mathrm{C}$级高精度调控；
+    \item \textbf{高温材料挤出过程实验与双传感闭环控制}：开展PEEK、PEI等高温材料的挤出力-速度流变特性实验，建立多解析模型对比验证框架，提出基于力/流量双传感的挤出闭环控制方案，揭示高温高黏度工况下"进给-挤出"动态迟滞机理；
+    \item \textbf{系统集成与整机测试}：完成软硬件系统集成与综合性能测试，基于工艺参数决策表（LUT）开展PEEK/PEI典型零件实机打印验证，评估整机控制系统与算法的工程实用性。
+\end{enumerate}
+
+在上述研究内容的基础上，本论文共分为六章，各章主要内容安排如下：
 
 第\ref{chap:introduction}章，绪论。介绍了本课题的研究背景与意义，综述了高温FFF打印设备、温度控制技术和挤出过程控制的国内外研究现状，明确了本文的研究内容和论文结构。
 

@@ -16,6 +16,8 @@ literature/PDF/
 
 # 临时文件
 temp/
+__pycache__/
+*.bkp
 
 # LaTeX 编译产物
 *.aux
@@ -40,3 +42,4 @@ latex/main.pdf
 .opencode
 .trae
 
+openspec/

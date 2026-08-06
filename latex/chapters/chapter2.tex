@@ -44,7 +44,7 @@
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.9\textwidth]{fig/chapter2/系统组成图_四扇区.jpg}
+  \includegraphics[width=0.9\textwidth]{fig/chapter2/系统组成图_四扇区.png}
   \caption{高温FFF打印机系统总体构成}
   \label{fig:system-architecture}
 \end{figure}
@@ -71,9 +71,44 @@
 \end{figure}
 
 
-\section{机械系统}
+\section{机械系统与温区物理隔离设计}
 
-\subsection{主流运动学架构比较与选型}
+\subsection{机械系统构成与四温区物理划分}
+
+高温FFF 3D打印机的机械系统不仅是运动执行的物理载体，更是实现复杂温场控制与热隔离的基础。整机硬件结构主要由铝合金整体框架、CoreXY平面运动机构、Z轴三点联动调平平台、双喷头水冷挤出热端总成以及全封闭式双层保温腔体等核心部件构成。各机械部件协同工作，在保证高动态响应与定位精度的同时，为高温打印提供了稳定的物理支撑。
+
+然而，在针对聚醚醚酮（PEEK）、聚醚酰亚胺（PEI）等高性能工程塑料的成形过程中，设备内部面临着极其严苛且复杂的温场环境。若不对整机进行合理的温区划分与热物理隔离，高温热流不仅会向上传导导致耗材在冷端提前软化堵塞，还会侵袭步进电机、导轨、皮带及电子元器件，引发机械退化甚至控制失效。根据各区域物理功能与温度控制目标的不同，本系统在物理空间上构建了“四温区模型”，如表~\ref{tab:four-thermal-zones}所示。
+
+\begin{table}[htbp]
+  \centering
+  \caption{高温FFF打印机四温区划分与热管理目标}
+  \label{tab:four-thermal-zones}
+  \small
+  \begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}X c >{\raggedright\arraybackslash}X}
+    \toprule
+    \textbf{温区名称} & \textbf{物理位置与主要组成} & \textbf{目标控制温度} & \textbf{主要热风险与防护需求} \\
+    \midrule
+    \textbf{温区Ⅰ：高温熔融区} & 双喷头热端、加热块、熔融腔 & $400 \sim 500^{\circ}\mathrm{C}$ & 轴向热泄漏；须防耗材冷端软化与熔体温度剧烈波动 \\
+    \midrule
+    \textbf{温区Ⅱ：中温成型区} & 铝基热床、全封闭打印成型腔体 & $150 \sim 200^{\circ}\mathrm{C}$ & 空间热梯度与自然对流；须抑制制件残余热应力与翘曲 \\
+    \midrule
+    \textbf{温区Ⅲ：运动执行区} & 顶置CoreXY机构、电机、导轨、皮带 & $< 50^{\circ}\mathrm{C}$ & 腔体上升热流侵蚀；须防润滑失效、皮带老化及电机退磁 \\
+    \midrule
+    \textbf{温区Ⅳ：电气控制区} & 底置独立电气柜、主控板、驱动器、电源 & $< 40^{\circ}\mathrm{C}$ & 积热与热辐射；须防电子元器件热漂移与高温降载 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+四温区模型揭示了设备内部复杂的逐级热耦合传输路径（$\text{温区Ⅰ} \rightarrow \text{温区Ⅱ} \rightarrow \text{温区Ⅲ/Ⅳ}$）：
+\begin{enumerate}
+    \item \textbf{轴向导热路径（Ⅰ $\rightarrow$ Ⅲ）}：热端加热块的高温沿喉管向冷端散热片轴向传导，极易导致上部进给区温度超过丝材玻璃化转变温度（PEEK约$143^{\circ}\mathrm{C}$），引起耗材提前膨胀结垢与挤出堵塞。
+    \item \textbf{热对流路径（Ⅱ $\rightarrow$ Ⅲ）}：成型腔内$150 \sim 200^{\circ}\mathrm{C}$的热空气受热浮力作用持续向上流动，直扑位于腔体顶部的CoreXY运动机构，造成导轨润滑脂高温稀释流失与同步带张力退化。
+    \item \textbf{热辐射与散失路径（Ⅱ $\rightarrow$ Ⅳ及外界）}：腔体热量一方面通过底座传导与辐射侵袭底层电气柜，导致主控板与驱动器超温降载；另一方面通过机箱外壁向外散失，增加维持腔温的能源消耗并造成腔内温度分布不均。
+\end{enumerate}
+
+上述热耦合路径使得物理隔热成为保证控制系统稳定运行的前置条件。系统必须针对各传输路径设计对应的物理隔离机制，阻断热流无序扩散。
+
+\subsection{CoreXY运动学架构与建模}
 
 在FDM/FFF 3D打印设备中，机械运动架构直接决定了设备的打印速度、定位精度及结构稳定性。目前主流的运动架构主要包括Cartesian（笛卡尔/直角坐标）、Delta（并联/三角洲）、H-Bot以及CoreXY四种类型，它们的综合特性对比如表~\ref{tab:kinematics-compare}所示。
 
@@ -97,13 +132,7 @@
   \end{tabularx}
 \end{table}
 
-针对高温高性能材料（如PEEK、PEI）的打印需求，设备往往需要配置用于高温熔融的重型热端结构及相应的水冷或风冷组件，这导致打印头的整体质量显著增加。如果采用传统的Cartesian架构，在高速往复运动中，重型打印头及随动电机会带来极大的运动惯量，这极易在机械结构中激发低频共振并导致严重的打印振纹，甚至降低零件尺寸精度。Delta架构虽然运动惯量极小，但其承载重型高温打印头时极易因连杆刚性不足而严重损失定位精度，且其圆柱形的结构形态非常不利于设计严密的高温封闭成形仓。
-
-综合考虑之下，CoreXY架构将质量最大的驱动电机转移并固定至静止的外部机架上，使得XY平面内的移动部件仅包含轻量化的导轨、滑块、热端及同步带。这一设计大幅减小了运动系统的等效移动质量与转动惯量，从根本上释放了系统的高速运动潜力。更重要的是，相比于H-Bot结构，CoreXY通过双同步带交叉布局的自平衡设计，使得在任意加减速过程中，由同步带张力产生的扭矩能够实现受力抵消，从而有效抑制了横梁的偏斜（Racking）效应，保证了重型高温打印头在高速移动下的运动平稳性。基于上述显著优势，本系统选择CoreXY结构作为高温FFF打印平台的机械运动架构。
-
-\subsection{CoreXY运动学模型}
-
-机械运动系统采用CoreXY结构，如图~\ref{fig:corexy}所示。CoreXY结构通过两组交叉布置的同步带，将两个固定于机架后方的驱动电机（定义为电机A与电机B）的运动，耦合为挤出头在X轴和Y轴的平面运动。
+针对高温高性能材料（如PEEK、PEI）的打印需求，设备配置了用于熔融水冷的热端总成，导致打印头质量增加。CoreXY架构将驱动电机固定至外部机架上，使得XY平面移动部件仅包含导轨、滑块与热端，显著降低了等效移动质量与转动惯量。相比于H-Bot结构，CoreXY通过双同步带交叉布局的自平衡设计消除了扭矩偏斜（Racking）效应，保证了重型高温打印头在高速移动下的运动平稳性。本系统采用CoreXY架构作为运动执行平台，其运动结构如图~\ref{fig:corexy}所示。
 
 \begin{figure}[htb]
     \centering
@@ -112,14 +141,7 @@
     \label{fig:corexy}
 \end{figure}
 
-为了实现对打印头的精确位置控制，必须建立CoreXY结构的运动学模型。假设电机A和电机B所带动的同步带线位移分别为 $\Delta A$ 和 $\Delta B$，而打印头在直角坐标系下的位移为 $\Delta X$ 和 $\Delta Y$。由于同步带的耦合关系，打印头在X轴和Y轴的运动均由两个电机共同决定：
-\begin{enumerate}
-    \item 当两电机以相同速度同向转动时（$\Delta A = \Delta B$），驱动力在X轴方向的分量相互抵消，打印头仅沿Y轴做纯平移运动。
-    \item 当两电机以相同速度反向转动时（$\Delta A = -\Delta B$），驱动力在Y轴方向的分量相互抵消，打印头仅沿X轴做纯平移运动。
-    \item 当仅单侧电机转动时，打印头将沿与X、Y轴成$45^\circ$的对角线方向运动。
-\end{enumerate}
-
-基于上述几何关系，可推导出由目标位置求解电机动作的逆运动学（Inverse Kinematics）方程：
+为实现对打印头的精确位置控制，必须建立CoreXY结构的运动学模型。假设电机A和电机B所带动的同步带线位移分别为 $\Delta A$ 和 $\Delta B$，打印头在直角坐标系下的位移为 $\Delta X$ 和 $\Delta Y$。通过运动耦合关系可得逆运动学方程：
 \begin{equation}
     \left\{
     \begin{aligned}
@@ -130,7 +152,7 @@
     \label{eq:corexy-inv}
 \end{equation}
 
-对应的，由电机实际转动量推算打印头实际空间位置的正运动学（Forward Kinematics）方程如下：
+对应的正运动学方程如下：
 \begin{equation}
     \left\{
     \begin{aligned}
@@ -141,11 +163,49 @@
     \label{eq:corexy-fwd}
 \end{equation}
 
-在Klipper固件中，运动规划器首先在笛卡尔坐标系下完成打印路径（G代码）的速度与加速度插补，再通过公式~(\ref{eq:corexy-inv})的逆运动学映射，将各时刻的目标位移解算为驱动电机A与B的具体步进脉冲，以实现对CoreXY系统的高精度闭环协同控制。
+在Klipper固件中，运动规划器在笛卡尔坐标系下完成路径速加插补后，通过公式~(\ref{eq:corexy-inv})的逆运动学映射将目标位移解算为驱动电机A与B的步进脉冲，实现闭环协同控制。
 
-\subsection{系统热隔离与热管理设计}
+\subsection{跨温区多级热隔离防护方案}
 
-在PEEK、PEI等高性能工程塑料的高温FFF打印工艺中，挤出热端需要维持高达$400 \sim 500^{\circ}\mathrm{C}$的稳定熔融温度，而封闭成形腔内的环境温度也必须保持在$150 \sim 200^{\circ}\mathrm{C}$左右，以抑制材料的结晶收缩与翘曲变形。如此严苛的温场环境对整机的热管理提出了极高的要求。若未进行系统的热隔离设计，高温不仅会导致常规步进电机、导轨与皮带快速老化失效，还会引发耗材在冷端提前软化堵孔。为此，本系统从热端散热、运动部件热隔离以及整机腔体保温三个维度，构建了完整的高温热管理体系。
+针对四温区模型揭示的热耦合传输路径，本系统构建了覆盖“热端轴向阻断—空间对流隔断—腔体保温包覆—电气仓风道隔离”的多级防护体系，确保各温区温度控制独立稳定。
+
+\subsubsection{风冷水冷组合式热端系统}
+
+针对温区Ⅰ向温区Ⅲ的轴向热传导路径，本系统采用水冷与风冷相结合的热端结构（选用Phaetus Dragon Water WHF专用水冷热端）。其散热基座采用液冷循环通道，结合常温环境下的水冷排，利用冷却液的离域循环将冷端热量强制带出成形仓，使冷端散热片温度维持在常温范围内，阻断热量向进给机构传导，防止耗材提前软化堵丝。同时，热端喉管采用壁厚仅$0.1\,\mathrm{mm}$的超薄管壁设计，显著减小了导热截面积。此外，外围辅以定向导流风冷结构，用于熔体挤出后的快速定点冷却。
+
+\subsubsection{基于风琴罩的运动部件热隔离}
+
+针对温区Ⅱ向温区Ⅲ的热对流路径，本系统在成形腔顶部与CoreXY运动机构之间设置了连续Z字形波纹结构的柔性风琴罩隔离层，如图~\ref{fig:bellows-cover}所示。
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\textwidth]{fig/chapter2/风琴罩隔热示意.png}
+    \caption{CoreXY运动系统与高温腔体的风琴罩热隔离示意图}
+    \label{fig:bellows-cover}
+\end{figure}
+
+风琴罩单边节距$50\,\mathrm{mm}$，两端分别固定于机架与打印头滑车上。随着打印头往复运动，风琴罩随之伸缩，在中温成型区（$150 \sim 200^{\circ}\mathrm{C}$）与顶置运动执行区之间建立了动态物理隔绝层，阻断腔内热空气直接对流侵蚀导轨与同步带，同时起到防尘保护作用。
+
+\subsubsection{基于气凝胶的机箱绝热与保温设计}
+
+针对温区Ⅱ向外界环境的热散失路径，打印机机箱夹层内部充填了气凝胶（Aerogel）绝热材料，剖面结构如图~\ref{fig:aerogel-insulation}所示。
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[width=0.75\textwidth]{fig/chapter2/气凝胶保温示意.png}
+    \caption{3D打印机气凝胶保温腔体剖面结构与温度梯度示意图}
+    \label{fig:aerogel-insulation}
+\end{figure}
+
+气凝胶材料具备极高的孔隙率与纳米级微孔结构，其低热导率特性能够降低机箱壁面的等效热传导系数，抑制热量向外散失，维持成型腔内温度分布均匀，并将外壳表面温度控制在安全接触范围内。同时，在成型腔底面与底层电气控制区（温区Ⅳ）之间设置隔热底板与独立散热风道，防止积热侵袭主控板与电源。
+
+\subsection{物理热隔离对后续控制系统的支撑作用}
+
+物理热隔离设计为后续控温算法与挤出稳定控制提供了确定的物理边界：
+\begin{enumerate}
+    \item \textbf{消除非线性环境热干扰}：通过水冷与风琴罩将温区Ⅰ、Ⅱ与运动、电气区域有效解耦，消除了外部风速、环境温升对热端及腔体传热的动态扰动，使第3章模型预测控制（MPC）能够将热端建立为参数平稳的控温对象。
+    \item \textbf{提供确定的热场控制边界}：气凝胶保温削弱了腔体边界的热散失波动，为第4章成型腔多点温控与热场均匀性优化提供了稳定的物理边界条件。
+\end{enumerate}
 
 \subsubsection{风冷水冷组合式热端系统}
 
@@ -186,91 +246,28 @@
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter2/电气系统实物图.png}
-  \caption{电气系统实物图}
-  \label{fig:electrical-photo}
-\end{figure}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter2/电气系统原理图.png}
-  \caption{电气系统原理图}
-  \label{fig:electrical-schematic}
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/chapter2/电气系统实物图.png}
+    \caption{电气系统实物图}
+    \label{fig:electrical-photo}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/chapter2/电气系统原理图.png}
+    \caption{电气系统原理图}
+    \label{fig:electrical-schematic}
+  \end{subfigure}
+  \caption{电气系统实物与原理图}
+  \label{fig:electrical-overview}
 \end{figure}
 
 电气系统的拓扑结构如图~\ref{fig:electrical-topology}所示。整个系统以RK3588上位机为控制核心，向下通过USB链路与下位设备通信。RK3588一方面通过USB转RS485转换器连接S16TC热电偶采集模块，实现16通道高温数据的采集；另一方面通过USB连接STM32H7主控板，由主控板执行运动控制和基础温度控制指令。STM32H7主控板通过STEP/DIR脉冲信号驱动7路雷赛CL57C步进电机驱动器，分别控制X、Y、Z1、Z2、Z3、A、B轴机构电机以及2路挤出机电机。在热管理方面，主控板通过PWM信号控制固态继电器（SSR），分别驱动双路热端加热器、220V热床加热器和腔室PTC加热器。温度反馈方面，PT1000传感器和NTC热敏电阻直接接入主控板的ADC接口。供电系统采用双路开关电源方案：48V/600W电源为步进电机驱动器供电，24V/600W电源为主控板、散热风扇、各类传感器及辅助模块供电。
 
 \begin{figure}[htbp]
     \centering
-    \begin{tikzpicture}[
-        node distance=1.2cm and 1.5cm,
-        box/.style={draw, rounded corners=3pt, minimum width=2.5cm, minimum height=1.0cm, align=center, font=\small, thick},
-        pc box/.style={box, fill=blue!10},
-        mcu box/.style={box, fill=green!10},
-        drv box/.style={box, fill=orange!15, minimum width=2.0cm},
-        pwr box/.style={box, fill=yellow!20},
-        sens box/.style={box, fill=red!10},
-        heat box/.style={box, fill=red!20},
-        ext box/.style={box, fill=purple!10},
-        arr/.style={-Stealth, thick},
-        bus/.style={-Stealth, thick, draw=gray!80, dashed},
-    ]
-        % ==== Nodes ====
-        % RK3588 (Top center)
-        \node[pc box] (rk) {RK3588\\上位机};
-        
-        % MCU (Below left)
-        \node[mcu box, below left=1.2cm and -0.5cm of rk] (mcu) {STM32H7\\主控板};
-        
-        % S16TC + RS485 (Below right)
-        \node[ext box, below right=0.8cm and 0.5cm of rk] (usb485) {USB转RS485};
-        \node[sens box, below=0.6cm of usb485] (s16tc) {S16TC\\16路热电偶采集};
-        
-        % Power (Top corners)
-        \node[pwr box, left=1.5cm of rk] (pwr24) {24V/600W\\开关电源};
-        \node[pwr box, right=1.5cm of rk] (pwr48) {48V/600W\\开关电源};
-        
-        % Drivers (Below MCU)
-        \node[drv box, below left=1.2cm and -1.0cm of mcu] (drv1) {CL57C驱动器\\(机构$\times 7$)};
-        \node[drv box, below right=1.2cm and -1.0cm of mcu] (drv2) {CL57C驱动器\\(挤出$\times 2$)};
-        
-        % Motors (Below Drivers)
-        \node[box, fill=gray!15, below=0.8cm of drv1] (mot1) {57CME闭环电机\\(XY/Z123/AB)};
-        \node[box, fill=gray!15, below=0.8cm of drv2] (mot2) {57CME闭环电机\\(挤出1/2)};
-        
-        % Sensors directly to MCU (Left of MCU)
-        \node[sens box, left=1.2cm of mcu] (pt1000) {PT1000/NTC\\力/压力传感器};
-        
-        % Heaters and SSR (Right of MCU)
-        \node[heat box, right=1.2cm of mcu] (ssr) {固态继电器\\(SSR)};
-        \node[heat box, below=0.6cm of ssr] (heater) {热端/热床/腔室\\加热组件};
-
-        % ==== Connections ====
-        % Comms
-        \draw[arr] (rk.south) -- node[left, font=\footnotesize] {USB} (mcu.north);
-        \draw[arr] (rk.south east) -- node[right, font=\footnotesize] {USB} (usb485.north);
-        \draw[arr] (usb485.south) -- node[right, font=\footnotesize] {RS485} (s16tc.north);
-        
-        % MCU to Drivers
-        \draw[arr] (mcu.south) -- ++(0,-0.4) -| node[left, font=\footnotesize, pos=0.25] {STEP/DIR} (drv1.north);
-        \draw[arr] (mcu.south) -- ++(0,-0.4) -| node[right, font=\footnotesize, pos=0.25] {STEP/DIR} (drv2.north);
-        
-        % Drivers to Motors
-        \draw[arr] (drv1.south) -- (mot1.north);
-        \draw[arr] (drv2.south) -- (mot2.north);
-        
-        % Sensors to MCU
-        \draw[arr] (pt1000.east) -- node[above, font=\footnotesize] {ADC/IO} (mcu.west);
-        
-        % MCU to Heaters
-        \draw[arr] (mcu.east) -- node[above, font=\footnotesize] {PWM} (ssr.west);
-        \draw[arr] (ssr.south) -- (heater.north);
-        
-        % Power bus
-        \draw[bus] (pwr24.south) |- (mcu.west);
-        \draw[bus] (pwr48.south) -- ++(0,-0.3) -| (drv1.north west);
-        \draw[bus] (pwr48.south) -- ++(0,-0.3) -| (drv2.north east);
-    \end{tikzpicture}
+    \includegraphics[width=0.92\textwidth]{fig/chapter2/hardware-topology.png}
     \caption{电气系统拓扑结构图}
     \label{fig:electrical-topology}
 \end{figure}
@@ -479,7 +476,7 @@ Klipper 固件生态系统采用了一种典型的“计算与执行分离”的
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter2/klico生态.png}
+  \includegraphics[width=0.90\textwidth]{fig/chapter2/software-architecture.png}
   \caption{Klipper 3D打印生态系统架构与数据流向图}
   \label{fig:klipper-ecosystem}
 \end{figure}

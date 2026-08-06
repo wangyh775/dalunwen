@@ -3,195 +3,84 @@
 % 大连交通大学学术学位硕士学位论文LaTeX模板
 \documentclass[12pt,a4paper,openany]{ctexbook}
 
-% ==================== 页面设置 ====================
-\usepackage[
-  top=2.5cm,
-  bottom=2cm,
-  left=2cm,
-  right=2cm,
-  headheight=14.5pt,
-  headsep=0.5cm,
-  footskip=1.0cm
-]{geometry}
-
-% ==================== 字体设置 ====================
+\usepackage[top=2.5cm,bottom=2cm,left=2cm,right=2cm,headheight=14.5pt,headsep=0.5cm,footskip=1.0cm]{geometry}
 \usepackage{fontspec}
-% 设置英文字体为Times New Roman
 \setmainfont{Times New Roman}
-% 中文字体由ctex宏包自动配置（宋体正文、黑体标题）
-
-% ==================== 行距设置 ====================
 \usepackage{setspace}
-
-% ==================== 页眉页脚 ====================
 \usepackage{fancyhdr}
-
-% ==================== 数学公式 ====================
 \usepackage{amsmath,amssymb,mathtools}
-
-% ==================== 图表 ====================
 \usepackage{graphicx}
-\usepackage{booktabs}   % 三线表
-\usepackage{tabularx}   % 自适应表格
-\usepackage{float}      % 浮动体控制
-\usepackage{caption}    % 标题设置
-\usepackage{subcaption} % 子图
-
-% ==================== 交叉引用与超链接 ====================
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
 \usepackage{xcolor}
-\usepackage[
-  colorlinks=true,
-  linkcolor=black,
-  citecolor=black,
-  urlcolor=blue,
-  bookmarks=true,
-  bookmarksnumbered=true,
-  pdfstartview=FitH
-]{hyperref}
-\usepackage{cleveref}   % 智能引用
-
-% ==================== 参考文献（GB/T 7714） ====================
-\usepackage[
-  backend=biber,
-  style=gb7714-2025,
-  gbpub=false,
-  gbnamefmt=lowercase
-]{biblatex}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,bookmarks=true,bookmarksnumbered=true,pdfstartview=FitH]{hyperref}
+\usepackage{cleveref}
+\usepackage[backend=biber,style=gb7714-2025,gbpub=false,gbnamefmt=lowercase]{biblatex}
 \addbibresource{references.bib}
-
-% ==================== 其他工具包 ====================
-\usepackage{enumitem}   % 列表环境
-\usepackage{booktabs}   % 三线表
-\usepackage{longtable}  % 跨页长表格
-\usepackage{multirow}   % 合并行
-\usepackage{makecell}   % 单元格内换行
-\usepackage{appendix}   % 附录
-\usepackage{pdfpages}   % PDF插入
-
-% ==================== TikZ绘图 ====================
+\usepackage{enumitem}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{appendix}
+\usepackage{pdfpages}
 \usepackage{tikz}
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, fit, backgrounds, matrix, decorations.pathreplacing, decorations.pathmorphing}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit,backgrounds,matrix,decorations.pathreplacing,decorations.pathmorphing}
 
-% ==================== 章节编号设置 ====================
 \ctexset{
-  chapter = {
-    format = \centering\heiti\zihao{-3}\setstretch{1.5},
-    nameformat = {},
-    titleformat = {},
-    number = \arabic{chapter},
-    name = {第,章},
-    aftername = \hspace{1em},
-    beforeskip = 0pt,
-    afterskip = 11pt,
-    fixskip = true,
-  },
-  section = {
-    format = \heiti\zihao{4}\setstretch{1.5},
-    beforeskip = 6pt,   % 约0.5行
-    afterskip = 6pt,
-  },
-  subsection = {
-    format = \heiti\zihao{-4}\setstretch{1.5},
-    beforeskip = 6pt,
-    afterskip = 6pt,
-  },
+  chapter={format=\centering\heiti\zihao{-3}\setstretch{1.5},nameformat={},titleformat={},number=\arabic{chapter},name={第,章},aftername=\hspace{1em},beforeskip=0pt,afterskip=11pt,fixskip=true},
+  section={format=\heiti\zihao{4}\setstretch{1.5},beforeskip=6pt,afterskip=6pt},
+  subsection={format=\heiti\zihao{-4}\setstretch{1.5},beforeskip=6pt,afterskip=6pt},
 }
 
-% ==================== 正文格式设置 ====================
-% 首行缩进2字符（约24pt）
 \setlength{\parindent}{2em}
-% 正文字号小四（12pt），1.25倍行距
-\AtBeginDocument{%
-  \zihao{-4}%
-  \setstretch{1.25}%
-}
+\AtBeginDocument{\zihao{-4}\setstretch{1.25}}
 
-% ==================== 图表标题格式 ====================
-\captionsetup{
-  font={small},          % 五号字
-  labelfont={bf},
-  labelsep=space,
-  justification=centering
-}
-% 图标题格式：图X.X
+\captionsetup{font={small},labelfont={bf},labelsep=space,justification=centering}
 \captionsetup[figure]{name=图}
-% 表标题格式：表X.X
 \captionsetup[table]{name=表}
-
-% 图表编号以章节为准
 \renewcommand{\thefigure}{\thechapter.\arabic{figure}}
 \renewcommand{\thetable}{\thechapter.\arabic{table}}
-
-% ==================== 公式编号格式 ====================
-% 公式编号格式：(2.1)，中文全角括号
 \renewcommand{\theequation}{\thechapter.\arabic{equation}}
 \makeatletter
 \def\tagform@#1{\maketag@@@{（#1）}\@@italiccorr}
 \makeatother
 
-% ==================== 页眉页脚设置 ====================
-% 清除默认样式
-\fancypagestyle{plain}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0.4pt}%
-  \renewcommand{\footrulewidth}{0pt}%
-  \fancyhead[C]{\songti\zihao{5}\leftmark}%
-  \fancyfoot[C]{\thepage}%
-}
+\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[C]{\songti\zihao{5}\leftmark}\fancyfoot[C]{\thepage}}
+\fancypagestyle{frontmatter}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[C]{\songti\zihao{5}\leftmark}\fancyfoot[C]{\thepage}}
+\fancypagestyle{mainmatter}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[CE]{\songti\zihao{5}大连交通大学学术学位硕士学位论文}\fancyhead[CO]{\songti\zihao{5}\leftmark}\fancyfoot[C]{\thepage}}
 
-% 前置部分样式（摘要、目录等）
-\fancypagestyle{frontmatter}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0.4pt}%
-  \renewcommand{\footrulewidth}{0pt}%
-  \fancyhead[C]{\songti\zihao{5}\leftmark}%
-  \fancyfoot[C]{\thepage}%
-}
-
-% 正文样式（奇偶页不同页眉）
-\fancypagestyle{mainmatter}{%
-  \fancyhf{}%
-  \renewcommand{\headrulewidth}{0.4pt}%
-  \renewcommand{\footrulewidth}{0pt}%
-  \fancyhead[CE]{\songti\zihao{5}大连交通大学学术学位硕士学位论文}%
-  \fancyhead[CO]{\songti\zihao{5}\leftmark}%
-  \fancyfoot[C]{\thepage}%
-}
-
-% ==================== 参考文献条目间距 ====================
 \setlength\bibitemsep{0pt}
 \setlength\bibnamesep{0pt}
 
-% ==================== 超链接缩略语 ====================
 \newcommand{\figref}[1]{图\ref{#1}}
 \newcommand{\tabref}[1]{表\ref{#1}}
 \newcommand{\eqnref}[1]{式(\ref{#1})}
 \newcommand{\chapref}[1]{第\ref{#1}章}
 
-% ==================== 封面信息 ====================
 \title{基于Klipper的高温FFF打印机控制系统设计与挤出稳定性研究}
-\author{作者姓名}
+\author{王云鹤}
 \date{2026年6月}
 
-% ==================== 正文开始 ====================
 \begin{document}
 
-% ========== 封面页 ==========
 \begin{titlepage}
   \begin{center}
-    \vspace*{2cm}
-    {\heiti\zihao{-2} 大连交通大学}\\[1.5cm]
-    {\heiti\zihao{2} 学术学位硕士学位论文}\\[3cm]
-    {\heiti\zihao{-2} 基于Klipper的高温FFF打印机控制系统设计与挤出稳定性研究}\\[1.5cm]
-    {\zihao{4} Design and Extrusion Stability Study of High-Temperature FFF Printer Control System Based on Klipper}\\[3cm]
+    \vspace*{1.0cm}
+    {\heiti\zihao{-2} 大连交通大学}\\[1.0cm]
+    {\heiti\zihao{2} 学术学位硕士学位论文}\\[1.2cm]
+    {\heiti\zihao{-2} 基于Klipper的高温FFF打印机控制系统设计与挤出稳定性研究}\\[0.45cm]
+    {\zihao{4} Design and Extrusion Stability Study of High-Temperature FFF Printer Control System Based on Klipper}\\[1.2cm]
     {\zihao{4}
     \begin{tabular}{rl}
-      \makebox[5em][s]{研究生姓名} & \underline{\makebox[10em]{作者姓名}} \\[0.8cm]
-      \makebox[5em][s]{指导教师} & \underline{\makebox[10em]{导师姓名\quad 教授}} \\[0.8cm]
-      \makebox[5em][s]{学科专业} & \underline{\makebox[10em]{机械工程}} \\[0.8cm]
-      \makebox[5em][s]{研究方向} & \underline{\makebox[10em]{3D打印控制技术}} \\[0.8cm]
-      \makebox[5em][s]{学位类型} & \underline{\makebox[10em]{学术学位}} \\[0.8cm]
-      \makebox[5em][s]{授予单位} & \underline{\makebox[10em]{大连交通大学}} \\[0.8cm]
+      \makebox[5em][s]{研究生姓名} & \underline{\makebox[10em]{王云鹤}} \\[0.45cm]
+      \makebox[5em][s]{指导教师} & \underline{\makebox[10em]{武力\quad 教授}} \\[0.45cm]
+      \makebox[5em][s]{学科专业} & \underline{\makebox[10em]{机械工程}} \\[0.45cm]
+      \makebox[5em][s]{研究方向} & \underline{\makebox[10em]{3D打印控制技术}} \\[0.45cm]
+      \makebox[5em][s]{学位类型} & \underline{\makebox[10em]{学术学位}} \\[0.45cm]
+      \makebox[5em][s]{授予单位} & \underline{\makebox[10em]{大连交通大学}} \\[0.45cm]
       \makebox[5em][s]{论文答辩日期} & \underline{\makebox[10em]{2026年6月}} \\
     \end{tabular}
     }
@@ -199,12 +88,10 @@
   \end{center}
 \end{titlepage}
 
-% ========== 前置部分开始 ==========
 \frontmatter
 \pagestyle{frontmatter}
 \pagenumbering{Roman}
 
-% ----- 中文摘要 -----
 \chapter*{摘\quad 要}
 \addcontentsline{toc}{chapter}{摘要}
 \markboth{摘要}{}
@@ -215,13 +102,14 @@
 
 其次，建立了热端三节点热网络传热模型，结合扩展卡尔曼滤波（EKF）状态估计和非线性模型预测控制（NMPC）算法，实现了热端温度$\pm1^{\circ}\mathrm{C}$的精确控制，并在实际挤出工况下验证了温控策略的有效性。
 
-再次，系统研究了PEEK、PEI等高温材料的挤出进给力-速度特性，建立了多解析模型对比验证框架，提出了基于力/流量双传感的挤出闭环控制方案，为高温材料稳定挤出提供了理论与实验依据。
+再次，构建了对称式外部加热腔强迫热风自循环腔体系统，建立了三维非稳态流热耦合CFD模型，提出了基于壁面多点静态加权的局域等效温度估算模型，实现了成型核心区域温度的闭环精确控制。
 
-最后，搭建了完整的高温FFF 3D打印机硬件平台，集成了温度控制、挤出优化功能，成功打印出符合要求的PEEK和PEI零件原型，验证了系统的工程实用性。
+然后，系统研究了PEEK、PEI等高温材料的挤出过程力学，建立了多解析模型对比验证框架，深入分析了Percoco沉积反压模型在真实动态打印下的惯性力与黏弹性突变局限性，导出了"不打滑"安全边界与"温度-速度-层高"工艺参数决策表（LUT）。
 
-\textbf{关键词：}高温FFF；Klipper固件；模型预测控制；挤出稳定性；PEEK；PEI
+最后，搭建了完整的高温FFF 3D打印机硬件平台，集成了多尺度温度控制与LUT工艺决策调优功能，成功打印出符合要求的PEEK和PEI零件原型，验证了系统的工程实用性。
 
-% ----- 英文摘要 -----
+\textbf{关键词：}高温FFF；Klipper固件；模型预测控制；强迫对流腔体；挤出机理；工艺参数决策表；PEEK；PEI
+
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 \markboth{Abstract}{}
@@ -232,53 +120,37 @@ First, a four-layer distributed control system architecture based on Klipper fir
 
 Second, a three-node thermal network model of the hot end is developed. Combined with Extended Kalman Filter (EKF) state estimation and Nonlinear Model Predictive Control (NMPC) algorithm, precise temperature control of $\pm1^{\circ}\mathrm{C}$ at the hot end is achieved, and the effectiveness of the temperature control strategy is verified under actual extrusion conditions.
 
-Third, the extrusion force-velocity characteristics of PEEK, PEI, and other high-temperature materials are systematically studied. A multi-analytical model comparison and verification framework is established, and a closed-loop extrusion control scheme based on force/flow dual sensing is proposed, providing theoretical and experimental basis for stable extrusion of high-temperature materials.
+Third, a forced thermal air self-circulation chamber system with symmetrical external heating is developed. A three-dimensional unsteady fluid-thermal coupled CFD model is established, and a local equivalent temperature estimation model based on wall multi-point static weighted feedback is proposed, achieving precise closed-loop control of the forming zone.
 
-Finally, a complete high-temperature FFF 3D printer hardware platform is built, integrating temperature control and extrusion optimization functions. PEEK and PEI part prototypes meeting the requirements are successfully printed, verifying the engineering practicality of the system.
+Fourth, the mechanics of extrusion process for high-temperature materials (PEEK, PEI) is systematically studied. A multi-analytical model validation framework is established, and the limitations of the Percoco deposition backpressure model due to toolhead inertia and viscoelastic surges under dynamic printing conditions are thoroughly analyzed. An anti-slip safety boundary and a "temperature-velocity-layer height" process lookup table (LUT) are derived.
 
-\textbf{Keywords:} High-temperature FFF; Klipper firmware; Model Predictive Control; Extrusion stability; PEEK; PEI
+Finally, a complete high-temperature FFF 3D printer hardware platform is built, integrating multi-scale thermal control and LUT process optimization. PEEK and PEI part prototypes meeting the requirements are successfully printed, verifying the engineering practicality of the system.
 
-% ----- 目录 -----
+\textbf{Keywords:} High-temperature FFF; Klipper firmware; Model Predictive Control; Forced convection chamber; Extrusion mechanics; Process lookup table; PEEK; PEI
+
 \tableofcontents
 \addcontentsline{toc}{chapter}{目录}
 \markboth{目录}{}
 
-% ========== 正文部分开始 ==========
 \mainmatter
 \pagestyle{mainmatter}
 \pagenumbering{arabic}
 
-% ----- 第1章 绪论 -----
 \input{chapters/chapter1}
-
-% ----- 第2章 高温FFF打印机控制系统总体设计 -----
 \input{chapters/chapter2}
-
-% ----- 第3章 热端传热建模与MPC温度控制 -----
 \input{chapters/chapter3}
-
-% ----- 第4章 高温材料挤出过程实验与分析研究 -----
 \input{chapters/chapter4}
-
-% ----- 第5章 系统集成与整机测试 -----
 \input{chapters/chapter5}
-
-% ----- 第6章 总结与展望 -----
 \input{chapters/chapter6}
+\input{chapters/chapter7}
 
-% ========== 参考文献 ==========
 \printbibliography[heading=bibintoc,title={参考文献}]
 \addcontentsline{toc}{chapter}{参考文献}
 \markboth{参考文献}{}
 
-% ========== 附录 ==========
 \appendix
 \input{chapters/appendix}
-
-% ========== 攻读硕士学位期间发表的学术论文 ==========
 \input{chapters/publications}
-
-% ========== 致谢 ==========
 \input{chapters/acknowledgments}
 
 \end{document}

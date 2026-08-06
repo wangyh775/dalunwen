@@ -3,80 +3,180 @@
 
 \section{引言}
 
-% TODO: 补充引言内容
+高温FFF打印中，热端温度控制精度直接影响聚合物熔体的流变性能和挤出稳定性。与常规的PLA、ABS打印不同，PEEK、PEI等高性能材料的熔融温度高达$350\sim450^{\circ}\mathrm{C}$，热端同时面临强非线性、大热惯性和输入饱和等多重控制挑战。传统的PID控制虽然实现简单，但在高温宽工况下往往难以兼顾快速响应、低超调和高稳态精度。针对上述问题，本章建立热端三节点热网络传热模型，结合扩展卡尔曼滤波（EKF）状态估计和非线性模型预测控制（NMPC）算法，构建面向嵌入式实时实现的温度预测控制框架，实现高温热端温度的精确调控。
 
-\section{热端传热机理分析}
-
-% TODO: 补充热端传热机理分析
+\section{热端结构分析与传热机理}
 
 \subsection{热端结构与传热路径}
 
-% TODO: 补充热端结构与传热路径分析
+高温FFF打印机的热端采用水冷式结构，其核心组件包括加热棒、加热块、PT1000温度传感器、喉管及散热片。加热棒嵌入加热块中提供热源，热量通过热传导从加热棒传递至加热块，再经由加热块传递至喷嘴熔腔和温度传感器。在高温工况下，加热块还通过对流和辐射向环境散热，同时熔融的聚合物丝材在挤出过程中吸收部分热量。
 
-\subsection{传热建模方法选择}
+\subsection{三节点热网络模型}
 
-% TODO: 补充传热建模方法的对比与选择
+为准确描述高温热端内部传热动态，在传统的两节点模型基础上引入加热棒节点，建立三节点热网络模型。根据能量守恒定律，三个节点的能量平衡方程如下：
 
-\section{三节点热网络模型建立}
+\begin{equation}
+C_h \frac{dT_h}{dt} = P_{in} - K_{hb}(T_h - T_b)
+\label{eq:heater-balance}
+\end{equation}
 
-% TODO: 补充三节点热网络模型
+\begin{equation}
+C_b \frac{dT_b}{dt} = K_{hb}(T_h - T_b) - K_{bs}(T_b - T_s) - P_{loss}(T_b) - P_{ext}(T_b)
+\label{eq:block-balance}
+\end{equation}
 
-\subsection{模型假设与节点划分}
+\begin{equation}
+C_s \frac{dT_s}{dt} = K_{bs}(T_b - T_s)
+\label{eq:sensor-balance}
+\end{equation}
 
-% TODO: 补充模型假设与节点划分
+其中，$T_h$、$T_b$和$T_s$分别为加热棒温度、加热块温度和传感器温度；$C_h$、$C_b$和$C_s$为对应的热容；$P_{in}$为输入加热功率；$K_{hb}$和$K_{bs}$为等效传热系数；$P_{loss}$和$P_{ext}$分别为加热块的热损失功率和挤出过程的热消耗功率。
 
-\subsection{热网络方程推导}
+加热块的总热损失由自然对流、结构传导和热辐射三部分组成：
 
-% TODO: 补充热网络方程推导
+\begin{equation}
+P_{loss}(T_b) = K_{conv}(T_b - T_{env}) + K_{cond}(T_b - T_c) + K_{rad}(T_b^4 - T_{env}^4)
+\label{eq:heat-loss}
+\end{equation}
 
-\subsection{模型参数辨识}
+其中$T_{env}$为环境温度，$T_c$为喉管温度。$K_{rad}=\varepsilon \sigma A$，$\varepsilon$为表面发射率，$\sigma=5.67\times10^{-8}\,\mathrm{W/(m^2\cdot K^4)}$为Stefan-Boltzmann常数，$A$为有效辐射面积。
 
-% TODO: 补充模型参数辨识方法与实验
+挤出热消耗项可表示为：
+
+\begin{equation}
+P_{ext}(T_b) = v_f C_p (T_b - T_f)
+\label{eq:extrusion-loss}
+\end{equation}
+
+其中$v_f$为丝材进给速度，$C_p$为单位长度丝材热容，$T_f$为丝材初始温度。
+
+\subsection{模型参数化与辨识}
+
+由于原始物理参数在状态方程中呈现耦合形式，直接辨识困难。通过定义等效参数组合：
+
+\begin{equation}
+\begin{aligned}
+\theta_1 &= \frac{K_{hb}}{C_h}, & \theta_2 &= \frac{K_{hb}}{C_b}, & \theta_3 &= \frac{K_{bs}}{C_b}, \\
+\theta_4 &= \frac{K_{bs}}{C_s}, & \theta_5 &= \frac{K_{conv}}{C_b}, & \theta_6 &= \frac{K_{cond}}{C_b}, \\
+\theta_7 &= \frac{K_{rad}}{C_b}, & \theta_8 &= \frac{1}{C_h}, & \theta_9 &= \frac{1}{C_b}
+\end{aligned}
+\label{eq:theta-def}
+\end{equation}
+
+代入后得到重参数化的状态方程：
+
+\begin{equation}
+\frac{dT_h}{dt} = \theta_8 P_{in} - \theta_1(T_h - T_b)
+\label{eq:heater-balance-new}
+\end{equation}
+
+\begin{equation}
+\frac{dT_b}{dt} = \theta_2(T_h - T_b) - \theta_3(T_b - T_s) - \theta_5(T_b - T_{env}) - \theta_6(T_b - T_c) - \theta_7(T_b^4 - T_{env}^4) - v_f C_p \theta_9 (T_b - T_f)
+\label{eq:block-balance-new}
+\end{equation}
+
+\begin{equation}
+\frac{dT_s}{dt} = \theta_4(T_b - T_s)
+\label{eq:sensor-balance-new}
+\end{equation}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig/chapter3/fig_hotend_schematic.png}
+  \caption{水冷热端结构与三节点传热路径示意图}
+  \label{fig:hotend-schematic}
+\end{figure}
+
+系统辨识采用包含开环阶跃、伪随机序列、稳态阶梯和自然冷却四种实验的联合数据集，构建加权均方误差目标函数，结合差分进化全局搜索与L-BFGS-B局部精化的两阶段优化策略。辨识结果如图~\ref{fig:identification}所示。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\textwidth]{fig/chapter3/fig_identification.png}
+  \caption{系统辨识实验平台与辨识结果}
+  \label{fig:identification}
+\end{figure}
+
+验证结果表明，三节点模型在独立验证集上达到$R^2=0.9997$，RMSE为$1.81^{\circ}\mathrm{C}$，相比传统两节点模型的RMSE（$9.49^{\circ}\mathrm{C}$）降低了约80.93\%，显著提升了控制导向的预测精度。
 
 \section{基于EKF的状态估计}
 
-% TODO: 补充扩展卡尔曼滤波状态估计设计
+在实际打印过程中，只有传感器温度$T_s$可直接测量，而加热棒温度$T_h$和加热块温度$T_b$属于内部不可测状态。为获取全状态信息用于MPC预测，采用扩展卡尔曼滤波进行在线状态估计。
 
-\subsection{EKF算法原理}
-
-% TODO: 补充EKF算法原理
-
-\subsection{热端状态估计器设计}
-
-% TODO: 补充热端状态估计器设计
+定义状态向量$\hat{\mathbf{x}} = [\hat{T}_h, \hat{T}_b, \hat{T}_s]^T$，观测输出$\mathbf{z} = T_s$，观测矩阵$\mathbf{H} = [0, 0, 1]$。在每个控制周期内，EKF首先基于离散化的三节点热模型预测先验状态，再利用当前传感器温度测量值进行校正。由于状态方程包含非线性辐射项，EKF在协方差预测和卡尔曼增益计算中使用对应的雅可比矩阵进行局部线性化。
 
 \section{非线性模型预测控制设计}
 
-% TODO: 补充NMPC控制器设计
+\subsection{控制框架}
 
-\subsection{NMPC控制框架}
+基于三节点热模型和EKF状态估计，构建NMPC控制器。在每个采样时刻，控制器通过求解有限时域优化问题获得最优控制序列，并仅将首项控制量施加于系统。控制框架如图~\ref{fig:control-framework}所示。
 
-% TODO: 补充NMPC控制框架
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_control_framework.png}
+  \caption{基于EKF-NMPC的温度控制系统总体框架}
+  \label{fig:control-framework}
+\end{figure}
 
-\subsection{约束条件与优化目标}
+\subsection{优化目标与约束}
 
-% TODO: 补充约束条件与优化目标
+目标函数由跟踪误差、终端误差和控制增量惩罚三部分组成：
 
-\subsection{控制器参数整定}
+\begin{equation}
+J(\mathbf{u}) = w_{tra} \sum_{k=1}^{N_p} \left( T_s(k) - T_{ref} \right)^2 + w_{ter} \left( T_s(N_p) - T_{ref} \right)^2 + w_{rate} \sum_{k=0}^{N_c-1} \left( \Delta u_k \right)^2
+\label{eq:mpc-objective}
+\end{equation}
 
-% TODO: 补充控制器参数整定方法
+其中$T_{ref}$为参考温度，$w_{tra}$、$w_{ter}$和$w_{rate}$为权重系数，$N_p$和$N_c$分别为预测时域和控制时域。控制量满足$P_{min} \leq u_k \leq P_{max}$的约束边界。
+
+\subsection{在线优化求解}
+
+采用投影梯度下降法求解约束非线性优化问题，利用伴随变量法解析计算梯度，显著降低在线计算负担。梯度计算公式为：
+
+\begin{equation}
+\frac{\partial J}{\partial u_j} = \frac{\partial J_{rate}}{\partial u_j} + \lambda_1(j+1)\theta_8\Delta t
+\label{eq:gradient-hotend}
+\end{equation}
+
+步长通过回溯线搜索（Armijo条件）自适应选取。在RK3588平台上的实验表明，单次控制更新的最大计算时间约为20ms，满足嵌入式实时控制需求。
 
 \section{温度控制实验与结果分析}
 
-% TODO: 补充温度控制实验
+\subsection{实验平台与方案}
 
-\subsection{实验平台与实验方案}
-
-% TODO: 补充实验平台与实验方案
+实验平台以RK3588计算平台和SPIDER 3.0主板为核心，搭载Phaetus Dragon Water WHF水冷热端、PT1000温度传感器和24V/100W加热棒。控制软件基于Klipper/Kalico固件实现。在400、425和450$^{\circ}\mathrm{C}$三个目标温度下分别进行阶跃响应实验，对比PID控制器、Marlin内置MPC（MPC v1）和本章提出的EKF-NMPC（MPC v2）的控制性能。
 
 \subsection{阶跃响应实验}
 
-% TODO: 补充阶跃响应实验结果与分析
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_temperature_comparison.png}
+  \caption{三种控制器在不同目标温度下的阶跃响应对比}
+  \label{fig:temperature-comparison}
+\end{figure}
 
-\subsection{挤出工况温度控制实验}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_error_comparison.png}
+  \caption{三种控制器在不同目标温度下的跟踪误差对比}
+  \label{fig:error-comparison}
+\end{figure}
 
-% TODO: 补充实际挤出工况下的温度控制实验
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_pwm_comparison.png}
+  \caption{三种控制器PWM输出对比}
+  \label{fig:pwm-comparison}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_performance_indices.png}
+  \caption{三种控制器综合性能指标对比}
+  \label{fig:performance-indices}
+\end{figure}
+
+实验结果表明，MPC v2在三个温度点均取得最短上升时间（平均65.6s），平均超调量0.39\%（远低于PID的1.55\%），平均ITAE相比PID降低约8.8\%，稳态误差保持在1\%以内。PWM输出曲线平滑，有效降低了加热元件的热冲击风险。
 
 \section{本章小结}
 
-% TODO: 补充本章小结
+本章建立了高温FFF热端的三节点热网络模型，引入加热棒节点有效表征了高温下内部传热滞后效应。结合EKF状态估计与NMPC预测控制，实现了热端温度的精确调控。三节点模型辨识精度（$R^2=0.9997$）显著优于传统两节点模型。与PID控制器相比，EKF-NMPC在上升时间、超调量和累计误差等指标上均表现出明显优势，验证了所提出的建模与控制方法在高温FFF热端温度控制中的有效性和工程实用性。

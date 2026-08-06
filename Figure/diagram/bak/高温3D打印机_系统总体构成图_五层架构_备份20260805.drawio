@@ -1,0 +1,70 @@
+<mxfile host="Electron" modified="2026-08-05T00:00:00.000Z" agent="Mozilla/5.0" version="21.6.8" type="device">
+  <diagram id="five-layer-architecture" name="高温FFF3D打印机_控制系统五层架构图">
+    <mxGraphModel dx="1200" dy="1000" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="880" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="layer_layer5" value="5. 用户交互层 (User Interface Layer)" style="shape=swimlane;whiteSpace=wrap;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;fillColor=#E1F5FE;strokeColor=#0288D1;fontColor=#01579B;fontStyle=1;fontSize=14;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="1020" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_11" value="&lt;b&gt;&lt;font color='#01579B' style='font-size: 13px;'&gt;Web 控制台&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;Mainsail / Fluidd 界面&lt;br&gt;实时状态监控 &amp; 参数配置&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0288D1;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer5">
+          <mxGeometry x="60" y="38" width="280" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_12" value="&lt;b&gt;&lt;font color='#01579B' style='font-size: 13px;'&gt;切片前处理系统&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;OrcaSlicer / PrusaSlicer&lt;br&gt;G-code 生成与特征注解&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0288D1;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer5">
+          <mxGeometry x="410" y="38" width="280" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_13" value="&lt;b&gt;&lt;font color='#01579B' style='font-size: 13px;'&gt;远程控制与云端客户端&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;RESTful API / WebSocket&lt;br&gt;多终端协同与远程运维&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#0288D1;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer5">
+          <mxGeometry x="760" y="38" width="280" height="62" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer_layer4" value="4. 上位机管理与算法控制层 (Host / Algorithm Layer)" style="shape=swimlane;whiteSpace=wrap;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;fillColor=#EDE7F6;strokeColor=#512DA8;fontColor=#311B92;fontStyle=1;fontSize=14;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="190" width="1020" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_14" value="&lt;b&gt;&lt;font color='#311B92' style='font-size: 13px;'&gt;RK3588 高性能上位机系统&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;Linux OS 环境&lt;br&gt;Moonraker Web API 服务&lt;br&gt;文件解析与任务调度管理&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#512DA8;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer4">
+          <mxGeometry x="60" y="38" width="340" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_15" value="&lt;b&gt;&lt;font color='#311B92' style='font-size: 13px;'&gt;Klipper Host 核心进程 (Klippy) &amp; 高级算法集&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;• NMPC 热端温度预测控制算法    • 高阶运动规划与加速度插补&lt;br&gt;• 共振抑制 (Input Shaping) 滤波    • 挤出压力提前 (Pressure Advance)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#512DA8;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer4">
+          <mxGeometry x="440" y="38" width="600" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer_layer3" value="3. 下位机实时控制与固件层 (Firmware / MCU Layer)" style="shape=swimlane;whiteSpace=wrap;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;fillColor=#E0F2F1;strokeColor=#00796B;fontColor=#004D40;fontStyle=1;fontSize=14;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="370" width="1020" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_16" value="&lt;b&gt;&lt;font color='#004D40' style='font-size: 13px;'&gt;STM32H7 主控板固件&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;Kalico 定制增强分支&lt;br&gt;实时 step-compress 步进脉冲解算&lt;br&gt;多路 PWM 加热与电机驱动使能&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#00796B;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer3">
+          <mxGeometry x="60" y="38" width="460" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_17" value="&lt;b&gt;&lt;font color='#004D40' style='font-size: 13px;'&gt;RP2040 工具板固件 &amp; 扩展通信栈&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;CAN / USB 总线分布式通信节点&lt;br&gt;Modbus RTU 16通道热电偶驱动协议栈&lt;br&gt;局域高频传感器数据打包透传&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#00796B;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer3">
+          <mxGeometry x="580" y="38" width="460" height="72" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer_layer2" value="2. 电气与传感层 (Electrical &amp; Sensing Layer)" style="shape=swimlane;whiteSpace=wrap;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;fillColor=#FFF3E0;strokeColor=#F57C00;fontColor=#E65100;fontStyle=1;fontSize=14;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="530" width="1020" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_18" value="&lt;b&gt;&lt;font color='#E65100' style='font-size: 13px;'&gt;电气驱动与加热执行系统&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;• 雷赛 CL57C 闭环步进驱动器 &amp; 57CME 闭环步进电机&lt;br&gt;• 双路 600W 高功率开关电源 (48V / 24V)&lt;br&gt;• 大功率固态继电器 (SSR) &amp; 腔室 PTC / 热床加热板&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F57C00;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer2">
+          <mxGeometry x="60" y="38" width="460" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_19" value="&lt;b&gt;&lt;font color='#E65100' style='font-size: 13px;'&gt;全域传感与数据采集网络&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;• S16TC 16通道 Modbus 高温热电偶采集板&lt;br&gt;• 热端高精度二线制 PT1000 铂电阻传感器&lt;br&gt;• 共位差分式挤出力传感器 &amp; 腔体/设备区温度节点&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#F57C00;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer2">
+          <mxGeometry x="580" y="38" width="460" height="92" as="geometry"/>
+        </mxCell>
+        <mxCell id="layer_layer1" value="1. 机械物理与热管理层 (Mechanical &amp; Thermal Layer)" style="shape=swimlane;whiteSpace=wrap;html=1;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;fillColor=#ECEFF1;strokeColor=#455A64;fontColor=#263238;fontStyle=1;fontSize=14;rounded=1;arcSize=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="710" width="1020" height="130" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_20" value="&lt;b&gt;&lt;font color='#263238' style='font-size: 13px;'&gt;高动态机械运动结构&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;• CoreXY 低惯量自平衡平面运动机构 (高精度导轨/皮带)&lt;br&gt;• Z 轴三点联动自动调平升降床台&lt;br&gt;• 高刚性工业级铝合金整体外框架&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#455A64;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer1">
+          <mxGeometry x="60" y="38" width="460" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="card_21" value="&lt;b&gt;&lt;font color='#263238' style='font-size: 13px;'&gt;多级物理防护与四温区隔热体系&lt;/font&gt;&lt;/b&gt;&lt;hr style='margin:4px 0;'&gt;&lt;font color='#333333' style='font-size: 11px;'&gt;• 双喷头水冷热端总成 (阻断温区Ⅰ→Ⅲ 轴向导热)&lt;br&gt;• Z字形柔性风琴罩隔离层 (阻断温区Ⅱ→Ⅲ 对流侵蚀)&lt;br&gt;• 全封闭双层气凝胶包覆腔体 (阻断温区Ⅱ→外界 热散失)&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#455A64;strokeWidth=1.5;align=center;verticalAlign=top;spacingTop=6;shadow=0;" vertex="1" parent="layer_layer1">
+          <mxGeometry x="580" y="38" width="460" height="82" as="geometry"/>
+        </mxCell>
+        <mxCell id="conn_22" value="HTTP / WebSocket 通信 (指令下发 &amp; 状态流推送)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;strokeColor=#555555;strokeWidth=2;fontSize=11;fontColor=#444444;labelBackgroundColor=#FFFFFF;labelBorderColor=#CCCCCC;" edge="1" parent="1" source="layer_layer5" target="layer_layer4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="conn_23" value="Unix Socket / USB 高速虚拟串口 (G-code 向量 / 步进批处理)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;strokeColor=#555555;strokeWidth=2;fontSize=11;fontColor=#444444;labelBackgroundColor=#FFFFFF;labelBorderColor=#CCCCCC;" edge="1" parent="1" source="layer_layer4" target="layer_layer3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="conn_24" value="GPIO / PWM / ADC / RS485 / CAN 总线 (脉冲驱动 &amp; 多源传感采集)" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;strokeColor=#555555;strokeWidth=2;fontSize=11;fontColor=#444444;labelBackgroundColor=#FFFFFF;labelBorderColor=#CCCCCC;" edge="1" parent="1" source="layer_layer3" target="layer_layer2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="conn_25" value="物理电能驱动 / 机械力学作用 / 热能传导与场分布" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=classic;startArrow=classic;strokeColor=#555555;strokeWidth=2;fontSize=11;fontColor=#444444;labelBackgroundColor=#FFFFFF;labelBorderColor=#CCCCCC;" edge="1" parent="1" source="layer_layer2" target="layer_layer1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

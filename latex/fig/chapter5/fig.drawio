@@ -1,0 +1,160 @@
+<mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/24.7.17 Chrome/128.0.6613.36 Electron/32.0.1 Safari/537.36" version="24.7.17" pages="2">
+  <diagram name="控制系统结构" id="-T9HKIgVh7IwodthUiii">
+    <mxGraphModel dx="1297" dy="534" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-11" value="" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="135" y="169" width="359" height="148" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="zPjkA9p5Drz7KHapJCHb-1" target="zPjkA9p5Drz7KHapJCHb-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-8" value="原始数据" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="zPjkA9p5Drz7KHapJCHb-5">
+          <mxGeometry x="-0.0381" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-1" value="压力传感器&lt;div&gt;loadcell&lt;/div&gt;&lt;div&gt;（ads1220）&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="-91" y="206" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="zPjkA9p5Drz7KHapJCHb-2" target="zPjkA9p5Drz7KHapJCHb-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-9" value="力值（g）" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="zPjkA9p5Drz7KHapJCHb-6">
+          <mxGeometry x="-0.1147" y="3" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-2" value="数据处理模块" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="148" y="206" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="zPjkA9p5Drz7KHapJCHb-3" target="zPjkA9p5Drz7KHapJCHb-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-10" value="挤出补偿量" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="zPjkA9p5Drz7KHapJCHb-7">
+          <mxGeometry x="-0.0946" y="3" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-3" value="控制器" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="351" y="206" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="zPjkA9p5Drz7KHapJCHb-4" value="挤出机" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="593" y="206" width="120" height="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="jRKIBKbvslvq86SgQOpc" name="控制链">
+    <mxGraphModel dx="897" dy="534" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-39" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=0;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-9" target="X8lAKkhB9eYX8swHZrvK-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-40" value="相关" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="X8lAKkhB9eYX8swHZrvK-39">
+          <mxGeometry x="-0.4461" y="-3" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-9" value="挤出形态" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="127.5" y="668" width="501" height="208" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-5" target="X8lAKkhB9eYX8swHZrvK-9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-5" target="X8lAKkhB9eYX8swHZrvK-19">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-5" value="挤出体积流量" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="495" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-1" target="X8lAKkhB9eYX8swHZrvK-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-42" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.25;exitDx=0;exitDy=0;entryX=0;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-1" target="X8lAKkhB9eYX8swHZrvK-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-1" value="热端温度" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="55" y="464" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-2" target="X8lAKkhB9eYX8swHZrvK-4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-2" value="挤出机入口速度" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="200" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-3" target="X8lAKkhB9eYX8swHZrvK-5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-18" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-3" target="X8lAKkhB9eYX8swHZrvK-17">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-34" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-3" target="X8lAKkhB9eYX8swHZrvK-33">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-3" value="挤出机背压力" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="383" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-4" target="X8lAKkhB9eYX8swHZrvK-3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-4" value="喷嘴挤出速度" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="296" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-6" value="喷嘴直径" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="219.5" y="703" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-7" value="层高" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="428.5" y="703" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-8" value="挤出线宽" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="324.5" y="807" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-17" value="挤出机背压力的构成" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="636" y="292" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-19" value="估算体积流量" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="740" y="373.5" width="356" height="241" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-28" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-24" target="X8lAKkhB9eYX8swHZrvK-26">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-24" value="编码器" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="774" y="406" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-25" target="X8lAKkhB9eYX8swHZrvK-27">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-25" value="半径传感器&lt;div&gt;tsl1406&lt;/div&gt;" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="774" y="530" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-26" value="速度v" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="959" y="406" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-27" value="横截面积s" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="966" y="530" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-31" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-30" target="X8lAKkhB9eYX8swHZrvK-2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-30" value="挤出机" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="318" y="34" width="120" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-35" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="X8lAKkhB9eYX8swHZrvK-33" target="X8lAKkhB9eYX8swHZrvK-30">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-36" value="闭环控制" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];" vertex="1" connectable="0" parent="X8lAKkhB9eYX8swHZrvK-35">
+          <mxGeometry x="-0.1237" y="-3" relative="1" as="geometry">
+            <mxPoint as="offset" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="X8lAKkhB9eYX8swHZrvK-33" value="压力传感器" style="rounded=0;whiteSpace=wrap;html=1;" vertex="1" parent="1">
+          <mxGeometry x="89" y="383" width="120" height="60" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

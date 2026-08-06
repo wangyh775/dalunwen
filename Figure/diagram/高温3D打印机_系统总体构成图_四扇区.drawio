@@ -1,0 +1,48 @@
+<mxfile host="Electron" modified="2026-08-02T08:30:00.000Z" agent="Mozilla/5.0" version="21.6.8" type="device">
+  <diagram id="pie-ring-architecture" name="高温FFF3D打印机_系统总体构成图_四扇区圆环">
+    <mxGraphModel dx="1200" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        
+        <!-- Center Hub -->
+        <mxCell id="center_hub" value="高温FFF 3D打印机&#10;（物理控制本体）&#10;Klipper Host-MCU" style="ellipse;whiteSpace=wrap;html=1;fillColor=#2C3E50;fontColor=#FFFFFF;fontStyle=1;fontSize=16;strokeColor=#1A252F;strokeWidth=3;" vertex="1" parent="1">
+          <mxGeometry x="460" y="460" width="280" height="280" as="geometry" />
+        </mxCell>
+        
+        <!-- Quadrant NW: Software System -->
+        <mxCell id="sec_nw_title" value="【软件系统】&#10;（算法大脑与交互控制）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#1B4F72;" vertex="1" parent="1">
+          <mxGeometry x="150" y="100" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_nw_l3" value="[人机交互与切片]&#10;Mainsail/Fluidd Web控制台&#10;Orca/Slic3r 切片前处理&#10;远程监控与云端协同" style="shape=mxgraph.basic.pie;startAngle=0.5;endAngle=0.75;fillColor=#EBF4FA;strokeColor=#1B4F72;strokeWidth=2;fontSize=13;fontColor=#154360;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="110" y="110" width="980" height="980" as="geometry" />
+        </mxCell>
+        
+        <!-- Quadrant NE: Electrical System -->
+        <mxCell id="sec_ne_title" value="【电气系统】&#10;（神经网络与动力分配）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#B7950B;" vertex="1" parent="1">
+          <mxGeometry x="750" y="100" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_ne_l3" value="[电源与动力分布]&#10;RK3588上位机 / STM32H7主板&#10;雷赛CL57闭环步进驱动&#10;48V/24V隔离开关电源 / SSR" style="shape=mxgraph.basic.pie;startAngle=0.75;endAngle=1.0;fillColor=#FEF9E7;strokeColor=#B7950B;strokeWidth=2;fontSize=13;fontColor=#7D6608;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="110" y="110" width="980" height="980" as="geometry" />
+        </mxCell>
+        
+        <!-- Quadrant SE: Mechanical System -->
+        <mxCell id="sec_se_title" value="【机械系统】&#10;（运动执行与热物理骨架）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#117A65;" vertex="1" parent="1">
+          <mxGeometry x="750" y="1040" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_se_l3" value="[机构与热防护骨架]&#10;CoreXY平面低惯量机构&#10;双喷头水冷热端 / 气凝胶绝热&#10;Z字形波纹风琴罩热隔离" style="shape=mxgraph.basic.pie;startAngle=0.0;endAngle=0.25;fillColor=#EAF2F8;strokeColor=#117A65;strokeWidth=2;fontSize=13;fontColor=#0E6251;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="110" y="110" width="980" height="980" as="geometry" />
+        </mxCell>
+        
+        <!-- Quadrant SW: Sensing System -->
+        <mxCell id="sec_sw_title" value="【传感系统】&#10;（多物理场状态感官）" style="text;html=1;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontStyle=1;fontSize=18;fontColor=#6C3483;" vertex="1" parent="1">
+          <mxGeometry x="150" y="1040" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="sec_sw_l3" value="[多源传感采集网络]&#10;PT1000喷头高精度铂电阻&#10;S16TC 16路K型热电偶模块&#10;共位应变片挤出力传感器" style="shape=mxgraph.basic.pie;startAngle=0.25;endAngle=0.5;fillColor=#F4ECF7;strokeColor=#6C3483;strokeWidth=2;fontSize=13;fontColor=#512E5F;align=center;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="110" y="110" width="980" height="980" as="geometry" />
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
