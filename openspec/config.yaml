@@ -1,8 +1,7 @@
 schema: spec-driven
 
 context: |
-  大连交通大学硕士学位论文项目（基于 Klipper 的高温 FFF 打印机控制系统设计与挤出稳定性研究）。
-  正文写作遵循学术规范工作流：
+  论文正文写作遵循学术规范工作流：
   - 第一步：使用 scientific-writing 构建段落逻辑与论据链；
   - 第二步：使用 humanizer-zh 进行中文学术润色，消除 AI 腔调；
   - 第三步：使用 academic-paper-reviewer 进行审阅与把关；
