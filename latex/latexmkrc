@@ -1,0 +1,26 @@
+# latexmk 配置：编译产物归档到 build/ 子目录，保持 latex/ 工作区干净
+# 使用方式（在 latex/ 目录下）：
+#   latexmk -xelatex main.tex        # 完整编译，产物输出到 build/
+#   latexmk -c                        # 清理 build/ 下中间产物（保留 PDF）
+#   latexmk -C                        # 清理 build/ 下全部产物（含 PDF）
+#
+# 注意：本配置已在 Windows + TeX Live 2025 + 大文档场景验证，
+# 禁用了 -recorder（该参数在 outdir 模式下会导致 xelatex 异常退出）。
+
+# 输出目录：所有 .aux/.log/.bcf/.fls/.fdb_latexmk/.xdv/.out/.toc/.pdf 等
+# 都生成到 build/ 下，源码区不再混杂中间产物
+$out_dir = 'build';
+
+# XeLaTeX 引擎
+$pdf_mode = 5;           # 5 = xelatex
+$xelatex  = 'xelatex -interaction=nonstopmode -synctex=1 %O %S';
+
+# 参考文献：使用 biber（biblatex 后端）
+$bibtex_use = 2;         # 2 = 总是运行 biber/bibtex
+$biber = 'biber';        # latexmk 会自动传入正确路径
+
+# 禁用 -recorder，避免 Windows + outdir 下 xelatex 崩溃
+$recorder = 0;
+
+# 自动运行次数：足够处理交叉引用与参考文献
+$max_repeat = 5;
