@@ -8,7 +8,7 @@
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",
-        "-outdir=%OUTDIR%",
+        "-outdir=%DIR%/build",
         "%DOC%"
       ]
     },
@@ -19,7 +19,7 @@
         "-synctex=1",
         "-interaction=nonstopmode",
         "-file-line-error",
-        "-output-directory=%OUTDIR%",
+        "-output-directory=%DIR%/build",
         "%DOC%"
       ]
     },
@@ -27,7 +27,8 @@
       "name": "biber",
       "command": "biber",
       "args": [
-        "--output-directory=%OUTDIR%",
+        "--input-directory=%DIR%/build",
+        "--output-directory=%DIR%/build",
         "%DOCFILE%"
       ]
     }
@@ -56,7 +57,7 @@
     }
   ],
   "latex-workshop.latex.recipe.default": "latexmk (XeLaTeX)",
-  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.autoBuild.run": "never",
   "latex-workshop.latex.outDir": "%DIR%/build",
   "latex-workshop.view.pdf.viewer": "tab"
 }

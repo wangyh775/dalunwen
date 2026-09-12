@@ -18,7 +18,7 @@
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,bookmarks=true,bookmarksnumbered=true,pdfstartview=FitH]{hyperref}
 \usepackage{cleveref}
-\usepackage[backend=biber,style=gb7714-2025,gbpub=false,gbnamefmt=lowercase]{biblatex}
+\usepackage[backend=biber,style=gb7714-2015,gbpub=false,gbnamefmt=lowercase]{biblatex}
 \addbibresource{references.bib}
 \usepackage{enumitem}
 \usepackage{longtable}
@@ -60,6 +60,9 @@
 \newcommand{\tabref}[1]{表\ref{#1}}
 \newcommand{\eqnref}[1]{式(\ref{#1})}
 \newcommand{\chapref}[1]{第\ref{#1}章}
+
+% 引入 SSOT 全局参数宏定义 (scripts/ssot_manager.py 自动生成维护)
+\input{ssot_defs.tex}
 
 \title{基于Klipper的高温FFF打印机控制系统设计与挤出稳定性研究}
 \author{王云鹤}
@@ -146,7 +149,6 @@ Finally, a complete high-temperature FFF 3D printer hardware platform is built, 
 \input{chapters/chapter7}
 
 \printbibliography[heading=bibintoc,title={参考文献}]
-\addcontentsline{toc}{chapter}{参考文献}
 \markboth{参考文献}{}
 
 \appendix
