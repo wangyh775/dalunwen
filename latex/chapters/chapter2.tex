@@ -10,27 +10,27 @@
 
 \section{FFF成形原理}
 
-熔融沉积成形（Fused Filament Fabrication, FFF）属于典型的材料挤出型增材制造工艺，其物理基础建立在“离散分层、逐道扫描、连续堆叠”的离散制造思想之上。FFF成形系统的基本工作过程如图~\ref{fig:fff-principle}所示。在打印过程中，连续供料的固态聚合物丝材在挤出机驱动齿轮副的夹持与摩擦力驱动下，沿导料通道匀速推送至受控加热的热端内部。未熔固态丝材的前端充当刚性“活塞”，将流道内受热熔融的黏流态聚合物经微孔喷嘴连续稳定地挤出。挤出的熔体丝条在喷嘴平移拖曳与基底表面受限挤压下沉积于成型平台上，通过运动机构驱动打印头与热床在空间执行预定轨迹插补，完成当前截面层的轮廓与填充打印；随后升降平台按设定层高下移，依次逐层重复该过程，最终堆叠构造成完整的三维实体构件。
+熔融沉积成形（Fused Filament Fabrication, FFF）属于典型的材料挤出型增材制造工艺，其物理基础建立在“离散分层、逐道扫描、连续堆叠”的离散制造思想之上。FFF成形系统的基本工作过程与微观层间结合机理如图~\ref{fig:fff-process-and-bonding}所示。在打印过程中，连续供料的固态聚合物丝材在挤出机驱动齿轮副的夹持与摩擦力驱动下，沿导料通道匀速推送至受控加热的热端内部。未熔固态丝材的前端充当刚性“活塞”，将流道内受热熔融的黏流态聚合物经微孔喷嘴连续稳定地挤出。挤出的熔体丝条在喷嘴平移拖曳与基底表面受限挤压下沉积于成型平台上，通过运动机构驱动打印头与热床在空间执行预定轨迹插补，完成当前截面层的轮廓与填充打印；随后升降平台按设定层高下移，依次逐层重复该过程，最终堆叠构造成完整的三维实体构件。
+
+在逐层成形过程中，新挤出的熔融丝条与相邻已固化丝条或前序层之间的物理熔接结合质量，直接决定了成形件的致密性与力学各向同性。如图~\ref{fig:fff-bonding}所示，从微观分子动力学角度，相邻成形丝条间的层间结合本质上遵循高分子链爬行愈合理论（Reptation Theory），其微观结合历程经历层间趋近（Layers Approaching）、表面接触（Surface Contacting）以及界面扩散缠结（Diffusion at Interface）三个连续物理阶段。首先，黏流态的新沉积丝条在打印喷嘴挤出拖曳与重力作用下逼近前序已成形的固化层基底；随后，熔融丝条在喷嘴下压与自重作用下在界面处铺展浸润，与前层形成紧密的微观物理接触；最后，在接触界面维持活化温度的窗口期内，两侧聚合物分子链段克服运动位垒越过接触界面发生相互渗透扩散，并在界面微区重新形成无序交联缠结的高分子网络。随着温度冷却凝固至玻璃化转变温度以下，分子链构象被冻结，最终在宏观上形成具备承载能力的整体熔接界面。
 
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.6\textwidth]{fig/chapter2/熔融沉积成型原理.jpg}
-  \caption{熔融沉积成型工艺原理示意图}
-  \label{fig:fff-principle}
-\end{figure}
-
-在逐层成形过程中，新挤出的熔融丝条与相邻已固化丝条或前序层之间的物理熔接结合质量，直接决定了成形件的致密性与力学各向同性。如图~\ref{fig:fff-bonding}所示，从微观分子动力学角度，相邻成形丝条间的层间结合本质上遵循高分子链爬行愈合理论（Reptation Theory），其微观结合历程可划分为三个连续的物理阶段：
-\begin{enumerate}
-    \item \textbf{层间趋近（Layers Approaching）}：黏流态的新沉积丝条在打印喷嘴挤出拖曳与重力作用下逼近前序已成形的固化层基底。
-    \item \textbf{表面接触（Surface Contacting）}：熔融丝条在喷嘴下压与自重作用下在界面处铺展浸润，与前层形成紧密的微观物理接触。
-    \item \textbf{界面扩散缠结（Diffusion at Interface）}：在接触界面维持活化温度的窗口期内，两侧聚合物分子链段克服运动位垒越过接触界面发生相互渗透扩散，并在界面微区重新形成无序交联缠结的高分子网络。随着温度冷却凝固至玻璃化转变温度以下，分子链构象被冻结，最终在宏观上形成具备承载能力的整体熔接界面。
-\end{enumerate}
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.55\textwidth]{fig/chapter2/熔融沉积层间结合.png}
-  \caption{熔融沉积层间微观结合机理示意图}
-  \label{fig:fff-bonding}
+  \begin{subfigure}[b]{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/chapter2/熔融沉积成型原理.jpg}
+    \caption{熔融沉积成型工艺原理}
+    \label{fig:fff-principle}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.44\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/chapter2/熔融沉积层间结合.png}
+    \caption{层间微观结合机理}
+    \label{fig:fff-bonding}
+  \end{subfigure}
+  \caption{熔融沉积成型工艺原理与层间微观结合机理示意图}
+  \label{fig:fff-process-and-bonding}
 \end{figure}
 
 对于聚醚醚酮（PEEK）等半结晶高性能热塑性聚合物\cite{zanjanijamFusedFilamentFabrication2020,yapAdditiveManufacturingPolyaryletherketone2023}，其结晶熔点高达$343^{\circ}\mathrm{C}$，玻璃化转变温度约为$143^{\circ}\mathrm{C}$。若打印环境温场不足，熔融丝条在沉积后会迅速被冷空气淬冷至玻璃化转变温度以下，分子链热扩散进程被强行冻结，界面处无法完成充分的链段缠结，导致层间形成孔隙缺陷甚至开裂；同时，非等温相变结晶过程伴随显著的体积收缩，在非均匀冷却梯度下极易累积极大的残余热应力，引起构件翘曲变形\cite{gaoFusedFilamentFabrication2021}。因此，探明成形过程与微观界面结合机制，对装备热端的高温熔融加热能力以及成型腔室的环境温场控制提出了明确的物理约束，为后文系统设计指标确定与整机控制系统总体架构设计奠定了理论基础。
