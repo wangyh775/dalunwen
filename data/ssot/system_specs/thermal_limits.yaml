@@ -1,0 +1,56 @@
+---
+thermal_limits:
+  nozzle_target_temp:
+    description: 全金属热端标称打印目标温度 (PEEK材料)
+    value: 400.0
+    unit: °C
+    source: PEEK材料加工工艺要求
+    symbol: T_{\mathrm{target}}^{\mathrm{nozzle}}
+    bounds:
+      - 300.0
+      - 450.0
+  nozzle_max_temp:
+    description: 全金属热端最高耐受与断电保护上限温度
+    value: 450.0
+    unit: °C
+    source: PT100传感器与钛合金喉管硬件极限
+    symbol: T_{\max}^{\mathrm{nozzle}}
+    bounds:
+      - 400.0
+      - 500.0
+  nozzle_heater_power:
+    description: 热端圆柱形陶瓷加热棒额定电加热功率
+    value: 50.0
+    unit: W
+    source: 24V 50W 高温加热棒标称规格
+    symbol: P_{\mathrm{nozzle}}
+    bounds:
+      - 30.0
+      - 70.0
+  bed_target_temp:
+    description: 高温吸附打印热床典型预热工作温度
+    value: 120.0
+    unit: °C
+    source: PEEK材料底部第一层防翘曲工艺
+    symbol: T_{\mathrm{target}}^{\mathrm{bed}}
+    bounds:
+      - 80.0
+      - 150.0
+  bed_max_temp:
+    description: 硅胶加热板与铝合金基板最高设计温度
+    value: 150.0
+    unit: °C
+    source: 高温硅胶加热膜与磁吸平台规格
+    symbol: T_{\max}^{\mathrm{bed}}
+    bounds:
+      - 120.0
+      - 180.0
+  chamber_target_temp:
+    description: 主动热风循环恒温腔室目标控温点
+    value: 80.0
+    unit: °C
+    source: PEEK结晶收缩应力释放与打印舱设计指标
+    symbol: T_{\mathrm{target}}^{\mathrm{chamber}}
+    bounds:
+      - 50.0
+      - 100.0

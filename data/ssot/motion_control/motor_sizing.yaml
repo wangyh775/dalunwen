@@ -1,0 +1,65 @@
+---
+motor_sizing:
+  step_angle:
+    description: 两相混合式步进电机固有整步物理步距角
+    value: 1.8
+    unit: °
+    source: 57系列两相混合式步进电机硬件规格
+    symbol: \theta_{\mathrm{step}}
+    bounds:
+      - 0.9
+      - 1.8
+  motor_rotor_inertia:
+    description: 57步进电机转子固有转动惯量
+    value: 4.8e-05
+    unit: kg*m^2
+    source: 电机制造商技术规格书 (0.48 kg*cm^2)
+    symbol: J_{\mathrm{rotor}}
+    bounds:
+      - 2.0e-05
+      - 0.0001
+  t_cruise_load:
+    description: 稳态匀速巡航阶段单电机克服机械阻力所需持续力矩
+    value: 0.218
+    unit: N*m
+    source: 理论机械效率与导轨摩擦阻力推导
+    symbol: T_L
+    bounds:
+      - 0.1
+      - 0.5
+  t_peak_x:
+    description: 纯 X 轴加速工况下折算至单电机轴端的峰值输出转矩
+    value: 0.417
+    unit: N*m
+    source: 打印头质量2kg加速动态计算
+    symbol: T_{\mathrm{peak},X}
+    bounds:
+      - 0.2
+      - 0.8
+  t_peak_y:
+    description: 纯 Y 轴加速工况下加速横梁与打印头单电机峰值转矩
+    value: 0.82
+    unit: N*m
+    source: 总移动质量8kg加速工况推导
+    symbol: T_{\mathrm{peak},Y}
+    bounds:
+      - 0.4
+      - 1.5
+  t_rms:
+    description: 往复加减速运动循环折算的单电机均方根等效热转矩
+    value: 0.428
+    unit: N*m
+    source: 典型加减速占空比热负荷积分计算
+    symbol: T_{\mathrm{rms}}
+    bounds:
+      - 0.2
+      - 0.9
+  rated_holding_torque:
+    description: 选用57步进电机标称静态保持转矩
+    value: 1.2
+    unit: N*m
+    source: 选型安全裕度K=1.5~2.0核算推荐值
+    symbol: T_{\mathrm{holding}}
+    bounds:
+      - 0.8
+      - 2.5

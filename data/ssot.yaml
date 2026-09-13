@@ -1,0 +1,31 @@
+---
+# ===================================================
+# SSOT 主入口与模块挂载清单 (Manifest)
+# ===================================================
+version: "1.0.0"
+tree_root: "ssot/"
+meta_file: "ssot/meta.yaml"
+modules:
+  - domain: "system_specs"
+    section: "thermal_limits"
+    file: "system_specs/thermal_limits.yaml"
+    status: "active"
+    description: "喷头/热床/腔室目标温度与加热功率边界"
+
+  - domain: "motion_control"
+    section: "motor_sizing"
+    file: "motion_control/motor_sizing.yaml"
+    status: "active"
+    description: "CoreXY 步进电机额定参数、力矩边界与惯量匹配"
+
+  - domain: "thermal_nozzle"
+    section: "identified_parameters"
+    file: "thermal_nozzle/identified_parameters.yaml"
+    status: "active"
+    description: "喷头三节点集总参数热模型辨识参数 (θ1~θ8)"
+
+  - domain: "thermal_chamber"
+    section: "chamber_performance"
+    file: "thermal_chamber/chamber_performance.yaml"
+    status: "active"
+    description: "恒温腔室阶跃响应、稳态波动范围与多通道垂直温差"

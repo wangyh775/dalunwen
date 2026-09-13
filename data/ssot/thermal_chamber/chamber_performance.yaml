@@ -1,0 +1,92 @@
+---
+chamber_performance:
+  fan_speed:
+    description: 强迫热风循环风机标称工作转速
+    value: 1400
+    unit: r/min
+    source: 系统设定参数
+    symbol: n_{\mathrm{fan}}
+    bounds:
+      - 800
+      - 2500
+  initial_cold_temp:
+    description: 阶跃升温实验冷态初始环境室温
+    value: 27.4
+    unit: °C
+    source: 室温冷态启动热电偶测量
+    symbol: T_{\mathrm{init}}
+    bounds:
+      - 15.0
+      - 35.0
+  t90_response_time:
+    description: 腔温从初始升至72°C (90%目标温升) 所需时间
+    value: 1805.6
+    unit: s
+    source: 热响应实测曲线 (约30.1分钟)
+    symbol: t_{90}
+    bounds:
+      - 1200.0
+      - 2400.0
+  steady_mean_temp:
+    description: 稳态巡航阶段核心成型区测量平均温度
+    value: 80.0
+    unit: °C
+    source: 实验末段600秒多通道平均
+    symbol: \bar{T}_{\mathrm{ss}}
+    bounds:
+      - 75.0
+      - 85.0
+  steady_std_temp:
+    description: 稳态末段600秒腔温时间离散度标准差
+    value: 1.81
+    unit: °C
+    source: 实验末段600秒统计
+    symbol: \sigma_{\mathrm{chamber}}
+    bounds:
+      - 0.5
+      - 5.0
+  steady_fluc_range:
+    description: 稳态温度波动半幅 (实测波动区间 75.90 ~ 81.80°C)
+    value: 2.95
+    unit: °C
+    source: 稳态极大极小值统计 (±2.95°C)
+    symbol: \Delta T_{\mathrm{fluc}}
+    bounds:
+      - 1.0
+      - 6.0
+  upper_zone_temp:
+    description: 上部热风聚集区 (ch0~ch3) 稳态均值
+    value: 103.24
+    unit: °C
+    source: 热风送风口聚集区测量
+    symbol: T_{\mathrm{upper}}
+    bounds:
+      - 90.0
+      - 120.0
+  middle_zone_temp:
+    description: 中部核心打印成型区 (ch4~ch7) 稳态均值
+    value: 82.66
+    unit: °C
+    source: 工件成型核心层测量
+    symbol: T_{\mathrm{middle}}
+    bounds:
+      - 75.0
+      - 90.0
+  lower_zone_temp:
+    description: 下部回风区 (ch8~ch11) 稳态均值
+    value: 54.09
+    unit: °C
+    source: 底部回风格栅测量
+    symbol: T_{\mathrm{lower}}
+    bounds:
+      - 40.0
+      - 70.0
+  vertical_max_temp_diff:
+    description: 上部区域与下部回风区垂直最大温差
+    value: 49.16
+    unit: °C
+    source: 垂直分层温差统计 (上部均值与下部均值之差)
+    symbol: \Delta T_{\mathrm{vert}}
+    bounds:
+      - 30.0
+      - 65.0

@@ -63,6 +63,7 @@ python scripts/ssot_manager.py list          # 查看模块挂载树
 python scripts/ssot_manager.py validate      # 全树数据契约与量纲体检
 python scripts/ssot_manager.py format        # 规范化美化排版
 python scripts/ssot_manager.py export-latex  # 导出 latex/ssot_defs.tex 宏
+uv run --with nicegui python scripts/ssot_web.py  # 启动 Web 可视化表格管理工作台 (浏览器打开)
 ```
 
 ## 4. 命名与清理规范
@@ -114,26 +115,7 @@ python scripts/ssot_manager.py export-latex  # 导出 latex/ssot_defs.tex 宏
 - **错误**：`与文献\cite{a}、\cite{b}相互印证`
   **修正**：`与文献\parencite{a,b}相互印证` $\rightarrow$ “与文献[4, 5]相互印证”
 
-### 6.3 文献库 (`references.bib`) 录入标准
-1. **语言标签强制要求 (`langid`)**：
-   - 中文文献**必须**显式添加 `langid = {chinese}`，否则其作者超过3人时文后列表会错误输出为“et al.”而非“等”！
-   - 英文文献统一添加 `langid = {english}`。
-2. **文献类型标识符正确性**：
-   - 期刊论文：`@article`（渲染为 `[J]` 或 `[J/OL]`）
-   - 学位论文：`@thesis` / `@phdthesis` / `@mastersthesis`（渲染为 `[D]`）
-   - 专著/书籍：`@book`（渲染为 `[M]`）
-   - 会议论文：`@inproceedings`（渲染为 `[C]`）
-   - 专利：`@patent`（渲染为 `[P]`）
-   - 标准：`@standard`（渲染为 `[S]`）
-   - 严禁对正规学术出版物滥用 `@misc`；在线报告/未刊稿需提供完整的 `urldate`。
-3. **作者名录入格式**：
-   - 英文：`Family, Given`（姓在前名在后，用逗号分隔，如 `Zanjanijam, A. R. and Major, I.`），避免名姓颠倒。
-   - 中文：录入中文全名（如 `author = {李超凡 and 武力}`）。
-4. **字段清洗与严禁脏数据**：
-   - 严禁录入重复/合并的无效 ISBN（如包含两个 ISBN 号引发 biber warning）。
-   - 期刊名、卷号（volume）、期号（number）、页码（pages）、DOI 必须真实准确，缺期号或页码时需人工复核补齐。
-
-### 6.4 提交与交付前核验要求
+### 6.3 提交与交付前核验要求
 - 每次涉及正文改动、新增参考文献或调整引用后，智能体在提交前**必须运行**：
   ```bash
   python scripts/verify_citations.py

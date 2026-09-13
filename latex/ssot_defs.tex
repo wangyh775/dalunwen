@@ -1,0 +1,54 @@
+% ==============================================================================
+% SSOT 宏定义文件 · 由 scripts/ssot_manager.py 自动生成
+% 导出时间: 2026-09-12 23:20:23
+% 严禁手动直接修改本文件！请在 data/ssot/ 中修改并重新运行 export-latex
+% ==============================================================================
+
+% --- [system_specs.thermal_limits] 喷头/热床/腔室目标温度与加热功率边界 ---
+\newcommand{\SSOTThermalLimitsNozzleTargetTemp}{400} % 全金属热端标称打印目标温度 (PEEK材料) [°C]
+\newcommand{\SSOTThermalLimitsNozzleMaxTemp}{450} % 全金属热端最高耐受与断电保护上限温度 [°C]
+\newcommand{\SSOTThermalLimitsNozzleHeaterPower}{50} % 热端圆柱形陶瓷加热棒额定电加热功率 [W]
+\newcommand{\SSOTThermalLimitsBedTargetTemp}{120} % 高温吸附打印热床典型预热工作温度 [°C]
+\newcommand{\SSOTThermalLimitsBedMaxTemp}{150} % 硅胶加热板与铝合金基板最高设计温度 [°C]
+\newcommand{\SSOTThermalLimitsChamberTargetTemp}{80} % 主动热风循环恒温腔室目标控温点 [°C]
+
+% --- [motion_control.motor_sizing] CoreXY 步进电机额定参数、力矩边界与惯量匹配 ---
+\newcommand{\SSOTMotorSizingStepAngle}{1.8} % 两相混合式步进电机固有整步物理步距角 [°]
+\newcommand{\SSOTMotorSizingMotorRotorInertia}{\ensuremath{4.8 \times 10^{-5}}} % 57步进电机转子固有转动惯量 [kg*m^2]
+\newcommand{\SSOTMotorSizingTCruiseLoad}{0.218} % 稳态匀速巡航阶段单电机克服机械阻力所需持续力矩 [N*m]
+\newcommand{\SSOTMotorSizingTPeakX}{0.417} % 纯 X 轴加速工况下折算至单电机轴端的峰值输出转矩 [N*m]
+\newcommand{\SSOTMotorSizingTPeakY}{0.82} % 纯 Y 轴加速工况下加速横梁与打印头单电机峰值转矩 [N*m]
+\newcommand{\SSOTMotorSizingTRms}{0.428} % 往复加减速运动循环折算的单电机均方根等效热转矩 [N*m]
+\newcommand{\SSOTMotorSizingRatedHoldingTorque}{1.2} % 选用57步进电机标称静态保持转矩 [N*m]
+
+% --- [thermal_nozzle.identified_parameters] 喷头三节点集总参数热模型辨识参数 (θ1~θ8) ---
+\newcommand{\SSOTIdentifiedParametersThetaOneMean}{0.16382} % 加热芯时间常数倒数 (1/tau_h = K_hb / C_h)均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaOneStd}{\ensuremath{1.945 \times 10^{-5}}} % 加热芯时间常数倒数 (1/tau_h = K_hb / C_h)标准差
+\newcommand{\SSOTIdentifiedParametersThetaTwoMean}{0.03233} % 加热块受热时间常数倒数 (1/tau_hb = K_hb / C_b)均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaTwoStd}{\ensuremath{3.104 \times 10^{-5}}} % 加热块受热时间常数倒数 (1/tau_hb = K_hb / C_b)标准差
+\newcommand{\SSOTIdentifiedParametersThetaThreeMean}{0.000844} % 加热块向传感器传热速率 (k_hs = K_bs / C_b)均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaThreeStd}{0.000169} % 加热块向传感器传热速率 (k_hs = K_bs / C_b)标准差
+\newcommand{\SSOTIdentifiedParametersThetaFourMean}{0.20309} % 传感器时间常数倒数 (1/tau_s = K_bs / C_s)均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaFourStd}{0.000306} % 传感器时间常数倒数 (1/tau_s = K_bs / C_s)标准差
+\newcommand{\SSOTIdentifiedParametersThetaFiveMean}{0.00628} % 加热块向环境对流散热系数 (k_env = K_env / C_b)均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaFiveStd}{\ensuremath{8.016 \times 10^{-6}}} % 加热块向环境对流散热系数 (k_env = K_env / C_b)标准差
+\newcommand{\SSOTIdentifiedParametersThetaSixMean}{20.0833} % 加热芯电热输入功率增益 (alpha = 1 / C_h)均值 [K/s]
+\newcommand{\SSOTIdentifiedParametersThetaSixStd}{0.00223} % 加热芯电热输入功率增益 (alpha = 1 / C_h)标准差
+\newcommand{\SSOTIdentifiedParametersThetaSevenMean}{0.00161} % 高温辐射非线性传热等效系数均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaSevenStd}{\ensuremath{3.656 \times 10^{-5}}} % 高温辐射非线性传热等效系数标准差
+\newcommand{\SSOTIdentifiedParametersThetaEightMean}{0.000542} % 喉管轴向导热损耗等效系数均值 [s^-1]
+\newcommand{\SSOTIdentifiedParametersThetaEightStd}{\ensuremath{1.142 \times 10^{-5}}} % 喉管轴向导热损耗等效系数标准差
+
+% --- [thermal_chamber.chamber_performance] 恒温腔室阶跃响应、稳态波动范围与多通道垂直温差 ---
+\newcommand{\SSOTChamberPerformanceFanSpeed}{1400} % 强迫热风循环风机标称工作转速 [r/min]
+\newcommand{\SSOTChamberPerformanceInitialColdTemp}{27.4} % 阶跃升温实验冷态初始环境室温 [°C]
+\newcommand{\SSOTChamberPerformanceTNineZeroResponseTime}{1805.6} % 腔温从初始升至72°C (90%目标温升) 所需时间 [s]
+\newcommand{\SSOTChamberPerformanceSteadyMeanTemp}{80} % 稳态巡航阶段核心成型区测量平均温度 [°C]
+\newcommand{\SSOTChamberPerformanceSteadyStdTemp}{1.81} % 稳态末段600秒腔温时间离散度标准差 [°C]
+\newcommand{\SSOTChamberPerformanceSteadyFlucRange}{2.95} % 稳态温度波动半幅 (实测波动区间 75.90 ~ 81.80°C) [°C]
+\newcommand{\SSOTChamberPerformanceUpperZoneTemp}{103.24} % 上部热风聚集区 (ch0~ch3) 稳态均值 [°C]
+\newcommand{\SSOTChamberPerformanceMiddleZoneTemp}{82.66} % 中部核心打印成型区 (ch4~ch7) 稳态均值 [°C]
+\newcommand{\SSOTChamberPerformanceLowerZoneTemp}{54.09} % 下部回风区 (ch8~ch11) 稳态均值 [°C]
+\newcommand{\SSOTChamberPerformanceVerticalMaxTempDiff}{49.16} % 上部区域与下部回风区垂直最大温差 [°C]
+
+% 共导出 39 个全局 SSOT 宏定义

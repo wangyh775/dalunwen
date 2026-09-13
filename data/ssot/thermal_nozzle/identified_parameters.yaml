@@ -1,0 +1,90 @@
+---
+identified_parameters:
+  theta_1:
+    description: 加热芯时间常数倒数 (1/tau_h = K_hb / C_h)
+    mean: 0.16382
+    std: 1.945e-05
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_1
+    ci95:
+      - 0.16381
+      - 0.16383
+    cv_pct: 0.012
+  theta_2:
+    description: 加热块受热时间常数倒数 (1/tau_hb = K_hb / C_b)
+    mean: 0.03233
+    std: 3.104e-05
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_2
+    ci95:
+      - 0.16381
+      - 0.16383
+    cv_pct: 0.096
+  theta_3:
+    description: 加热块向传感器传热速率 (k_hs = K_bs / C_b)
+    mean: 0.000844
+    std: 0.000169
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_3
+    ci95:
+      - 0.000723
+      - 0.000965
+    cv_pct: 19.99
+  theta_4:
+    description: 传感器时间常数倒数 (1/tau_s = K_bs / C_s)
+    mean: 0.20309
+    std: 0.000306
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_4
+    ci95:
+      - 0.20287
+      - 0.20331
+    cv_pct: 0.151
+  theta_5:
+    description: 加热块向环境对流散热系数 (k_env = K_env / C_b)
+    mean: 0.00628
+    std: 8.016e-06
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_5
+    ci95:
+      - 0.00627
+      - 0.00628
+    cv_pct: 0.128
+  theta_6:
+    description: 加热芯电热输入功率增益 (alpha = 1 / C_h)
+    mean: 20.0833
+    std: 0.00223
+    unit: K/s
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_6
+    ci95:
+      - 20.0817
+      - 20.0849
+    cv_pct: 0.011
+  theta_7:
+    description: 高温辐射非线性传热等效系数
+    mean: 0.00161
+    std: 3.656e-05
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_7
+    ci95:
+      - 0.00159
+      - 0.00164
+    cv_pct: 2.265
+  theta_8:
+    description: 喉管轴向导热损耗等效系数
+    mean: 0.000542
+    std: 1.142e-05
+    unit: s^-1
+    source: 辨识多启动统计 (N=10)
+    symbol: \theta_8
+    ci95:
+      - 0.000534
+      - 0.00055
+    cv_pct: 2.106
