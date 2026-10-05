@@ -100,37 +100,21 @@
 \addcontentsline{toc}{chapter}{摘要}
 \markboth{摘要}{}
 
-面向聚醚醚酮（PEEK）、聚醚酰亚胺（PEI）等高性能热塑性材料的熔融沉积成形（FFF）对打印装备的热管理能力、运动稳定性和控制系统集成能力提出了显著高于常规设备的要求。本文围绕高温FFF打印机的控制系统设计与挤出稳定性问题，开展了以下研究工作：
+高性能热塑性材料的熔融沉积成形对打印装备的热管理、运动稳定性及控制系统扩展能力提出较高要求。本文围绕高温FFF打印机，设计机械热结构与电气控制系统，并研究高速进给扰动下的热端温度控制。
 
-首先，构建了基于Klipper固件的四层分布式控制系统架构，包括机械本体层、传感与执行层、下位机实时控制层和上位机任务管理与控制层，设计了面向高性能材料打印的高温硬件平台，实现了上位机与下位机协同的控制体系。
+论文首先给出整机总体方案、CoreXY运动机构、强迫热风循环腔体与隔热结构；随后构建分布式电气与控制系统，配置温度、接触力及丝材运动状态监测。针对进给变化导致的热端吸热扰动，建立热端传热模型，结合状态估计与预测控制研究温度动态响应。最后安排整机热环境、运动与共振补偿、送料监测、接触式调平及样件打印验证。腔体高温性能和打印质量结论以实际完成的测试数据为依据，力—流量实时双闭环不属于本文已实现内容。
 
-其次，建立了热端三节点热网络传热模型，结合扩展卡尔曼滤波（EKF）状态估计和非线性模型预测控制（NMPC）算法，实现了热端温度$\pm1^{\circ}\mathrm{C}$的精确控制，并在实际挤出工况下验证了温控策略的有效性。
-
-再次，构建了对称式外部加热腔强迫热风自循环腔体系统，建立了三维非稳态流热耦合CFD模型，提出了基于壁面多点静态加权的局域等效温度估算模型，实现了成型核心区域温度的闭环精确控制。
-
-然后，系统研究了PEEK、PEI等高温材料的挤出过程力学，建立了多解析模型对比验证框架，深入分析了Percoco沉积反压模型在真实动态打印下的惯性力与黏弹性突变局限性，导出了"不打滑"安全边界与"温度-速度-层高"工艺参数决策表（LUT）。
-
-最后，搭建了完整的高温FFF 3D打印机硬件平台，集成了多尺度温度控制与LUT工艺决策调优功能，成功打印出符合要求的PEEK和PEI零件原型，验证了系统的工程实用性。
-
-\textbf{关键词：}高温FFF；Klipper固件；模型预测控制；强迫对流腔体；挤出机理；工艺参数决策表；PEEK；PEI
+\textbf{关键词：}高温FFF；分布式控制；热端温控；模型预测控制；整机性能测试
 
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 \markboth{Abstract}{}
 
-Fused Filament Fabrication (FFF) of high-performance thermoplastic materials such as Polyether Ether Ketone (PEEK) and Polyetherimide (PEI) imposes significantly higher requirements on thermal management, motion stability, and control system integration compared to conventional FFF equipment. This dissertation focuses on the control system design and extrusion stability of a high-temperature FFF printer, and the following research work is carried out:
+Fused filament fabrication of high-performance thermoplastics requires careful thermal management, stable motion, and an extensible control system. This thesis presents the mechanical and thermal design of a high-temperature FFF printer, its distributed electrical and control architecture, and hot-end temperature control under filament-feed disturbances.
 
-First, a four-layer distributed control system architecture based on Klipper firmware is established, including the mechanical body layer, the sensing and actuation layer, the real-time control layer, and the task management and control layer. A high-temperature hardware platform for high-performance material printing is designed, and the cooperative control system between the host computer and the microcontroller unit is implemented.
+The work covers the CoreXY motion system, forced-air chamber and thermal insulation, followed by electrical hardware, firmware, and temperature, contact-force, and filament-motion sensing. A hot-end thermal model, state estimator, and predictive controller are studied for dynamic feed conditions. Whole-machine evaluation is organized around the thermal environment, motion and resonance compensation, feed monitoring, contact probing, and printed-part quality. Claims about high-temperature chamber performance and printing outcomes are limited to completed measurements. Real-time force-flow dual-loop control is outside the implemented scope.
 
-Second, a three-node thermal network model of the hot end is developed. Combined with Extended Kalman Filter (EKF) state estimation and Nonlinear Model Predictive Control (NMPC) algorithm, precise temperature control of $\pm1^{\circ}\mathrm{C}$ at the hot end is achieved, and the effectiveness of the temperature control strategy is verified under actual extrusion conditions.
-
-Third, a forced thermal air self-circulation chamber system with symmetrical external heating is developed. A three-dimensional unsteady fluid-thermal coupled CFD model is established, and a local equivalent temperature estimation model based on wall multi-point static weighted feedback is proposed, achieving precise closed-loop control of the forming zone.
-
-Fourth, the mechanics of extrusion process for high-temperature materials (PEEK, PEI) is systematically studied. A multi-analytical model validation framework is established, and the limitations of the Percoco deposition backpressure model due to toolhead inertia and viscoelastic surges under dynamic printing conditions are thoroughly analyzed. An anti-slip safety boundary and a "temperature-velocity-layer height" process lookup table (LUT) are derived.
-
-Finally, a complete high-temperature FFF 3D printer hardware platform is built, integrating multi-scale thermal control and LUT process optimization. PEEK and PEI part prototypes meeting the requirements are successfully printed, verifying the engineering practicality of the system.
-
-\textbf{Keywords:} High-temperature FFF; Klipper firmware; Model Predictive Control; Forced convection chamber; Extrusion mechanics; Process lookup table; PEEK; PEI
+\textbf{Keywords:} High-temperature FFF; Distributed control; Hot-end temperature; Model predictive control; Machine performance
 
 \tableofcontents
 \addcontentsline{toc}{chapter}{目录}
@@ -146,7 +130,6 @@ Finally, a complete high-temperature FFF 3D printer hardware platform is built, 
 \input{chapters/chapter4}
 \input{chapters/chapter5}
 \input{chapters/chapter6}
-\input{chapters/chapter7}
 
 \printbibliography[heading=bibintoc,title={参考文献}]
 \markboth{参考文献}{}
