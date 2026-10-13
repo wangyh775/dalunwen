@@ -1,58 +1,89 @@
 \chapter{面向高速挤出扰动的热端建模与预测温度控制}
 \label{chap:mpc-temperature}
 
-\section{引言}
+% 主体迁自 D:/DJTU/mpc/中文稿.qmd；迁移时源文件只读。
+% 仿真消融与模型失配结果不得表述为物理闭环实测。
 
-高温FFF打印中，热端温度控制精度直接影响聚合物熔体的流变性能和挤出稳定性。与常规的PLA、ABS打印不同，PEEK、PEI等高性能材料的熔融温度高达$350\sim450^{\circ}\mathrm{C}$，热端同时面临强非线性、大热惯性和输入饱和等多重控制挑战。传统的PID控制虽然实现简单，但在高温宽工况下往往难以兼顾快速响应、低超调和高稳态精度。针对上述问题，本章建立热端三节点热网络传热模型，结合扩展卡尔曼滤波（EKF）状态估计和非线性模型预测控制（NMPC）算法，构建面向嵌入式实时实现的温度预测控制框架，实现高温热端温度的精确调控。
+\section{研究背景与本章思路}
 
-\section{热端结构分析与传热机理}
+熔丝制造（FFF）凭借设计灵活、材料利用率高以及设备成本适中等优势，已成为增材制造领域应用广泛的技术路线之一 \cite{chenRealtimeDecisionmakingDigital2025, guidettiForceControlledPrinting2024a, zhangTemperatureGradientNozzle2023}。近年来，航空航天 \cite{shekarPropertiesHighModulus2009}、生物医疗 \cite{devineCoatingCarbonFiberreinforced2013} 与先进装备制造 \cite{kimRealtimeInprocessControl2024} 等领域对耐高温构件的需求，推动了聚醚醚酮（PEEK）\cite{zanjanijamFusedFilamentFabrication2020}、聚醚酰亚胺（PEI）等高性能热塑性聚合物在 FFF 中的应用 \cite{fangDevelopmentPolyetherEther2025a, AdditiveLayerManufacturing2018}。这类材料的高温加工需求对热端的动态温度调节能力提出了更高要求 \cite{kurtzPEEKBiomaterialsTrauma2007}。
 
-\subsection{热端结构与传热路径}
+热端温度的瞬态稳定性影响材料流变状态 \cite{xuNumericalModellingViscoelastic2024, ufodikeInvestigationThermalEvolution2022}、熔融挤出行为 \cite{morettiInprocessSimulationExtrusion2021} 以及沉积层间结合质量 \cite{basgulHeatTransferBasedNonisothermal2022}。Colon 等\parencite{colonDependencyChainMaterial2023} 的实验揭示了进料载荷、熔体温度与挤出压力之间的耦合关系。因此，高温 FFF 的温控任务不仅要求维持稳态设定值，还需要在快速升温和材料负荷变化过程中抑制瞬态温度偏差。
 
-高温FFF打印机的热端采用水冷式结构，其核心组件包括加热棒、加热块、PT1000温度传感器、喉管及散热片。加热棒嵌入加热块中提供热源，热量通过热传导从加热棒传递至加热块，再经由加热块传递至喷嘴熔腔和温度传感器。在高温工况下，加热块还通过对流和辐射向环境散热，同时熔融的聚合物丝材在挤出过程中吸收部分热量。
+高温热端的控制困难来自能量输入位置与温度测量位置之间的空间偏差。电功率首先注入加热棒，热量经加热棒---加热块界面传递后，才反映在外围传感器的读数中。在快速升温阶段，测量温度可能仍低于目标值，而加热棒中已积累较多热量；若此时继续维持高功率输入，随后传向加热块的热量可能导致超调。随温度增强的辐射散热、执行器功率饱和及连续挤出引入的热负荷进一步增加了调节难度。已有研究通过双热源布局 \cite{gaoInvestigationTemperatureDistribution2022} 或流道结构优化 \cite{zhangInvestigationTemperatureControl2022} 改善热端温度分布；对于采用外围单点测温的既有硬件，控制器还需要利用有限测量信息估计内部热状态。
 
-\subsection{三节点热网络模型}
+比例--积分--微分（PID）控制结构简单且易于部署，但不显式估计内部温度及储热状态。模型预测控制（MPC）通过预测未来状态演化并处理输入约束 \cite{meiAppliedStudyModel2025, ferrariniExperimentalModelValidation2022}，为提前调整加热功率提供了途径 \cite{sooriAutonomousControlSystems2026a, chenRealtimeDecisionmakingDigital2025}。其预测能力取决于模型是否保留与控制相关的热动态。将加热棒与加热块合并为同一节点，会省略二者之间独立的温差与传热动态，从而可能降低快速升温阶段的预测精度。本章将整个热端建模为加热棒、加热块、传感器三节点，以描述从功率输入到温度测量之间的热响应过程。由此增加的未测内部状态，需要通过在线估计为预测控制提供初始条件。
 
-为准确描述高温热端内部传热动态，在传统的两节点模型基础上引入加热棒节点，建立三节点热网络模型。根据能量守恒定律，三个节点的能量平衡方程如下：
+神经网络预测模型 \cite{chenRealtimeDecisionmakingDigital2025}、迭代学习控制 \cite{SynthesisModelPredictive2022} 及仿真代理模型 \cite{schmidtkeModelPredictiveControl2023} 为复杂热过程控制提供了不同实现途径，快速优化方法则为降低 MPC 在线计算成本提供了参考 \cite{vanblitterswijkModelPredictiveControl2024, grosLinearNonlinearMPC2020, tianNonlinearCurveFittingbased2022}。本章关注在保留内部传热动态的低阶物理模型上，将单点测温下的状态估计与非线性滚动优化结合，并使其满足嵌入式平台的控制周期要求。
+
+针对上述问题，本研究提出三节点热建模与状态估计相结合的 NMPC 框架，并在实际 3D 打印硬件上开展闭环验证。三节点模型描述加热棒至测温位置的储热和传热动态，参数通过结合部件尺寸与热容关系的物理约束辨识获得。EKF 根据单点温度测量和已施加的加热功率估计内部状态，NMPC 以此为预测初值，在功率约束下计算后续输入序列。基于解析伴随灵敏度的求解方法用于降低在线梯度计算开销，已知送丝速度则用于构造材料显热焓前馈补偿。通过独立样本外预测、400--450~\(^{\circ}\)C 闭环阶跃及连续挤出实验，评估模型预测能力与控制系统的动态调节性能。
+
+\section{热端预测控制系统设计}
+
+为解决高温熔丝制造热端中存在的强辐射非线性、内部热滞后与状态不可测问题，本研究设计了图~\ref{ch4:fig-2} 所示的 MPC 闭环控制系统。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig_control_framework.png}
+\caption{控制系统总体框架。EKF 利用传感器测量与三节点热模型估计完整状态向量，随后 MPC 求解器以滚动时域方式在线计算加热功率。}\label{ch4:fig-2}
+\end{figure}
+
+在控制回路中，MPC 控制器以固定周期在线运行。在每个控制时刻，控制器以 EKF 提供的当前三节点温度估计（单位均为 K）\([\hat{T}_h, \hat{T}_b, \hat{T}_s]^{\mathsf T}\) 为初始状态，利用三节点传热模型向前推演未来时域内的温度响应轨迹；在线优化算法随之对比预测轨迹与目标设定值 \(T_{ref}\) 的偏差，在满足加热功率物理幅值限制的条件下，滚动求解出一组使跟踪误差和控制抖动最小的未来输入序列。按照滚动时域控制原理，控制器仅将该序列中的第一个控制量 \(u_0\) 发送给微控制器（MCU）转化为 PWM 信号，驱动加热器向热端注入功率 \(P_{in}\)，并在下一个采样周期重复上述预测与优化过程。其中，预测模型所需的传热与散热系数通过系统辨识提前标定获得。
+
+由于紧凑的热端内部无法布置侵入式测温元件，系统仅能通过外围单一传感器测得温度 \(T_s\)。为解决优化求解所需内部状态缺失的问题，扩展卡尔曼滤波器（EKF）根据三节点模型、已施加的加热功率与单点温度测量，在线估计加热棒、加热块与传感器的全部状态向量 \([\hat{T}_h, \hat{T}_b, \hat{T}_s]^{\mathsf T}\)，并反馈给 MPC 作为滚动优化的初始状态，实现闭环温度调节。
+
+\subsection{模型预测控制}
+
+模型预测控制在每个采样周期以 EKF 提供的状态估计为起点，预测热端温度在候选加热功率作用下的变化，并在功率约束内选择控制输入。本节先给出用于预测的三节点传热模型与模型参数辨识方法，再说明优化目标与在线求解方法。
+
+\subsubsection{传热预测模型}
+
+为在宽工况范围内刻画高温 FFF 热端的强非线性与内部热滞后，我们在 Brazier 等\parencite{tombrazierModelPredictiveTemperature2025} 提出的两节点集总参数模型基础上引入独立的加热棒节点，得到三节点热网络 \cite{bergmanFundamentalsHeatMass2011}。该低阶模型在保持适用于控制器综合的计算简洁性的同时，保留了关键热动力学特性。水冷热端的结构布局、送丝配置以及模型所考虑的全部主导传热路径见 图~\ref{ch4:fig-1}。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig_hotend_schematic.png}
+\caption{水冷热端结构示意图。图中展示了来自加热棒的加热输入、指向加热块的传导传热、加热块与温度传感器之间的热交互、向环境的对流与辐射散热、循环冷却水带走的热量，以及连续送入丝材吸收的热量。放大视图展示了送丝几何关系，其中 \(v_f\) 表示送丝速度，\(d\) 表示丝材直径。}\label{ch4:fig-1}
+\end{figure}
+
+根据能量守恒，三节点能量平衡方程写为
 
 \begin{equation}
 C_h \frac{dT_h}{dt} = P_{in} - K_{hb}(T_h - T_b)
-\label{eq:heater-balance}
+\label{ch4:eq-heater-balance}
 \end{equation}
 
 \begin{equation}
 C_b \frac{dT_b}{dt} = K_{hb}(T_h - T_b) - K_{bs}(T_b - T_s) - P_{loss}(T_b) - P_{ext}(T_b)
-\label{eq:block-balance}
+\label{ch4:eq-block-balance}
 \end{equation}
 
 \begin{equation}
 C_s \frac{dT_s}{dt} = K_{bs}(T_b - T_s)
-\label{eq:sensor-balance}
+\label{ch4:eq-sensor-balance}
 \end{equation}
 
-其中，$T_h$、$T_b$和$T_s$分别为加热棒温度、加热块温度和传感器温度；$C_h$、$C_b$和$C_s$为对应的热容；$P_{in}$为输入加热功率；$K_{hb}$和$K_{bs}$为等效传热系数；$P_{loss}$和$P_{ext}$分别为加热块的热损失功率和挤出过程的热消耗功率。
+其中 \(T_h\)、\(T_b\)、\(T_s\) 分别为加热棒温度（K）、加热块温度（K）与温度传感器温度（K）；\(C_h\)、\(C_b\)、\(C_s\) 为对应的集总热容（J/K）；\(P_{in}\) 为输入加热功率（W）；\(K_{hb}\) 与 \(K_{bs}\) 为等效传热导系数（W/K）；\(P_{loss}\) 与 \(P_{ext}\) 分别为加热块的总散热功率（W）与丝材加热相关的耗热功率（W）。
 
-加热块的总热损失由自然对流、结构传导和热辐射三部分组成：
+加热块的总散热项由自然对流、结构传导与热辐射构成 \cite{bergmanFundamentalsHeatMass2011}：
 
 \begin{equation}
 P_{loss}(T_b) = K_{conv}(T_b - T_{env}) + K_{cond}(T_b - T_c) + K_{rad}(T_b^4 - T_{env}^4)
-\label{eq:heat-loss}
+\label{ch4:eq-loss-balance}
 \end{equation}
 
-其中$T_{env}$为环境温度，$T_c$为喉管温度。$K_{rad}=\varepsilon \sigma A$，$\varepsilon$为表面发射率，$\sigma=5.67\times10^{-8}\,\mathrm{W/(m^2\cdot K^4)}$为Stefan-Boltzmann常数，$A$为有效辐射面积。
+其中 \(T_{env}\) 为环境温度（K），\(T_c\) 为喉管温度（K）。\(K_{conv}\) 与 \(K_{cond}\) 分别为自然对流与结构传导的等效传热导系数（W/K）。辐射系数由 \(K_{rad}=\varepsilon \sigma A\)（W/K\(^4\)）给出，其中 \(\varepsilon\) 为无量纲表面发射率，\(\sigma=5.67\times10^{-8}\,\mathrm{W/(m^2\cdot K^4)}\) 为斯特藩--玻尔兹曼常数，\(A\) 为有效辐射面积（\(\text{m}^2\)）。
 
-挤出热消耗项可表示为：
+材料挤出导致的耗热被建模为进入的固体丝材所吸收的热量：
 
 \begin{equation}
 P_{ext}(T_b) = v_f C_p (T_b - T_f)
-\label{eq:extrusion-loss}
+\label{ch4:eq-ext-balance}
 \end{equation}
 
-其中$v_f$为丝材进给速度，$C_p$为单位长度丝材热容，$T_f$为丝材初始温度。
+其中 \(v_f\) 为送丝速度（m/s），\(T_f\) 为环境温度下的丝材入口温度（K），\(C_p\) 为单位长度热容（\(\text{J/(m}\cdot\text{K)}\)），由 \(C_p = c\rho\pi d^2/4\) 给出，其中丝材直径 \(d\)（m）、密度 \(\rho\)（\(\text{kg/m}^3\)）、比热容 \(c\)（\(\text{J/(kg}\cdot\text{K)}\)）。在实际打印中，送丝速度 \(v_f\) 由运动规划器直接给定，使控制器能够提前获知冷丝材的吸热负荷，为后续的主动前馈补偿提供了直接依据。
 
-\subsection{模型参数化与辨识}
-
-由于原始物理参数在状态方程中呈现耦合形式，直接辨识困难。通过定义等效参数组合：
+由于原始物理参数在状态方程中以耦合形式出现，直接辨识较为困难。因此，通过定义以下参数对模型进行重参数化：
 
 \begin{equation}
 \begin{aligned}
@@ -60,124 +91,429 @@ P_{ext}(T_b) = v_f C_p (T_b - T_f)
 \theta_4 &= \frac{K_{bs}}{C_s}, & \theta_5 &= \frac{K_{conv}}{C_b}, & \theta_6 &= \frac{K_{cond}}{C_b}, \\
 \theta_7 &= \frac{K_{rad}}{C_b}, & \theta_8 &= \frac{1}{C_h}, & \theta_9 &= \frac{1}{C_b}
 \end{aligned}
-\label{eq:theta-def}
+\label{ch4:eq-theta-def}
 \end{equation}
 
-代入后得到重参数化的状态方程：
+将这些参数代入 式~\ref{ch4:eq-heater-balance}--式~\ref{ch4:eq-sensor-balance} 可得
 
 \begin{equation}
 \frac{dT_h}{dt} = \theta_8 P_{in} - \theta_1(T_h - T_b)
-\label{eq:heater-balance-new}
+\label{ch4:eq-heater-reparam}
 \end{equation}
 
 \begin{equation}
-\frac{dT_b}{dt} = \theta_2(T_h - T_b) - \theta_3(T_b - T_s) - \theta_5(T_b - T_{env}) - \theta_6(T_b - T_c) - \theta_7(T_b^4 - T_{env}^4) - v_f C_p \theta_9 (T_b - T_f)
-\label{eq:block-balance-new}
+\begin{aligned}
+\frac{dT_b}{dt} ={}& \theta_2(T_h - T_b) - \theta_3(T_b - T_s) - \theta_5(T_b - T_{env}) \\
+& - \theta_6(T_b - T_c) - \theta_7(T_b^4 - T_{env}^4) - v_f C_p \theta_9 (T_b - T_f)
+\end{aligned}
+\label{ch4:eq-block-reparam}
 \end{equation}
 
 \begin{equation}
 \frac{dT_s}{dt} = \theta_4(T_b - T_s)
-\label{eq:sensor-balance-new}
+\label{ch4:eq-sensor-reparam}
 \end{equation}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.8\textwidth]{fig/chapter3/fig_hotend_schematic.png}
-  \caption{水冷热端结构与三节点传热路径示意图}
-  \label{fig:hotend-schematic}
-\end{figure}
+其中，\(\theta_1 \sim \theta_6\) 为各传热路径的等效特征速率常数（\(\text{s}^{-1}\)），决定了热量在节点间的传递快慢；\(\theta_7\) 为归一化辐射散热系数（\(\text{s}^{-1}\cdot\text{K}^{-3}\)）；\(\theta_8 = 1/C_h\) 与 \(\theta_9 = 1/C_b\) 分别为加热棒与加热块的热容倒数（\(\text{K/J}\)），直接反映了各部件的升温灵敏度。通过该重参数化，模型在有效降低状态方程参数耦合的同时，保持了清晰的物理可解释性。
 
-系统辨识采用包含开环阶跃、伪随机序列、稳态阶梯和自然冷却四种实验的联合数据集，构建加权均方误差目标函数，结合差分进化全局搜索与L-BFGS-B局部精化的两阶段优化策略。辨识结果如图~\ref{fig:identification}所示。
+\subsubsection{优化目标函数与在线优化方法}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.8\textwidth]{fig/chapter3/fig_identification.png}
-  \caption{系统辨识实验平台与辨识结果}
-  \label{fig:identification}
-\end{figure}
-
-验证结果表明，三节点模型在独立验证集上达到$R^2=0.9997$，RMSE为$1.81^{\circ}\mathrm{C}$，相比传统两节点模型的RMSE（$9.49^{\circ}\mathrm{C}$）降低了约80.93\%，显著提升了控制导向的预测精度。
-
-\section{基于EKF的状态估计}
-
-在实际打印过程中，只有传感器温度$T_s$可直接测量，而加热棒温度$T_h$和加热块温度$T_b$属于内部不可测状态。为获取全状态信息用于MPC预测，采用扩展卡尔曼滤波进行在线状态估计。
-
-定义状态向量$\hat{\mathbf{x}} = [\hat{T}_h, \hat{T}_b, \hat{T}_s]^T$，观测输出$\mathbf{z} = T_s$，观测矩阵$\mathbf{H} = [0, 0, 1]$。在每个控制周期内，EKF首先基于离散化的三节点热模型预测先验状态，再利用当前传感器温度测量值进行校正。由于状态方程包含非线性辐射项，EKF在协方差预测和卡尔曼增益计算中使用对应的雅可比矩阵进行局部线性化。
-
-\section{非线性模型预测控制设计}
-
-\subsection{控制框架}
-
-基于三节点热模型和EKF状态估计，构建NMPC控制器。在每个采样时刻，控制器通过求解有限时域优化问题获得最优控制序列，并仅将首项控制量施加于系统。控制框架如图~\ref{fig:control-framework}所示。
-
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_control_framework.png}
-  \caption{基于EKF-NMPC的温度控制系统总体框架}
-  \label{fig:control-framework}
-\end{figure}
-
-\subsection{优化目标与约束}
-
-目标函数由跟踪误差、终端误差和控制增量惩罚三部分组成：
+在每个采样时刻，MPC 通过求解有限时域优化问题计算最优控制序列。目标函数 \(J(\mathbf{u})\) 在阶段跟踪误差、预测末端误差以及控制平滑性之间进行权衡，由时域跟踪项、终端误差项以及控制变化率惩罚项 \(J_{rate}(\mathbf{u})\) 构成：
 
 \begin{equation}
-J(\mathbf{u}) = w_{tra} \sum_{k=1}^{N_p} \left( T_s(k) - T_{ref} \right)^2 + w_{ter} \left( T_s(N_p) - T_{ref} \right)^2 + w_{rate} \sum_{k=0}^{N_c-1} \left( \Delta u_k \right)^2
-\label{eq:mpc-objective}
+J(\mathbf{u}) = w_{tra} \sum_{k=1}^{N_p} \left( T_s(k) - T_{ref} \right)^2 + w_{ter} \left( T_s(N_p) - T_{ref} \right)^2 + \underbrace{w_{rate} \sum_{k=0}^{N_c-1} \left( \Delta u_k \right)^2}_{J_{rate}(\mathbf{u})}
+\label{ch4:eq-mpc-obj}
 \end{equation}
 
-其中$T_{ref}$为参考温度，$w_{tra}$、$w_{ter}$和$w_{rate}$为权重系数，$N_p$和$N_c$分别为预测时域和控制时域。控制量满足$P_{min} \leq u_k \leq P_{max}$的约束边界。
-
-\subsection{在线优化求解}
-
-采用投影梯度下降法求解约束非线性优化问题，利用伴随变量法解析计算梯度，显著降低在线计算负担。梯度计算公式为：
+其中，\(\mathbf{u} = [u_0, u_1, \ldots, u_{N_c-1}]^T \in \mathbb{R}^{N_c}\) 为控制时域内的待优化加热功率序列，\(u_k\) 表示未来第 \(k\) 步的预测控制输入；\(T_{ref}\) 为目标参考温度；\(N_p\) 与 \(N_c\) 分别为预测时域与控制时域；\(w_{tra}\)、\(w_{ter}\) 与 \(w_{rate}\) 分别为跟踪误差、终端误差与控制变化率的权重系数。控制增量定义为 \(\Delta u_k = u_k - u_{k-1}\)（\(k \ge 1\)）；对于待优化序列的首个控制输入 \(u_0\)，其增量定义为 \(\Delta u_0 = u_0 - u_{last}\)，其中 \(u_{last}\) 为上一采样周期实际施加的加热功率，用于约束当前控制动作与历史输出之间的平滑过渡。控制时域之外采用零阶保持策略，将控制输入保持为常数：
 
 \begin{equation}
-\frac{\partial J}{\partial u_j} = \frac{\partial J_{rate}}{\partial u_j} + \lambda_1(j+1)\theta_8\Delta t
-\label{eq:gradient-hotend}
+u_k = u_{N_c-1}, \quad k = N_c, N_c+1, \ldots, N_p-1
+\label{ch4:eq-zoh}
 \end{equation}
 
-步长通过回溯线搜索（Armijo条件）自适应选取。在RK3588平台上的实验表明，单次控制更新的最大计算时间约为20ms，满足嵌入式实时控制需求。
+控制输入受执行器物理功率的幅值约束限制：
 
-\section{温度控制实验与结果分析}
+\begin{equation}
+P_{min} \leq u_k \leq P_{max}, \quad k = 0,1,\ldots,N_c-1
+\label{ch4:eq-power-bound}
+\end{equation}
 
-\subsection{实验平台与方案}
+其中 \(P_{min} = 0~\text{W}\) 与 \(P_{max} = 100~\text{W}\) 为加热功率的上下界。在每个采样时刻，式~\ref{ch4:eq-mpc-obj} 中的约束滚动时域优化问题采用投影梯度下降（PGD）\cite{bonettiniCyclicBlockCoordinate2016} 在线求解：
 
-实验平台以RK3588计算平台和SPIDER 3.0主板为核心，搭载Phaetus Dragon Water WHF水冷热端、PT1000温度传感器和24V/100W加热棒。控制软件基于Klipper/Kalico固件实现。在400、425和450$^{\circ}\mathrm{C}$三个目标温度下分别进行阶跃响应实验，对比PID控制器、Marlin内置MPC（MPC v1）和本章提出的EKF-NMPC（MPC v2）的控制性能。
+\begin{equation}
+\mathbf{u}^{(\ell+1)} = \mathcal{P}_{[P_{\min},P_{\max}]}\left(\mathbf{u}^{(\ell)} - \alpha^{(\ell)} \nabla J(\mathbf{u}^{(\ell)})\right)
+\label{ch4:eq-pgd}
+\end{equation}
 
-\subsection{阶跃响应实验}
+其中 \(\ell = 0, 1, \ldots, N_{\mathrm{iter}}-1\) 为求解器内部迭代索引，\(\alpha^{(\ell)}\) 为由回溯 Armijo 线搜索确定的步长，\(\mathcal{P}_{[P_{\min},P_{\max}]}(\cdot)\) 为向执行器功率限幅区间 \([P_{\min}, P_{\max}]\) 的逐元素投影。
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_temperature_comparison.png}
-  \caption{三种控制器在不同目标温度下的阶跃响应对比}
-  \label{fig:temperature-comparison}
+为消除有限差分近似带来的截断误差与高昂计算开销，控制器采用离散伴随变量法 \cite{huNoteAdjointMethod2024} 在线求解解析梯度 \(\nabla J(\mathbf{u})\)。在具体实现中，定义三节点状态向量为 \(\mathbf{x} = [T_h, T_b, T_s]^T \in \mathbb{R}^3\)。连续时间模型通过前向欧拉法离散化为步进映射 \(\mathbf{x}(k+1) = \mathbf{f}(\mathbf{x}(k), u_k)\)，其中 \(k \in \{0, 1, \ldots, N_p-1\}\) 为预测时域内的离散时间步，采样周期为 \(\Delta t = 0.3~\text{s}\)（截断误差与数值稳定性见附录D）。针对四次方辐射散热引入的强非线性，利用在第 \(k\) 步预测状态 \(\mathbf{x}(k)\) 处求得的解析状态转移雅可比矩阵 \(\mathbf{F}_k = \partial \mathbf{f}/\partial \mathbf{x}|_{\mathbf{x}(k)}\) 进行局部线性化：
+
+\begin{equation}
+\mathbf{F}_k = \begin{bmatrix}
+1 - \theta_1\Delta t & \theta_1\Delta t & 0 \\[4pt]
+\theta_2\Delta t & 1 - (\theta_2 + \theta_3 + \theta_5 + \theta_6 + 4\theta_7 T_b^3(k) + v_f C_p \theta_9)\Delta t & \theta_3\Delta t \\[4pt]
+0 & \theta_4\Delta t & 1 - \theta_4\Delta t
+\end{bmatrix}
+\label{ch4:eq-jacobian}
+\end{equation}
+
+其中 \(4\theta_7 T_b^3(k)\) 为第 \(k\) 步预测轨迹处辐射散热项的精确局部梯度。该雅可比矩阵不仅构成了伴随灵敏度反向递推的核心算子，也直接用于后续扩展卡尔曼滤波器的协方差传播。
+
+将伴随乘子向量定义为目标函数对状态的敏感度 \(\lambda(k) = \partial J/\partial \mathbf{x}(k) \in \mathbb{R}^3\)（\(k = 0, 1, \ldots, N_p\)），其沿时间轴的反向递推公式为：
+
+\begin{equation}
+\lambda(k) = \mathbf{F}_k^{T}\lambda(k+1) + \frac{\partial J_k}{\partial \mathbf{x}(k)}, \quad k=N_p-1, N_p-2, \ldots, 0
+\label{ch4:eq-adjoint}
+\end{equation}
+
+该递推由终端条件 \(\lambda(N_p) = [0, 0, 2(w_{tra} + w_{ter})(T_s(N_p) - T_{ref})]^T\) 初始化，且对 \(k = 1, \ldots, N_p-1\)，各级代价灵敏度求值为 \(\partial J_k/\partial \mathbf{x}(k) = [0, 0, 2 w_{tra}(T_s(k) - T_{ref})]^T\)。尽管目标函数仅考核外围传感器温度 \(T_s\) 的跟踪误差，但 式~\ref{ch4:eq-adjoint} 中的转置雅可比 \(\mathbf{F}_k^T\) 能够沿内部导热路径将该偏差逆向反传，从而在加热棒节点产生非零的伴随灵敏度 \(\lambda_1\)（推导细节见本论文附录D）。
+
+对控制序列 \(\mathbf{u}\) 应用链式法则，目标函数对控制输入的偏导数分解为控制增量项的直接贡献与状态演化的间接贡献：
+
+\begin{equation}
+\frac{\partial J}{\partial u_j} = \frac{\partial J_{rate}}{\partial u_j} + \lambda(j+1)^{T} \frac{\partial \mathbf{x}(j+1)}{\partial u_j}
+\label{ch4:eq-chain-gradient}
+\end{equation}
+
+从热网络结构可知，输入电功率仅直接注入加热棒内部，并不直接作用于加热块或传感器，因而单步状态转移对输入功率的输入矩阵求值为 \(\partial \mathbf{x}(j+1)/\partial u_j = [\theta_8 \Delta t, 0, 0]^T\)。将其与伴随向量 \(\lambda(j+1) = [\lambda_1, \lambda_2, \lambda_3]^T\) 进行内积运算时，自然滤除其余状态分量，仅保留了加热棒对应的伴随分量 \(\lambda_1(j+1)\)。进一步考虑控制时域之外的零阶保持常数扩展（\(k \ge N_c-1\) 时 \(u_k = u_{N_c-1}\)），该恒定输入对后续所有预测步状态的灵敏度必须完整累加至最后一步，从而求得精确的闭式梯度：
+
+\begin{equation}
+\frac{\partial J}{\partial u_j} = \begin{cases}
+\displaystyle \frac{\partial J_{rate}}{\partial u_j} + \lambda_1(j+1)\theta_8\Delta t, & 0 \le j < N_c-1 \\[10pt]
+\displaystyle \frac{\partial J_{rate}}{\partial u_{N_c-1}} + \sum_{k=N_c}^{N_p} \lambda_1(k)\theta_8\Delta t, & j = N_c-1
+\end{cases}
+\label{ch4:eq-closed-gradient}
+\end{equation}
+
+其中 \(\lambda_1(k)\) 为对应加热棒节点的伴随变量第一分量。解析梯度的求值仅需一次前向轨迹仿真与一次反向伴随回代，复杂度为 \(\mathcal{O}(N_{\mathrm{iter}} N_p n^2)\)、与 \(N_c\) 无关，相比中心差分方法约降低 \(2N_c \approx 30\) 倍计算量。
+
+\subsection{系统辨识}
+
+上述模型预测控制的效果，取决于三节点模型能否准确反映实际热端的动态传热过程。为此，本节通过设计多种工况的动态实验，并结合部件尺寸约束，对模型中的未知参数进行系统辨识。
+
+\subsubsection{数据集}
+
+四相辨识数据以标称20~Hz记录，共8,094个采样点，覆盖412.2~s。模型参数以部件几何尺寸、材料热容和散热量级构造物理边界；具体数据划分、搜索区间和多起点优化协议列于附录C，避免仅凭单条闭环曲线判断模型精度。
+
+
+三节点集总参数热网络的精确参数估计，需要覆盖多种传热工况的动态激励。为此设计了四种互补的标定实验：开环阶跃输入、伪随机二进制序列（PRBS）激励 \cite{roinilaFrequencyDomainIdentificationBased2021}、多级稳态阶梯输入以及自然冷却瞬态响应。所有实验运行均以 20 Hz 采样，并拼接为统一的辨识数据集。每一测试阶段在参数标定中承担独特功能。四个标定阶段的详细信号剖面、测试时长与温度范围见附录C。
+
+\subsubsection{目标函数构建}
+
+基于该多阶段数据集，参数估计任务被构建为有约束的非线性优化问题。核心拟合目标为最小化多阶段加权均方误差（Phase-Weighted MSE）：
+
+\begin{equation}
+J_{\text{WMSE}}(\boldsymbol{\theta}) = \sum_{ph} w_{ph} \mathrm{MSE}_{ph}(\boldsymbol{\theta}) = \sum_{ph} \frac{w_{ph}}{N_{ph}} \sum_{i=1}^{N_{ph}} \left( T_{s,ph}(i) - \hat{T}_{s,ph}(i;\boldsymbol{\theta}) \right)^2
+\label{ch4:eq-wmse}
+\end{equation}
+
+其中，\(ph\) 对应阶跃、PRBS、阶梯与冷却四个不同的实验阶段，\(w_{ph}\) 为各阶段的经验加权系数，\(N_{ph}\) 为该阶段的样本总数，\(T_{s,ph}(i)\) 与 \(\hat{T}_{s,ph}(i;\boldsymbol{\theta})\) 分别为第 \(i\) 个采样步的实测与仿真传感器温度。
+
+为防止弱激励模态发生数值过拟合，在目标函数中引入对数 \(L_2\) 先验正则惩罚项：
+
+\begin{equation}
+J_{\text{reg}}(\boldsymbol{\theta}) = \sum_{i=1}^{8} \left[ \log_{10}\left( \frac{\theta_i}{\theta_{i,\text{prior}}} \right) \right]^2
+\label{ch4:eq-reg-penalty}
+\end{equation}
+
+其中 \(\theta_{i,\text{prior}}\) 为基于第一性原理传热几何与材料属性计算的标称参数值。此外，根据加热块、加热棒与传感器的实际几何体积大小，各节点的物理热容天然满足 \(C_b > C_h > C_s\) 的物理层级关系。为此，我们在目标函数中引入二次型惩罚项 \(J_{\text{cap}}(\boldsymbol{\theta})\)，对违背该物理大小顺序的解施加惩罚，以确保辨识结果符合实际物理常理。
+
+将多阶段跟踪损失、先验正则项与物理层级约束相结合，得到完整的参数辨识优化问题：
+
+\begin{equation}
+\begin{aligned}
+\min_{\boldsymbol{\theta}} \quad & J(\boldsymbol{\theta}) = J_{\text{WMSE}}(\boldsymbol{\theta}) + \lambda J_{\text{reg}}(\boldsymbol{\theta}) + J_{\text{cap}}(\boldsymbol{\theta}) \\
+\text{s.t.} \quad & \boldsymbol{\theta}_{\min} \le \boldsymbol{\theta} \le \boldsymbol{\theta}_{\max}
+\end{aligned}
+\label{ch4:eq-id-full-obj}
+\end{equation}
+
+其中 \(\lambda\) 用于平衡拟合保真度与先验正则，\(\boldsymbol{\theta}_{\min}\) 与 \(\boldsymbol{\theta}_{\max}\) 为由硬件物理边界决定的参数搜索区间。完整的物理搜索区间、热容映射关系与惩罚项表达式见本论文附录C与第 S2.1 节。
+
+\subsubsection{优化策略}
+
+对于 式~\ref{ch4:eq-id-full-obj} 中的有界非凸优化问题，本研究采用两阶段混合优化策略求解：首先采用差分进化（DE）算法 \cite{yuFractionalorderSystemIdentification2022} 在动态阶段数据上进行全局参数空间探索以定位最优吸引域；随后采用边界约束的 L-BFGS-B 算法 \cite{zhuAlgorithm778LBFGSB1997}，利用全阶段数据加权进行局部梯度精化与快速收敛。根据定义式~\ref{ch4:eq-theta-def}，加热块热容倒数可由其他参数直接代数推导得出（\(\theta_9 = \theta_8\theta_2/\theta_1 = 1/C_b\)），因而辨识过程中仅需将 \(\theta_1\) 至 \(\theta_8\) 作为独立的待辨识变量，有效降低了优化求解的维度。算法具体设置、种群规模、收敛容差与多起点初始化流程详见本论文附录C。
+
+\subsection{扩展卡尔曼滤波状态估计}
+
+数值实现采用采样间隔$\Delta t=0.3~\mathrm{s}$的前向欧拉离散化。与1~ms步长的RK4参考解比较，在9~s预测时域内传感器温度的RMSE为$0.084~^{\circ}\mathrm{C}$，终端误差为$0.136~^{\circ}\mathrm{C}$；这只验证所测轨迹上的离散化精度，不等同于对所有工况的误差保证。离散化测试及噪声矩阵见附录D。
+
+
+模型预测控制在每个优化周期都需要以完整的三节点状态 \(\mathbf{x} = [T_h, T_b, T_s]^T\) 作为预测初值。但在实际热端中，受紧凑空间限制，内部加热棒温度 \(T_h\) 与加热块温度 \(T_b\) 无法安装传感器直接测得，系统仅能获取外围单支传感器 \(T_s\) 的读数。为此，采用扩展卡尔曼滤波器（EKF）在线估计内部未测温度 \cite{welchIntroductionKalmanFilter2006, kameshIterativeEKFController2022, zhangEKFEnhancedMPC2023}。
+
+在每个采样周期 \(k\)，EKF 依次执行状态预测与量测校正。首先基于三节点非线性模型推进先验状态，并利用解析雅可比矩阵 \(\mathbf{F}_k\)（式~\ref{ch4:eq-jacobian}）更新误差协方差：
+
+\begin{equation}
+\hat{\mathbf{x}}_{k|k-1} = \mathbf{f}(\hat{\mathbf{x}}_{k-1|k-1}, u_{k-1}), \quad \mathbf{P}_{k|k-1} = \mathbf{F}_k \mathbf{P}_{k-1|k-1} \mathbf{F}_k^T + \mathbf{Q}
+\label{ch4:eq-ekf-predict}
+\end{equation}
+
+其中 \(\mathbf{Q}\) 为过程噪声协方差矩阵。读取当前传感器温度 \(y_k = T_{s,k} = \mathbf{H}\mathbf{x}_k\)（观测矩阵 \(\mathbf{H} = [0, 0, 1]\)）后，计算滤波增益并完成状态校正：
+
+\begin{equation}
+\hat{\mathbf{x}}_{k|k} = \hat{\mathbf{x}}_{k|k-1} + \mathbf{K}_k \big(y_k - \mathbf{H}\hat{\mathbf{x}}_{k|k-1}\big), \quad \mathbf{P}_{k|k} = (\mathbf{I} - \mathbf{K}_k \mathbf{H})\mathbf{P}_{k|k-1}
+\label{ch4:eq-ekf-update}
+\end{equation}
+
+由于系统仅有一支传感器，观测输出为标量，新息协方差退化为单一数值 \(S_k = \mathbf{H}\mathbf{P}_{k|k-1}\mathbf{H}^T + R = P_{33, k|k-1} + R\)（\(R\) 为量测噪声方差）。因此计算卡尔曼增益向量：
+
+\begin{equation}
+\mathbf{K}_k = \mathbf{P}_{k|k-1} \mathbf{H}^T / S_k = \frac{1}{S_k} \begin{bmatrix} P_{13, k|k-1} \\ P_{23, k|k-1} \\ P_{33, k|k-1} \end{bmatrix} = \begin{bmatrix} K_1 \\ K_2 \\ K_3 \end{bmatrix}
+\label{ch4:eq-ekf-gain}
+\end{equation}
+
+向量状态校正展开为三个温度节点的显式估算值：
+
+\begin{equation}
+\begin{bmatrix} \hat{T}_{h,k} \\ \hat{T}_{b,k} \\ \hat{T}_{s,k} \end{bmatrix} =
+\begin{bmatrix} \hat{T}_{h,k|k-1} \\ \hat{T}_{b,k|k-1} \\ \hat{T}_{s,k|k-1} \end{bmatrix} +
+\begin{bmatrix} K_1 \\ K_2 \\ K_3 \end{bmatrix} \big(T_{s,k} - \hat{T}_{s,k|k-1}\big)
+\label{ch4:eq-ekf-components}
+\end{equation}
+
+其中，卡尔曼增益分量 \(K_1 = P_{13}/S_k\) 与 \(K_2 = P_{23}/S_k\) 分别由加热棒、加热块与外围传感器之间的互协方差决定，利用内部传热物理关联，自适应地将单点传感器测得的温度残差折算补偿至内部未测温度 \(\hat{T}_h\) 与 \(\hat{T}_b\)。
+
+在给定工作点处固定离散模型的线性化矩阵 \(\mathbf{F}_k\)，构建对应线性系统的可观测性矩阵：
+
+\begin{equation}
+\mathcal{O} = \begin{bmatrix} \mathbf{H} \\[2pt] \mathbf{H}\mathbf{F}_k \\[2pt] \mathbf{H}\mathbf{F}_k^2 \end{bmatrix} = \begin{bmatrix} 0 & 0 & 1 \\ 0 & \theta_4\Delta t & 1-\theta_4\Delta t \\ \theta_2\theta_4\Delta t^2 & * & * \end{bmatrix}
+\label{ch4:eq-observability}
+\end{equation}
+
+计算行列式得 \(\det(\mathcal{O}) = -\theta_2 \theta_4^2 \Delta t^3\)。由于加热棒与加热块之间存在实际热传导（\(\theta_2 > 0\)），且传感器具有传热响应（\(\theta_4 > 0\)、\(\Delta t > 0\)），该行列式不为零，矩阵满足满秩条件 \(\mathrm{rank}(\mathcal{O}) = 3\)。该结果表明，在上述参数条件下，该工作点处的线性化系统可观测，为单点测温下的内部状态估计提供了理论依据；这一满秩条件本身不保证非线性 EKF 的收敛性或估计精度。
+
+滤波过程中的噪声协方差（\(\mathbf{Q}, R\)）及初始协方差 \(\mathbf{P}_0\) 依据稳态实验残差标定（具体参数见附录D），滤波初值设为环境平衡状态 \(\hat{\mathbf{x}}_0 = [T_{s,0}, T_{s,0}, T_{s,0}]^T\)。每步估算出的后验状态向量 \(\hat{\mathbf{x}}_{k|k}\) 直接作为模型预测控制在当前周期的初始状态输入。
+
+\section{实验平台与评价方案}
+
+\subsection{实验装置}
+
+实验评估在工业级增材制造研究实验台上进行，该平台由实时嵌入式控制软件栈与专用硬件系统构成，如 图~\ref{ch4:fig-3} (a)、(b)。计算主干为八核 Rockchip RK3588 主机 SoC（2.4 GHz），经高速串行总线连接 FYSETC SPider 3.0 微控制器板（STM32H723 ARM Cortex-M7，550 MHz）。在 Klipper 软件架构下，高层计算任务运行于 Linux 主机；STM32H723 微控制器则承担底层任务，包括 PWM 加热开关、高分辨率 ADC 温度采集、运动同步等。物理对象由定制的 Phaetus Dragon-Water-Hotend-WHF 无风扇水冷组件构成，配有 PT1000 铂电阻温度传感器（RTD）与 Mellow 24 V、100 W 圆柱形陶瓷加热棒。预测控制更新以 \(\Delta t = 0.3~\text{s}\) 的采样间隔确定性执行，为持续 450~\(^{\circ}\)C 运行提供所需的热鲁棒性与控制闭环时序确定性。
+
+\subsection{静态阶跃响应实验}
+
+为全面评估所提控制框架的稳态与动态性能，本研究在零送丝（\(v_f = 0\)）的条件下设立了双重对比基准：除了涵盖当前工业级与开源 FFF 设备通用的经典 PID 控制外，还进一步将主流开源固件生态中代表先进预测温控水平的两节点单步 MPC（后文简称为 MPC v1）\cite{tombrazierModelPredictiveTemperature2025} 完整移植并部署于同一物理硬件台架上进行同步基准对比。实验设计涵盖上述三种控制算法（Klipper 原生 PID、单步 MPC v1 与本章三节点 EKF--NMPC MPC v2）以及 400、425 与 450~\(^{\circ}\)C 三个目标温度，开展了 \(3\times 3\) 全因子重复性实验（9 组工况 \(\times\) 5 次独立重复 = 45 次物理运行）。所有控制器均在同一物理实验台上运行。基线 PID 增益（\(K_p = 8.228\)、\(K_i = 0.341\)、\(K_d = 49.576\)）由 Klipper 原生自动整定程序在 400~\(^{\circ}\)C 下获得，本实验按 Klipper 的固定增益部署方式，在 425 与 450~\(^{\circ}\)C 沿用同一组参数。MPC v2 部署了预测时域 \(N_p = 30\) 与控制时域 \(N_c = 15\)，目标权重经离线贝叶斯优化确定，\(w_{\mathrm{tra}} = 0.6606\)、\(w_{\mathrm{ter}} = 1488.84\)、\(w_{\mathrm{rate}} = 4.5884\)，见附录E。
+
+各温度响应曲线统一以穿越 50~\(^{\circ}\)C 阈值的时刻对齐；动态与稳态指标在对齐后统一的 250~s 时间窗口内评估。跟踪性能采用六项标准指标进行量化：10\%--90\% 上升时间（\(t_r\)）、峰值超调（\(\Delta T_{\max}\)）、末段 60~s 稳态窗口（\(t \in [190, 250]~\text{s}\)）内的平均绝对稳态误差（\(|e_{\mathrm{ss}}|\)），以及累积误差积分指标——绝对误差积分（IAE）、平方误差积分（ISE）与时间加权绝对误差积分（ITAE）\cite{mousakazemiComparisonErrorintegralPerformance2021}。
+
+\subsection{动态挤出扰动实验}
+
+为验证连续聚合物沉积过程中的主动抗扰能力，在 0.4~mm 喷嘴、标称工作温度 400~\(^{\circ}\)C 下开展原位动态挤出扰动实验。持续流入的冷态聚合物丝材吸收显热，按式~\ref{ch4:eq-ext-balance} 施加主动热负荷 \(P_{\mathrm{ext}} = v_f C_p (T_b - T_f)\)（对应状态方程~\ref{ch4:eq-block-reparam} 中的降温项 \(v_f C_p \theta_9 (T_b - T_f)\)）。实验考察了六组连续送丝速度：\(v_f \in \{1.0, 2.0, 3.0, 4.0, 5.0, 6.0\}~\text{mm/s}\)，采用直径 1.75~mm 的聚醚醚酮（PEEK）丝材。密度 \(\rho = 1.30\times 10^3~\text{kg/m}^3\)、比热容 \(c = 1.80\times 10^3~\text{J/(kg}\cdot\text{K)}\)，对应单位长度热容 \(C_p = 5.63\times 10^{-3}~\text{J/(mm}\cdot\text{K)}\)，体积熔体流量范围约为 \(2.4\)--\(14.4~\text{mm}^3/\text{s}\)。三种控制器分别在六个速度等级下各进行 3 次独立重复试验（\(n=3\)），构成共 54 组扰动测试剖面。
+
+在热端于 400~\(^{\circ}\)C 达到稳定平衡后，触发持续 \(\Delta t_{\mathrm{dist}} = 30~\text{s}\) 的连续丝材挤出，随后在相对时间轴 \(t_{\mathrm{rel}} \in [-30, 90]~\text{s}\) 上记录温度响应与恢复过程（\(t_{\mathrm{rel}} = 0\) 对应送丝电机启动时刻）。动态抑制能力通过五项指标量化评估：最大瞬态温降 \(\Delta T_{\mathrm{drop}} = T_{\mathrm{set}} - \min(T_s(t))\)、恢复时间 \(t_{\mathrm{rec}}\)（定义为传感器温度重新进入并维持在 \(\pm 1.0~^{\circ}\text{C}\) 容差带内至少 3.0~s 所需时间）、反向超调量 \(\Delta T_{\mathrm{os}}\)、稳态执行器功率增量 \(\Delta P\)，以及挤出扰动期间的累积误差积分。
+
+\section{模型与物理闭环实验结果}
+
+\subsection{系统辨识结果}
+
+模型评价区分参数标定数据和未参与辨识的样本外数据；下述标定拟合精度不作为泛化精度。11组独立样本外工况的逐组预测误差列于附录C。
+
+
+辨识热参数与模型拟合精度见 图~\ref{ch4:fig-3}。在标定数据集上，所提三节点热模型取得 \(R^2 = 0.9997\)、平均绝对误差 1.38 \(^{\circ}\)C、最大残差 4.39 \(^{\circ}\)C、总体 RMSE 1.65 \(^{\circ}\)C（图~\ref{ch4:fig-3} (f)、(g)）。相对传统两状态模型（\(R^2 = 0.9920\)、\(\text{RMSE} = 9.49~^{\circ}\)C），标定 RMSE 降低了 82.6\%。在 10 次随机初始配置的独立多起点优化运行中，辨识过程均一致收敛到相同的低代价参数估计，RMSE 跨度为 1.6535 至 1.6541 \(^{\circ}\)C。如表~\ref{ch4:tbl-1}所示，六个主要参数 \(\theta_1, \theta_2, \theta_4, \theta_5, \theta_7\) 与 \(\theta_8\) 表现出很高的数值优化重复性，变异系数严格低于 0.20\%。其中变异系数按 (\(\mathrm{CV}=\sigma/|\bar{\theta}|\times100\%\)) 计算，用于表征多起点优化所得参数的相对离散程度。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig_identification.png}
+\caption{实验平台与系统辨识结果：(a) 实验控制平台照片；(b) 水冷热端组件照片；(c) 辨识数据集的输入功率与温度响应；(d) 三节点热模型的系统辨识框架；(e) 三节点模型的辨识参数值；(f) 标定数据集上两节点与三节点模型温度预测同实验温度响应的对比；(g) 两节点与三节点模型误差分布的对比。}\label{ch4:fig-3}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_error_comparison.png}
-  \caption{三种控制器在不同目标温度下的跟踪误差对比}
-  \label{fig:error-comparison}
+为验证模型辨识准确性，我们采用11组独立数据进行开环预测（本论文附录C的逐试验验证数据）。在11组验证数据中，三节点模型的RMSE平均值为\(3.42~^{\circ}\mathrm{C}\)，\(R^2\)平均值为0.9982；两节点模型的RMSE平均值为\(9.61~^{\circ}\mathrm{C}\)，\(R^2\)平均值为0.9875。与两节点模型相比，三节点模型的RMSE降低了64.4\%，说明其能够更准确地预测不同加热和冷却工况下的温度响应。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{0.1820\linewidth}
+  >{\raggedright\arraybackslash}p{0.1820\linewidth}
+  >{\raggedright\arraybackslash}p{0.1820\linewidth}
+  >{\raggedright\arraybackslash}p{0.1820\linewidth}
+  >{\raggedright\arraybackslash}p{0.1820\linewidth}@{}}
+\caption{10 次多起点优化运行得到的辨识模型参数。}\label{ch4:tbl-1}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+参数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+物理意义
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+均值 \(\pm\sigma\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+变异系数 (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+变动区间
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+参数
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+物理意义
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+均值 \(\pm\sigma\)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+变异系数 (\%)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+变动区间
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+\(\theta_1\) (\(\text{s}^{-1}\)) & \(K_{hb}/C_h\) & \((1.6382 \pm 0.0002)\times10^{-1}\) & 0.012 & \([0.16381,\; 0.16383]\) \\
+\(\theta_2\) (\(\text{s}^{-1}\)) & \(K_{hb}/C_b\) & \((3.2334 \pm 0.0031)\times10^{-2}\) & 0.096 & \([0.03231,\; 0.03236]\) \\
+\(\theta_3\) (\(\text{s}^{-1}\)) & \(K_{bs}/C_b\) & \((8.442 \pm 1.688)\times10^{-4}\) & 19.99 & \([7.235,\; 9.650]\times10^{-4}\) \\
+\(\theta_4\) (\(\text{s}^{-1}\)) & \(K_{bs}/C_s\) & \((2.0309 \pm 0.0016)\times10^{-1}\) & 0.080 & \([0.20298,\; 0.20321]\) \\
+\(\theta_5\) (\(\text{s}^{-1}\)) & \(K_{conv}/C_b\) & \((4.8707 \pm 0.0090)\times10^{-3}\) & 0.184 & \([4.864,\; 4.877]\times10^{-3}\) \\
+\(\theta_6\) (\(\text{s}^{-1}\)) & \(K_{cond}/C_b\) & \((3.113 \pm 0.711)\times10^{-5}\) & 22.85 & \([2.604,\; 3.622]\times10^{-5}\) \\
+\(\theta_7\) (\(\text{s}^{-1}\cdot\text{K}^{-3}\)) & \(K_{rad}/C_b\) & \((3.4354 \pm 0.0030)\times10^{-12}\) & 0.088 & \([3.4332,\; 3.4376]\times10^{-12}\) \\
+\(\theta_8\) (\(\text{K/J}\)) & \(1/C_h\) & \((3.7479 \pm 0.0004)\times10^{-1}\) & 0.011 & \([0.37476,\; 0.37482]\) \\
+\end{longtable}
+
+\subsection{物理闭环阶跃响应性能}
+
+图~\ref{ch4:fig-7} 对比了三种控制器在 400、425 与 450 \(^{\circ}\)C 目标设定点下的多次运行温度跟踪轨迹。实线表示独立实验运行的样本均值，阴影区域为经验标准差带。三种控制器虽均能在全温度范围内稳定热端，但其瞬态行为差异显著。常规 PID 产生较明显的超调，并表现出较慢的振荡整定。两种模型预测控制器均实现了明显更紧的跟踪，其中 MPC v2 具有最快的升温过程以及独立试验间最一致的重复性。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig1_temperature_comparison.png}
+\caption{400、425 与 450 \(^{\circ}\)C 设定点下的多次运行温度阶跃响应对比。实线为独立实验运行的样本均值；阴影区域为 \(\pm 1\sigma\) 经验标准差界。}\label{ch4:fig-7}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_pwm_comparison.png}
-  \caption{三种控制器PWM输出对比}
-  \label{fig:pwm-comparison}
+图~\ref{ch4:fig-8} 中的执行器功率剖面展示了驱动上述热响应的控制作用。初始加热阶段，所有控制器的功率输出均饱和于 100 W。当传感器温度接近设定点时，PID 的加热功率出现较频繁的波动。相比之下，MPC v2 通过在线优化与控制增量惩罚 \(w_{\mathrm{rate}}\) 逐步降低加热功率，随后接近各设定温度所需的稳态功率。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig3_pwm_comparison.png}
+\caption{三种控制器在 400、425 与 450 \(^{\circ}\)C 阶跃响应中的加热功率。曲线为每组五次独立实验的平均值，阴影表示平均值上下各一个样本标准差。}\label{ch4:fig-8}
 \end{figure}
 
-\begin{figure}[htbp]
-  \centering
-  \includegraphics[width=0.85\textwidth]{fig/chapter3/fig_performance_indices.png}
-  \caption{三种控制器综合性能指标对比}
-  \label{fig:performance-indices}
+各控制器的实验结果汇总于 图~\ref{ch4:fig-9}。误差棒表示基于每种试验条件下五次独立重复（\(n=5\)）计算的经验95\%置信区间。MPC v2在三个目标温度下均获得最短的平均上升时间，在\(400~^{\circ}\mathrm{C}\)、\(425~^{\circ}\mathrm{C}\)和\(450~^{\circ}\mathrm{C}\)下分别为\(66.40~\mathrm{s}\)、\(71.58~\mathrm{s}\)和\(78.43~\mathrm{s}\)。相同条件下，PID的平均上升时间分别为\(68.33~\mathrm{s}\)、\(73.80~\mathrm{s}\)和\(80.12~\mathrm{s}\)，MPC v1则分别为\(68.35~\mathrm{s}\)、\(75.90~\mathrm{s}\)和\(80.19~\mathrm{s}\)。MPC v2还在三个目标温度下均取得最低的ITAE。与MPC v1相比，其ITAE在\(425~^{\circ}\mathrm{C}\)下的降幅最大，为22.2\%；与PID相比，其ITAE在三个目标温度下分别降低5.66\%、7.17\%和10.81\%，平均降幅为7.88\%。
+
+MPC v1通过提前减小加热功率抑制超调，在\(400~^{\circ}\mathrm{C}\)、\(425~^{\circ}\mathrm{C}\)和\(450~^{\circ}\mathrm{C}\)下的超调量分别为\(1.06\pm0.32~^{\circ}\mathrm{C}\)、\(0.54\pm0.78~^{\circ}\mathrm{C}\)和\(4.28\pm4.08~^{\circ}\mathrm{C}\)，但相应的升温时间和累积跟踪误差均高于MPC v2。相比之下，MPC v2在缩短升温时间和降低ITAE的同时减小了控制输入波动，并将\(425~^{\circ}\mathrm{C}\)下的稳态误差控制在\(0.532\pm0.162~^{\circ}\mathrm{C}\)。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig7_performance_point_line.png}
+\caption{400、425 与 450 \(^{\circ}\)C 目标温度下阶跃响应指标的统计对比（点线图，含经验 95\% 置信区间误差棒）：(a) 上升时间 \(t_r\)；(b) 峰值超调 \(\Delta T_{\max}\)；(c) 稳态绝对误差 \(|e_{\mathrm{ss}}|\)；(d) 绝对误差积分（IAE）；(e) 平方误差积分（ISE）；(f) 时间加权绝对误差积分（ITAE）。}\label{ch4:fig-9}
 \end{figure}
 
-实验结果表明，MPC v2在三个温度点均取得最短上升时间（平均65.6s），平均超调量0.39\%（远低于PID的1.55\%），平均ITAE相比PID降低约8.8\%，稳态误差保持在1\%以内。PWM输出曲线平滑，有效降低了加热元件的热冲击风险。
+\subsection{动态挤出扰动抑制性能}
 
+图~\ref{ch4:fig-10} 展示了在 \(400~^{\circ}\mathrm{C}\) 下，送丝速度为 \(1.0\)--\(6.0~\mathrm{mm/s}\) 时连续挤出过程中的动态温度响应。温度较低的丝材进入热端后吸收热量，使热端温度下降；随着送丝速度提高，单位时间内进入热端的丝材增多，带走的热量也相应增加。在 PID 控制下，挤出开始时温度骤降，随后出现缓慢的振荡恢复，且在更高送丝速度下进一步恶化。相比之下，两种预测控制器均更有效地衰减了扰动，其中 MPC v2 快速抑制瞬态温降并无振荡地恢复热平衡。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig1_temperature_overlay.png}
+\caption{400 \(^{\circ}\)C 连续聚合物挤出扰动下、送丝速度 \(v_f \in \{1, 2, 3, 4, 5, 6\}\) mm/s 的闭环动态温度响应。图中曲线为3次独立实验的平均值，阴影表示平均值上下各一个样本标准差。丝材挤出在 \(t_{\mathrm{rel}} \in [0, 30]\) s 期间激活（图中黄色阴影部分）。}\label{ch4:fig-10}
+\end{figure}
+
+图~\ref{ch4:fig-11} 汇总了不同送丝速度下的最大瞬态温降 \(\Delta T_{\mathrm{drop}}\)、恢复时间 \(t_{\mathrm{rec}}\) 和稳态功率增量 \(\Delta P\)。随着送丝速度从 \(1~\mathrm{mm/s}\) 提高至 \(6~\mathrm{mm/s}\)，单位时间内进入热端的丝材增多，丝材升温所吸收的热量随之增加，因此控制器需要提供更大的补偿功率。对 PID 而言，峰值温降从 1 mm/s 的 1.64 \(^{\circ}\)C 增长到 6 mm/s 的 4.56 \(^{\circ}\)C，恢复时间延长至 12.5 s。相比之下，MPC v2 将瞬态温降限制在 4 mm/s 的 1.39 \(^{\circ}\)C 与 6 mm/s 的 1.99 \(^{\circ}\)C，相对 PID 峰值偏差降低 56.4\%（三次独立重复下 \(4.56 \pm 0.73~^{\circ}\)C 对 \(1.99 \pm 0.57~^{\circ}\)C）。在整个速度范围内，MPC v2 将平均温降降低 49.7\%，并将 6 mm/s 下的恢复时间缩短至 3.5 s，减小了所测试高速送丝工况下的温度偏离。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/fig11_core_3panel.png}
+\caption{扰动抑制性能指标随挤出送丝速度 \(v_f \in [1, 6]\) mm/s 的变化。从左至右依次为最大温降 \(\Delta T_{\mathrm{drop}}\)、在 \(\pm 1.0~^{\circ}\)C 内持续 3.0 s 的恢复时间 \(t_{\mathrm{rec}}\)、执行器功率补偿阶跃 \(\Delta P\)。对比 PID、MPC v1 与 MPC v2。}\label{ch4:fig-11}
+\end{figure}
+
+图~\ref{ch4:fig-11} 中的稳态功率增量随送丝速度增加，这一变化与预测模型中的丝材吸热项一致。如式~\ref{ch4:eq-ext-balance} 所示，MPC v2 根据已知送丝速度和估计的加热块温度计算丝材升温所需的热功率；该功率通过状态方程 式~\ref{ch4:eq-block-reparam} 中的降温项进入预测模型，使优化器能够根据送丝条件调整加热功率。
+
+在 \(6.0~\mathrm{mm/s}\) 连续挤出条件下，重复物理试验测得的稳态附加加热功率为 \(\Delta P_{\mathrm{exp}}=12.0\pm3.9~\mathrm{W}\)。将 \(v_f=6.0~\mathrm{mm/s}\) 和温差 \(\Delta T=375.0~\mathrm{K}\) 代入式~\ref{ch4:eq-ext-balance}，得到模型估算的丝材吸热功率 \(\Delta P_{\mathrm{theory}}=12.67~\mathrm{W}\)。实验值与模型估算值处于同一量级，说明丝材吸热模型给出的附加热量需求具有合理的数量级。不过，\(\Delta P_{\mathrm{exp}}\) 是闭环控制下的功率增量，其中包含反馈修正，不能视为丝材实际吸热功率的独立测量。因此，前述温降改善反映的是 MPC v2 整体方案相对于 PID 的控制性能，现有试验不能单独量化丝材吸热前馈项的贡献。
+
+\section{模型机制与适用边界讨论}
+
+物理实验验证了所提控制器的温度跟踪与挤出扰动抑制性能。为进一步解释各项设计对闭环响应的影响，本节结合消融和模型失配仿真，分析状态估计、预测模型与优化设置的作用，并从参数可辨识性和物理一致性两方面讨论模型的可信度。
+
+\subsection{架构消融与控制机理解析}
+
+表~\ref{ch4:tbl-2} 汇总了各配置在 450~\(^{\circ}\)C 阶跃工况下的性能，图~\ref{ch4:fig-6} 展示了对应的温度响应、控制功率和跟踪误差。完整方案 M0 在加热过程中兼顾了较小超调、较低跟踪误差和控制输入平滑度。变体定义、评价指标及补充结果见本论文附录E。
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{0.1517\linewidth}
+  >{\raggedright\arraybackslash}p{0.1517\linewidth}
+  >{\raggedright\arraybackslash}p{0.1517\linewidth}
+  >{\raggedright\arraybackslash}p{0.1517\linewidth}
+  >{\raggedright\arraybackslash}p{0.1517\linewidth}
+  >{\raggedright\arraybackslash}p{0.1517\linewidth}@{}}
+\caption{在 450 \(^{\circ}\)C、300 s 闭环仿真中评估 NMPC 架构组件的消融研究。配置 M1--M4 相对完整所提控制器（M0）考察各设计要素的影响。}\label{ch4:tbl-2}\tabularnewline
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+配置
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+超调量 (\(^{\circ}\)C)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+调节时间 (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+稳态误差 (\(^{\circ}\)C)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+IAE (\(^{\circ}\)C·s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+收敛率 (\%)
+\end{minipage} \\
+\midrule\noalign{}
+\endfirsthead
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+配置
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+超调量 (\(^{\circ}\)C)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+调节时间 (s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+稳态误差 (\(^{\circ}\)C)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+IAE (\(^{\circ}\)C·s)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+收敛率 (\%)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+M0：完整方案 & 1.06 & 97.8 & 0.02 & 20918 & 70.7 \\
+M1：移除 EKF & 29.1 & 299.7 & 10.96 & 23299 & 24.5 \\
+M2：无终端代价 & 21.1 & 299.7 & 9.99 & 23125 & 42.4 \\
+M3：两节点模型 & 14.4 & 213.0 & 2.24 & 21799 & 41.3 \\
+M4：无热启动 & 0.00 & 299.7 & 9.76 & 22939 & 72.1 \\
+\end{longtable}
+
+表中``稳态误差''按仿真后半程的平均绝对跟踪误差计算，不表示所有配置均已达到稳态；调节时间为 299.7 s 的条目表示在仿真时限内未找到满足判据的窗口。
+
+\begin{figure}
+\centering
+\includegraphics[width=0.88\textwidth]{fig/chapter4/ablation_3column_comparison.png}
+\caption{450 \(^{\circ}\)C 阶跃仿真中设计变体 M0--M4 的闭环响应。从左至右依次为传感器节点温度 \(T_s\)、控制输入功率 \(u\) 和绝对跟踪误差 \(|T_s-T_{\mathrm{set}}|\)；黑色虚线表示设定温度，右图纵轴采用对数刻度。}\label{ch4:fig-6}
+\end{figure}
+
+M1 移除 EKF 后，NMPC 在每个控制周期以同一含噪传感器读数初始化三个热节点。这使预测初值中的节点温差消失，升温阶段可能低估尚未传至传感器的内部储热。在本仿真工况下，M1 的超调达到 29.1~\(^{\circ}\)C，控制变化指标约为 M0 的 9.66 倍。这一结果反映了内部状态估计与测量噪声滤波的共同作用，不能由该变体区分两者的独立贡献。
+
+M2 将终端代价权重置零，其余优化设置保持不变。超调随之增至 21.1~\(^{\circ}\)C，后半程平均绝对跟踪误差达到 9.99~\(^{\circ}\)C。在当前预测时域和权重设置下，终端代价使优化器更重视预测窗口末端的温度偏差，有助于改善后续跟踪。
+
+M3 将控制器及 EKF 使用的三节点模型替换为两节点等效模型，被控对象仍按三节点模型演化。合并加热棒与加热块后，模型不再单独表示两者之间的传热动态；该变体的超调达到 14.4~\(^{\circ}\)C，调节时间延长至 213.0 s。其控制输入较为平滑，但温度跟踪变差，表明在本工况下，保留棒---块传热动态比单纯减小输入波动更有利于闭环调节。
+
+M4 在每个控制周期重置优化初始序列，同时将用于首步控制增量惩罚的上一时刻功率记录置零。该变体虽未出现超调，后半程平均绝对跟踪误差仍为 9.76~\(^{\circ}\)C，且未在 300 s 仿真时限内满足调节判据。由于两项初始化设置同时改变，这一结果不能单独归因于移位热启动的移除。
+
+\subsection{模型失配下的闭环鲁棒性分析}
+
+本节及前述M0--M4架构消融均为基于辨识模型的闭环数值仿真，并非实物热端上的独立消融试验。失配施加于仿真被控对象侧，而控制器及EKF维持标称参数；评价协议和变体定义见附录E。
+
+
+在控制器及 EKF 保持标称模型和固定权重的条件下，单参数扰动显示，闭环性能对内部传热及功率转换参数的失配较为敏感。例如，\(\theta_2\) 或 \(\theta_8\) 降低 30\% 时，后半程平均绝对误差均增至约 3.7~\(^{\circ}\)C。这些参数影响输入功率与节点温升之间的关系，其失配会改变控制器对内部储热及后续温升的预测。参数扰动、蒙特卡洛及热损失与边界温度扰动的设置见附录E；本节报告其主要结果。
+
+在 50 组多参数随机失配仿真中，后半程平均绝对误差的中位数为 0.97~\(^{\circ}\)C，第 90 百分位数为 2.61~\(^{\circ}\)C，超调量的中位数为 0.55~\(^{\circ}\)C。这些结果表明，控制器在所设参数扰动分布下通常能够保持较小的跟踪误差，但部分参数组合仍会使性能下降。
+
+热损失与边界温度扰动呈现出不同影响。当被控对象的辐射项被置零、控制器仍采用标称模型时，后半程平均绝对误差增至 2.73~\(^{\circ}\)C；环境温度偏移 ±10~\(^{\circ}\)C 时，该指标不超过 0.16~\(^{\circ}\)C。在所测试条件下，辐射模型的明显失配比环境温度变化更显著地影响跟踪精度。上述结果支持控制器在这些有限扰动工况下的性能评价，尚不能据此推断任意参数变化或挤出工况下的闭环稳定性。
+
+\subsection{参数可辨识性、不确定度与物理一致性}
+
+控制器的预测能力依赖于模型参数能否受到测量数据的有效约束，以及这些参数是否具有合理的物理解释。基于 Fisher 信息矩阵的局部分析表明，\(\theta_7\)、\(\theta_8\)、\(\theta_2\) 和 \(\theta_1\) 占累计归一化输出灵敏度的 99.3\%，其相对不确定度约为 7.2\%--13.7\%。这些参数分别关联辐射热损、功率转换和棒---块传热，说明标定数据对主要热动态提供了较强约束。计算方法及参数不确定度结果见附录C。
+
+相比之下，\(\theta_3\) 与 \(\theta_6\) 对观测温度的灵敏度较低，其估计更依赖物理边界和先验约束。弱可辨识性与试验条件及传热通道对输出的贡献有关。例如，当环境与冷端温度接近时，对流与喉管导热具有相近的温度驱动项，不利于区分两类散热贡献。结合部件几何尺寸设置参数边界，并施加热容大小关系约束，可以限制弱辨识参数的数值漂移；但这些约束不能替代测量信息，应将其作用理解为保证参数物理合理性。
+
+参数反算提供了进一步的物理一致性检验。由辨识参数得到加热棒热容 \(C_h=2.67~\mathrm{J/K}\)、加热块热容 \(C_b=13.53~\mathrm{J/K}\) 及等效辐射面积 \(A_{\mathrm{rad}}=9.65\times10^{-4}~\mathrm{m^2}\)，均处于硬件尺寸和材料性质给出的合理范围内，具体映射见附录C。这些结果与挤出实验中功率补偿量和理论显热负荷的相符关系，共同支持三节点模型对热端主要能量传递过程的描述。模型的可信度因此同时来自温度预测表现和参数的物理合理性，而不只来自单一拟合指标。
 
 \section{本章小结}
 
-本章建立了高温FFF热端的三节点热网络模型，引入加热棒节点有效表征了高温下内部传热滞后效应。结合EKF状态估计与NMPC预测控制，实现了热端温度的精确调控。三节点模型辨识精度（$R^2=0.9997$）显著优于传统两节点模型。与PID控制器相比，EKF-NMPC在上升时间、超调量和累计误差等指标上均表现出明显优势，验证了所提出的建模与控制方法在高温FFF热端温度控制中的有效性和工程实用性。
+本研究针对高温 FFF 热端中加热位置与测温位置分离所带来的内部储热和传热滞后，建立了显式区分加热棒、加热块与传感器的三节点模型，并将 EKF 状态估计与 NMPC 相结合。相较本章采用的两节点模型，三节点模型改善了独立样本外数据上的温度预测。内部状态估计为滚动优化提供预测初值，使控制器能够利用模型描述的内部热动态调整加热功率。
+
+在所测试的闭环阶跃工况下，该控制方案取得了更快的升温响应和更低的累积跟踪误差，同时减轻了控制输入波动。其性能体现了升温速度、超调与跟踪误差之间的权衡。解析伴随灵敏度支持在线梯度求解，结合已知送丝速度的显热焓前馈补偿后，系统在连续挤出实验中表现出较小的瞬态温降。这些结果支持所提框架在本实验硬件及工况下的动态温度调节能力。
+
+本实验未获得独立的加热棒与加热块温度参考测量，因此尚不能直接评价内部状态估计的绝对精度；本章的实验结论限于所测试条件下完整控制系统的温度调节性能。后续研究还需考察更广泛的材料与负荷条件、长时间运行表现，以及温度调节改善与挤出压力、制件质量之间的关系。

@@ -29,3 +29,92 @@
 \section*{附录B\quad Klipper关键配置参数}
 
 % TODO: 补充Klipper关键配置参数
+
+
+\section*{附录C\quad 热端辨识数据与样本外验证补充}
+\addcontentsline{toc}{section}{附录C\quad 热端辨识数据与样本外验证补充}
+四相辨识数据以标称20~Hz采样率记录，共8,094个点，时间跨度412.2~s。待辨识的八个独立等效参数$\theta_1$--$\theta_8$采用部件热容、传热导和表面辐射量级确定物理有界搜索区间；$\theta_9=\theta_8\theta_2/\theta_1$由结构关系确定。优化先以差分进化进行全局搜索，再以L-BFGS-B进行局部精化，并采用10次多起点计算考察数值重复性。三节点模型标定集RMSE为$1.65~^{\circ}\mathrm{C}$；未用于标定的11组样本外数据平均RMSE为$3.42~^{\circ}\mathrm{C}$，两节点基准为$9.61~^{\circ}\mathrm{C}$。这些数值分别属于样本内与样本外评价，不可混同。
+
+
+\begin{table}[htbp]
+\centering\small
+\caption{四相热端辨识数据组成}
+\label{tab:ch4-id-phases}
+\begin{tabular}{lrrl}
+\toprule
+阶段 & 时间范围/s & 采样点数 & 输入功率/W \\
+\midrule
+开环阶跃 & 0--40.1 & 787 & 0--100 \\
+PRBS激励 & 40.1--230.9 & 3746 & 0--100 \\
+稳态阶梯 & 231.0--382.2 & 2971 & 29--100 \\
+冷却瞬态 & 382.2--412.2 & 590 & 0--40.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{八个独立辨识参数的物理搜索范围}
+\label{tab:ch4-param-bounds}
+\begin{tabular}{lll}
+\toprule
+参数 & 物理含义 & 搜索区间 \\
+\midrule
+$\theta_1$ & $K_{hb}/C_h$ & $[0.007,2.30]~\mathrm{s}^{-1}$ \\
+$\theta_2$ & $K_{hb}/C_b$ & $[0.008,0.35]~\mathrm{s}^{-1}$ \\
+$\theta_3$ & $K_{bs}/C_b$ & $[10^{-4},0.12]~\mathrm{s}^{-1}$ \\
+$\theta_4$ & $K_{bs}/C_s$ & $[0.125,7.55]~\mathrm{s}^{-1}$ \\
+$\theta_5$ & $K_{\mathrm{conv}}/C_b$ & $[10^{-4},10^{-2}]~\mathrm{s}^{-1}$ \\
+$\theta_6$ & $K_{\mathrm{cond}}/C_b$ & $[10^{-5},10^{-2}]~\mathrm{s}^{-1}$ \\
+$\theta_7$ & $K_{\mathrm{rad}}/C_b$ & $[9\times10^{-13},10^{-10}]~\mathrm{s}^{-1}\mathrm{K}^{-3}$ \\
+$\theta_8$ & $1/C_h$ & $[0.01,0.80]~\mathrm{K/J}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering\small
+\caption{样本外开环预测逐试验RMSE；V11为样本内重放，不计入均值}
+\label{tab:ch4-validation-cases}
+\begin{tabular}{llrr}
+\toprule
+试验 & 工况 & 三节点/$^{\circ}$C & 两节点/$^{\circ}$C \\
+\midrule
+V1 & PRBS & 1.942 & 7.661 \\
+V2 & PRBS & 2.083 & 4.875 \\
+V3 & PRBS & 1.302 & 5.492 \\
+V4 & 稳态阶梯 & 2.649 & 13.019 \\
+V5 & 稳态阶梯 & 2.247 & 11.236 \\
+V6 & 稳态阶梯 & 3.176 & 9.985 \\
+V7 & 冷却瞬态 & 4.920 & 16.547 \\
+V8 & 稳态阶梯 & 5.205 & 8.686 \\
+V9 & 稳态阶梯 & 8.549 & 12.406 \\
+V10 & 稳态阶梯 & 3.588 & 7.254 \\
+V12 & 复合热过程 & 1.930 & 8.496 \\
+样本外均值 & 11组 & 3.417 & 9.605 \\
+\midrule
+V11 & 标定记录重放 & 1.654 & 9.492 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+由$C_h=1/\theta_8$、$C_b=\theta_1/(\theta_2\theta_8)$、$C_s=C_b\theta_3/\theta_4$可将等效参数映射到物理热容。Fisher信息矩阵分析表明部分参数具有较弱的局部可辨识性，尤其$\theta_3$和$\theta_6$的渐近相对不确定度较高。因此，模型在传感器温度预测上表现良好，不意味着每个内部物理参数都获得了同等精度的独立测量。
+
+\section*{附录D\quad 离散化、状态估计与在线优化细节}
+\addcontentsline{toc}{section}{附录D\quad 离散化、状态估计与在线优化细节}
+以前向欧拉步长$0.30$、$0.15$、$0.10$和$0.05~\mathrm{s}$求解同一加热过程，相对于1~ms RK4参考解的传感器温度RMSE分别为$0.148$、$0.073$、$0.049$和$0.024~^{\circ}\mathrm{C}$，符合一阶收敛趋势。在450~$^{\circ}\mathrm{C}$的线性化工作点，连续系统最大特征值幅值约$0.2072~\mathrm{s}^{-1}$，对应前向欧拉局部谱稳定性上限约$9.65~\mathrm{s}$；实际控制步长$0.3~\mathrm{s}$远低于该上限。该线性化界限不应被解释成对任意非线性轨迹的全局稳定证明。
+
+EKF量测噪声方差取$R=1.155\times10^{-2}~(^{\circ}\mathrm{C})^2$，过程噪声协方差取$\mathbf Q=\mathrm{diag}(5.382,10^{-6},10^{-6})$，初始协方差取$\mathbf P_0=\mathrm{diag}(225,100,9)$。由于只有一个传感器观测，创新协方差为标量$S_k=P_{33,k|k-1}+R$，可避免在线矩阵求逆。内部温度为滤波估计量，不是独立测得的真实温度。
+
+在$N_p=30$、$N_c=15$且控制时域末端采用零阶保持时，末端优化变量$u_{N_c-1}$会作用于从$k=N_c-1$到$N_p-1$的全部后续预测步。因此其梯度中的动力学项必须累加为
+\begin{equation}
+\frac{\partial J}{\partial u_{N_c-1}}=\frac{\partial J_{rate}}{\partial u_{N_c-1}}+\theta_8\Delta t\sum_{k=N_c-1}^{N_p-1}\lambda_1(k+1).
+\label{eq:ch4-zoh-tail}
+\end{equation}
+忽略该求和会得到错误的末端控制灵敏度。求解器采用投影梯度、回溯线搜索与移位热启动；在RK3588平台对连续1,000个控制周期的执行剖析中，平均求解耗时3.18~ms、第99百分位9.05~ms、最大9.38~ms，均小于300~ms的控制周期。
+
+\section*{附录E\quad 控制器权重与仿真评估协议}
+\addcontentsline{toc}{section}{附录E\quad 控制器权重与仿真评估协议}
+跟踪、输入变化与终端权重经25次离线贝叶斯优化评估确定，最终分别为$w_{\mathrm{tra}}=0.6606$、$w_{\mathrm{rate}}=4.5884$、$w_{\mathrm{ter}}=1488.8408$。450~$^{\circ}\mathrm{C}$阶跃消融仿真比较完整方案M0、移除EKF的M1、移除终端代价的M2、改用两节点模型的M3以及关闭热启动的M4。鲁棒性仿真对被控对象施加参数失配，控制器及EKF保持标称模型。所有这些比较用于解释架构选择和模型敏感性，不能替代对应的硬件闭环验证。
+
+共设置114个失配工况：54个单参数摄动工况覆盖九个参数各自的$\pm10\%$、$\pm20\%$及$\pm30\%$变化；50个并发随机失配工况对九个参数独立抽取标准差为0.10且裁剪至$[-0.30,0.30]$的相对扰动；另设6个热损失配与4个边界温度失配工况。随机抽样种子为42。消融配置中，M1将同一含噪测温值复制为三个节点的初始状态；M2仅将终端代价权重置零；M3在控制器与EKF中采用等效两节点模型，被控对象仍采用三节点模型；M4每周期重置优化序列及上一时刻功率记录。这些设置均只用于离线数值仿真。
