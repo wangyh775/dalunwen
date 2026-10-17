@@ -76,7 +76,7 @@
 \section{运动机构设计与驱动选型}
 \label{sec:motion-design}
 
-运动机构的设计需要同时考虑成形空间、打印头负载和高温腔体的安装边界。本节先说明运动架构与平台布置，再建立CoreXY运动学关系，并据此给出同步带、导向机构及驱动电机的选型与校核方法。驱动能力的计算条件与整机可用运动参数分别讨论，实际振动响应和打印条件在第\ref{chap:integration-test}章评价。
+运动机构的设计需要同时考虑成形空间、打印头负载和高温腔体的安装边界。本节先说明运动架构与平台布置，再建立CoreXY运动学关系，并据此给出同步带、导向机构及驱动电机的选型与校核方法。
 
 \subsection{运动架构选择与平台总体布置}
 
@@ -243,7 +243,7 @@ XY驱动采用两台汇川\SSOTConfirmedHardwareXyServoModel{}伺服电机，配
 
 \subsection{Z轴升降机构与驱动选型}
 
-Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMotorModel{}闭环步进电机，配套\SSOTConfirmedHardwareZDriverModel{}驱动器，通过联轴器直接驱动$\SSOTConfirmedHardwareZScrewCount$根丝杠，导程为$\SSOTConfirmedHardwareZLead\,\mathrm{mm}$。在理想传动条件下，电机每转对应平台升降一个导程。丝杠负责产生轴向驱动力，导向机构限制平台姿态，并承担载荷偏置引起的相应力矩。丝杠两端的实际支承、螺母连接及导向安装关系应依据装配件核实，不能以单根丝杠本身承担全部抗倾覆任务。
+Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMotorModel{}闭环步进电机，配套\SSOTConfirmedHardwareZDriverModel{}驱动器，通过联轴器直接驱动$\SSOTConfirmedHardwareZScrewCount$根丝杠。丝杠型号为\SSOTConfirmedHardwareZScrewModel{}，导程为$\SSOTConfirmedHardwareZLead\,\mathrm{mm}$；Z向直线导轨规格标记为\SSOTConfirmedHardwareZGuideSpec{}。在理想传动条件下，电机每转对应平台升降一个导程。丝杠负责产生轴向驱动力，导向机构限制平台姿态，并承担载荷偏置引起的相应力矩。上述型号用于明确实装部件，后缀所涉及的精度、端部加工及安装尺寸需按厂家图纸核对。丝杠两端的实际支承、螺母连接及导向安装关系应依据装配件核实，不能以单根丝杠本身承担全部抗倾覆任务。
 
 设升降组件及打印件总质量为$m_z$，向上加速度为$a_z$，向上运动时的阻力为$F_{fz}$，则上升工况的轴向驱动力需求可估算为
 \begin{equation}
@@ -276,6 +276,98 @@ Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMot
 \end{figure}
 
 为消除远端引线测量的弹性滞后与摩擦干扰，微型应变片式力传感器同轴刚性串联安装于近程双齿轮挤出机动力输出端与水冷热端喉管之间，使传感器的受力中心轴线与丝材进给轴线严格重合。打印头滑车内部设计了精密微型直线导向轴套与机械过载限位台阶，仅保留热端沿Z向的微米级微弹性位移，将CoreXY机构高速换向诱发的侧向剪切力与倾覆力矩有效旁路导向至高刚度导轨滑块上，确保敏感膜片纯粹承受丝材进给推力与熔体反力。该同轴机械测力拓扑利用喷嘴触碰热床的法向反力突变实现了接触式高温网格床面校准（Bed Mesh），彻底避免了高温辐射下光电或电磁探针的温漂失真；同时可在线捕捉堵头或断料异常，并为后续接触式调平与悬空挤出测试提供传感接口。
+
+\section{高温热床结构与功率设计}
+\label{sec:heated-bed-design}
+
+热床为首层沉积提供受控温度边界，同时作为成形件的承载基底。其设计需要兼顾加热面积、升温需求、表面温度分布以及与Z轴平台的连接。Z轴升降机构已在第\ref{sec:motion-design}节说明，本节围绕热床部件组成、安装约束与热负荷展开，热床控制与电气接口在第\ref{chap:electrical-control}章介绍，实际升温及热态床面表现在第\ref{chap:integration-test}章验证。
+
+\subsection{热床结构、安装与隔热设计}
+
+热床采用铝合金承热板与晶格玻璃叠置的结构。硅胶加热垫粘贴于\SSOTConfirmedHardwareBedAlMaterial{}铝合金板，铝板固定在热床架上，晶格玻璃平放于铝板上方并通过夹子固定。铝板尺寸为$\SSOTConfirmedHardwareBedAlLength\times\SSOTConfirmedHardwareBedAlWidth\times\SSOTConfirmedHardwareBedAlThickness\,\mathrm{mm}$，晶格玻璃尺寸为$\SSOTConfirmedHardwareBedGlassLength\times\SSOTConfirmedHardwareBedGlassWidth\times\SSOTConfirmedHardwareBedGlassThickness\,\mathrm{mm}$。铝板承担加热垫与玻璃之间的传热和支承作用，玻璃提供上表面成形基底，热床架将整个床面组件连接至升降平台。图~\ref{fig:heated-bed-components}展示硅胶加热垫、热床架和晶格玻璃板，铝合金承热板未在三幅部件图中单独示出。
+
+铝合金承热板的选材需要同时考虑板件支承、连接加工、耐蚀性和热态尺寸变化。\SSOTConfirmedHardwareBedAlMaterial{}属于可热处理强化的铝镁硅系合金，其板材技术资料给出了不同供货状态下的力学性能、加工及耐蚀性特点\cite{kaiser6061SheetPlate}。本机选用该牌号，旨在兼顾板件机械支承与装配加工需求；加热均匀性仍取决于板厚、加热覆盖与接触状态，不能仅由牌号判断。由于实装铝板的热处理状态尚未确认，本文不直接套用T6或T651状态的强度值，也不将常温材料数据作为高温尺寸稳定性的证明。
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.30\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio]{fig/chapter2/硅胶加热垫.png}
+    \caption{硅胶加热垫}
+    \label{fig:bed-silicone-heater}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.33\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio]{fig/chapter2/热床架.png}
+    \caption{热床架}
+    \label{fig:bed-support-frame}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.32\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=0.20\textheight,keepaspectratio]{fig/chapter2/热床底板.png}
+    \caption{晶格玻璃板}
+    \label{fig:bed-base-plate}
+  \end{subfigure}
+  \caption{高温热床主要部件示意图}
+  \label{fig:heated-bed-components}
+\end{figure}
+
+加热过程中，热量由硅胶加热垫传入铝板，再经铝板与玻璃的接触界面传向上表面。加热垫的粘贴完整性、覆盖范围以及玻璃与铝板的接触状态影响局部传热；玻璃可拆卸的夹持连接便于更换和维护，但不能据此忽略板间接触热阻。安装时需兼顾夹持稳定性、玻璃边缘受力及加热引线随Z轴运动的余量。图中的加热垫为部件示意，其外观与引线形式不作为实装电气规格的判据。
+
+热床架采用\SSOTConfirmedHardwareBedFrameMaterial{}制作，承受床板、加热组件及成形件的重力，并将载荷传递至Z轴平台。该选材以减轻升温过程中支承结构的热变形为设计目标，实际变形仍取决于材料牌号、截面、连接约束及温度分布。连接位置与跨度影响床板的支承状态，安装预紧则可能影响冷态和热态平面度。热床升温产生的自由热伸长可初步表示为
+\begin{equation}
+ \Delta l_b\simeq\alpha_b l_b\Delta T_b,
+ \label{eq:bed-thermal-expansion}
+\end{equation}
+其中$l_b$为所考察方向的长度，$\alpha_b$为相应温度范围内采用的平均线膨胀系数。铝板、玻璃及支架的材料与温度不同，其热伸长也可能不同。因此，铝板与热床架的连接、玻璃边缘的夹持位置与预紧程度需同时考虑高度稳定和面内膨胀。实装采用铝板固定、玻璃夹持的方式，具体膨胀释放能力仍需结合连接尺寸和热态床面测量评价。
+
+实装热床下侧未设置保温层，加热垫背面直接暴露于空气中，因此功率校核需计入下表面的对流与辐射损失。成形腔壁及电气仓整体隔热在下一节说明。热态床面网格可用于评价升温后的高度变化，但软件网格补偿不能替代对支承、连接及热变形来源的检查。
+
+\subsection{热床热负荷与加热功率校核}
+
+本机热床采用额定功率为$\SSOTConfirmedHardwareBedPower\,\mathrm{W}$的加热配置。功率需求由升温期间的蓄热与向周围环境的净传热共同决定。为建立初步估算，将加热垫、铝板和晶格玻璃作为控制体，以代表温度$T_b$描述其平均热状态。在忽略局部及板间温差的集总近似下，能量平衡为
+\begin{equation}
+ C_b\frac{\mathrm{d}T_b}{\mathrm{d}t}
+ =d_b P_{b,N}-\dot Q_{b,\mathrm{top}}
+ -\dot Q_{b,\mathrm{back}}-\dot Q_{b,\mathrm{mount}},
+ \label{eq:bed-energy-balance}
+\end{equation}
+其中$P_{b,N}$为额定加热功率，$d_b$为平均加热占空比，$C_b$为控制体的有效热容量；右侧三项分别表示上表面、背面及安装连接处向外的净传热率。各项按热床向外传热为正，环境向热床供热时应保留相应负号。热容量可按纳入控制体的各部件质量与比热估算为$C_b\simeq\sum_j m_jc_{p,j}$，其中铝板和玻璃应分别计入，不能将整个升降架一并按床温计入。若升温时板间温差较大，则需要分别描述铝板与玻璃的温度及接触传热，单一温度近似仅用于初步能量估算。
+
+上表面的对流传热可依据表面与周围空气的温差及对流换热系数估算\cite{mitConvectiveHeatTransfer}。进一步计入辐射交换，在将周围壁面简化为等效辐射环境的条件下\cite{comsolRadiativeHeatRate}，有
+\begin{equation}
+ \dot Q_{b,\mathrm{top}}\simeq
+ h_b A_b(T_b-T_a)
+ +\varepsilon_{\mathrm{eff}}\sigma A_b
+ (T_b^4-T_{\mathrm{sur}}^4),
+ \label{eq:bed-top-heat-loss}
+\end{equation}
+其中$A_b$为参与交换的表面积，$T_a$为附近空气温度，$T_{\mathrm{sur}}$为等效辐射环境温度，$\varepsilon_{\mathrm{eff}}$为简化模型中的有效辐射系数，$\sigma$为斯忒藩--玻尔兹曼常数。辐射项温度必须使用开尔文。背面与支承件的传热应分别按实际边界条件估算，并避免将同一传热路径重复计入。成形腔预热会改变这些边界条件，故热床单独升温与多热源同时运行需采用各自的环境温度。
+
+若要求热床在时间$t_h$内由$T_{b,0}$升至$T_{b,f}$，则平均功率需求可初步写为
+\begin{equation}
+ \overline P_{b,\mathrm{req}}\simeq
+ \frac{C_b(T_{b,f}-T_{b,0})}{t_h}
+ +\overline{\dot Q}_{b,\mathrm{loss}},
+ \label{eq:bed-required-power}
+\end{equation}
+其中$\overline{\dot Q}_{b,\mathrm{loss}}$为升温过程各净传热项之和的时间平均值。将该需求与额定功率比较，可评价指定升温时间下的平均功率条件；还需检查升温后段的温差及局部温度限制，平均功率满足不保证全程按预定速率升温。稳态时蓄热项趋近于零，加热平均输入应与净热损失相平衡。
+
+为评价额定功率的量级，进一步考虑热床在室温空气中单独工作的稳态工况。假设空气与等效辐射环境均恒定为$\SSOTBedSteadyEstimateAmbientTemperature\,^{\circ}\mathrm{C}$，无强制气流，下侧不设保温层；计算中忽略支承导热、侧边散热及板间温差。上下表面各取床板投影面积$A_b=\SSOTBedSteadyEstimateFaceArea\,\mathrm{m^2}$，该面积为等效换热面积，并非加热垫的实际覆盖面积。
+
+静止空气中仍存在自然对流，且水平热板上、下表面的换热条件不同\cite{ansysHeatBoundaryConditions}。本次粗估分别假设$h_u=\SSOTBedSteadyEstimateTopH\,\mathrm{W/(m^2\cdot K)}$、$h_l=\SSOTBedSteadyEstimateBottomH\,\mathrm{W/(m^2\cdot K)}$，两表面有效发射率均取$\varepsilon=\SSOTBedSteadyEstimateEmissivity$。这些系数是选型计算的代表假设，并非本机实测或辨识结果；辐射采用表面对等温大环境的简化模型\cite{comsolRadiativeHeatRate}。
+
+在连续满功率加热时，式~\eqref{eq:bed-energy-balance}化为
+\begin{equation}
+ P_{b,N}=A_b(h_u+h_l)(T_b-T_a)
+ +2\varepsilon\sigma A_b(T_b^4-T_a^4).
+ \label{eq:bed-steady-selection}
+\end{equation}
+代入上述参数及额定功率，数值求得平衡温度约为$\SSOTBedSteadyEstimateEquilibriumTemperature\,^{\circ}\mathrm{C}$。在$\SSOTBedSteadyEstimateCheckTemperature\,^{\circ}\mathrm{C}$校核工况下，对流与辐射损失分别约为$\SSOTBedSteadyEstimateCheckConvection\,\mathrm{W}$和$\SSOTBedSteadyEstimateCheckRadiation\,\mathrm{W}$，合计约$\SSOTBedSteadyEstimateCheckLoss\,\mathrm{W}$，与额定功率之差约为$\SSOTBedSteadyEstimateCheckMargin\,\mathrm{W}$。由此可见，在所设边界与系数下，所选加热功率高于该温度的稳态热损失，能够作为功率选型的初步依据。
+
+上述平衡温度不是设备实测最高温度，也不是硅胶加热垫、粘接层或玻璃的允许使用温度，不能用连续满功率试验代替温控与独立过温保护。实际支承导热、自然对流系数、表面发射率及板间温差均会影响结果；腔体加热与循环风开启后也需重新考虑边界条件。本计算不涉及材料比热，因此只评价稳态功率，不给出升温时间或床面均匀性结论。后续通过升温曲线、稳态加热输出及多点温度测量检验实际性能。
 
 \section{整机框架与成形腔热结构设计}
 
@@ -363,4 +455,4 @@ Y轴长行程运动方向选用六边形连续蜂窝形风琴罩，蜂窝单元�
 
 \section{本章小结}
 
-本章根据高温FFF成形需求，给出了整机方案、CoreXY运动与挤出机构、承载框架、强迫热风循环和隔热结构的设计。电气硬件、分布式控制与状态监测由第\ref{chap:electrical-control}章进一步展开；本章所述热结构的性能仍需通过整机测试验证。
+本章根据高温FFF成形需求，给出了整机方案、CoreXY运动与挤出机构、高温热床、承载框架、强迫热风循环和隔热结构的设计，并建立了热床热负荷与加热功率的初步校核关系。电气硬件、分布式控制与状态监测由第\ref{chap:electrical-control}章进一步展开；本章所述热结构的性能仍需通过整机测试验证。
