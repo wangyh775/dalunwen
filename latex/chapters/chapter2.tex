@@ -16,7 +16,7 @@
 
 \begin{figure}[htbp]
   \centering
-  \begin{subfigure}[b]{0.5\textwidth}
+  \begin{subfigure}[b]{0.45\textwidth}
     \centering
     \includegraphics[width=\textwidth]{fig/chapter2/熔融沉积成型原理.png}
     \caption{熔融沉积成型工艺原理}
@@ -73,80 +73,194 @@
 
 供配电与安全保护单元为各控制节点和执行负载提供电能，并配置急停与过温联锁等保护功能。各功能单元通过控制指令、测量反馈和通信链路协同工作，共同构成高温FFF打印平台。本章后续围绕运动机构、高温挤出组件、热床及腔体隔热结构展开设计，电气接口、分布式控制固件和功能实现则在第三章说明，热端预测温度控制方法在第四章展开。
 
-\section{打印机结构整体设计}
+\section{运动机构设计与驱动选型}
+\label{sec:motion-design}
 
-高温FFF 3D打印机的物理机械结构是保证运动执行精度、成形温场稳定性以及多物理量状态感知的基础物理载体。针对聚醚醚酮（PEEK）、聚醚酰亚胺（PEI）等高性能热塑性材料成形中面临的高温熔融（$400 \sim 500^{\circ}\mathrm{C}$）、高温封闭成型环境（$150 \sim 200^{\circ}\mathrm{C}$）以及高动态运动冲击，本系统在物理层从平面运动机构、高温挤出系统以及整体框架与多级隔热保温三个维度展开结构设计，构建了具备低移动惯量、高结构刚度及全域热物理隔离特性的整机物理平台。
+运动机构的设计需要同时考虑成形空间、打印头负载和高温腔体的安装边界。本节先说明运动架构与平台布置，再建立CoreXY运动学关系，并据此给出同步带、导向机构及驱动电机的选型与校核方法。驱动能力的计算条件与整机可用运动参数分别讨论，实际振动响应和打印条件在第\ref{chap:integration-test}章评价。
 
-\subsection{CoreXY运行机构}
+\subsection{运动架构选择与平台总体布置}
 
-在熔融沉积制造装备中，平面运动系统的机构拓扑形式直接决定了打印头的加速度上限、轮廓轨迹跟踪精度以及长时间高速运行的动力学稳定性。目前工业界主流的平面运动架构主要包括Cartesian（直角坐标）、Delta（并联）、H-Bot以及CoreXY四种类型，不同架构在驱动配置、动态惯量以及受力平衡方面的多维特性对比见表~\ref{tab:kinematics-compare}。
+本机成形空间为$\SSOTConfirmedHardwareBuildX\times\SSOTConfirmedHardwareBuildY\times\SSOTConfirmedHardwareBuildZ\,\mathrm{mm}$。打印头需要携带近程挤出机、水冷热端及相关管线，运动平台还需为腔体顶部隔热结构预留安装空间。因此，方案选择除考虑运动学关系外，还需比较移动部件组成、导向与承载方式以及与腔体的集成条件。表~\ref{tab:kinematics-compare}列出典型运动架构的工程特点，具体表现随实际构型和安装方式变化。
 
 \begin{table}[htbp]
   \centering
   \caption{主流3D打印机运动学架构特性比较}
   \label{tab:kinematics-compare}
   \small
-  \begin{tabularx}{\textwidth}{l c c c c X}
+  \begin{tabularx}{\textwidth}{l X X X}
     \toprule
-    \textbf{运动架构} & \textbf{电机安装位置} & \textbf{移动部件惯量} & \textbf{偏斜受力(Racking)} & \textbf{运动学特性} & \textbf{重型水冷热端适配性} \\
+    运动架构 & 驱动特点 & 主要约束 & 选用考虑 \\
     \midrule
-    Cartesian & 随动搭载 & 大 & 无 & 线性解耦 & 差（高加速度下振动显著） \\
-    Delta & 机架固定 & 极小 & 无 & 强非线性 & 差（端部承载能力受限） \\
-    H-Bot & 机架固定 & 较小 & 显著 & 线性耦合 & 较差（偏扭加剧滑块磨损） \\
-    CoreXY & 机架固定 & 较小 & 自平衡消除 & 线性耦合 & 优（兼顾低惯量与结构平稳） \\
+    Cartesian & 各轴独立驱动 & 随动质量与轴系布置 & 需权衡移动负载 \\
+    Delta & 固定电机、连杆传动 & 工作空间与末端承载 & 需适配管线与腔体 \\
+    H-Bot & 单带耦合传动 & 横梁偏转力矩 & 需提高抗扭刚度 \\
+    CoreXY & 双带耦合传动 & 带路对齐与张紧 & 适于顶部运动布局 \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-由于PEEK材料的高温熔融挤出必须搭载金属加热块与水冷散热套件，导致打印头等效移动质量增加至约$2.0\,\mathrm{kg}$。传统Cartesian架构因电机随动引起运动惯量过大，制约加减速性能；H-Bot架构在高速换向时单带拉力会在横梁上产生偏转力矩（Racking效应），导致直线导轨偏载卡滞；而CoreXY架构将两台驱动电机刚性固定于外部机架后方，使XY平面的移动部件仅保留轻质横梁与挤出滑车，实现了运动质量的极限解耦。同时，两根交叉对称布置的同步带在横梁两端产生的力矩相互抵消，从根本上消除了偏转应力，兼顾了低惯量与高速平稳运行。
+CoreXY与H-Bot的载荷分布并非仅由运动学解耦关系决定，带路及支承结构仍影响偏转力矩和动态响应\cite{idaAlternativeParallelMechanism2022}。综合本机空间布置与打印头安装需求，本文采用顶部CoreXY平面运动机构与热床沿Z轴升降相结合的方案。两台平面驱动电机固定于机架，避免其质量随打印头运动；横梁及打印头的惯性载荷则由同步带和导向机构共同传递。该布置为高温成形腔上方的运动机构集成提供条件，但不能据此认定偏扭或振动已经消除。
 
-基于上述架构选型，本设备实际研制的三维机械运动平台装配结构如图~\ref{fig:printer-kinematics}所示。
+运动平台装配结构与传动原理如图~\ref{fig:motion-platform-combined}所示。图~\ref{fig:printer-kinematics}沿用装配图中的X轴电机与Y轴电机名称，本文按CoreXY耦合驱动关系统一称为电机A和电机B，两者均参与X、Y方向的运动。图中部件外形用于表达装配关系，实际驱动配置以本节参数说明为准。
 
-\begin{figure}[htb]
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}[b]{0.58\textwidth}
     \centering
-    \includegraphics[width=0.85\textwidth]{fig/chapter2/打印机运行结构.png}
-    \caption{高温FFF打印机三维运动平台机械结构示意图}
+    \includegraphics[width=\linewidth]{fig/chapter2/打印机运行结构.png}
+    \caption{运动平台装配结构}
     \label{fig:printer-kinematics}
-\end{figure}
-
-在XY平面运动部分，X轴步进电机（X-axis motor）与Y轴步进电机（Y-axis motor）通过刚性电机安装座（Motor mounting base）对称固定在顶层机架基板后方，避免电机随动引入附加惯量。两台电机经两根封闭环形GT2高强度同步带驱动，同步带节距$p=2\,\mathrm{mm}$、齿数$z=20$、节圆半径$r \approx 6.37\,\mathrm{mm}$，并通过安装在导轨末端的螺旋张紧滑块机构（Belt tensioner）将两根同步带的初始张紧力精确调谐对称。机架两侧分别固定高承载Y轴精密直线导轨（Y-axis linear guide），铝合金中空横梁（X-axis support frame）两端通过金属连接块（Connection block）支承在双侧Y轴滑块上；横梁正面水平安装高刚度MGN9微型直线导轨（X-axis linear guide），搭配中预紧长体滑块支撑打印头浮动滑车（Floating stage），形成具有高抗扭、高抗倾覆刚度的平面传动链。
-
-在Z轴升降运动部分，系统采用电机直驱精密滚珠丝杠（Ball screw）方案。Z轴步进电机（Z-axis motor）垂直固定于顶板中央，轴端经挠性联轴器直连高精度滚珠丝杠，丝杠底部通过轴承固定座（Fixing base）约束轴向游隙。丝杠螺母副与成型平台刚性连接，配合侧向垂直导向立柱，驱动整个成型热床沿Z向平稳升降，实现层厚方向的高精度微步进给。
-
-为精确解析末端打印头的平面运动轨迹并实现底层脉冲解耦控制，CoreXY机构的同步带交叉传动原理如图~\ref{fig:corexy-schematic}所示。
-
-\begin{figure}[htb]
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.39\textwidth}
     \centering
-    \includegraphics[width=0.65\textwidth]{fig/chapter2/corexy.png}
-    \caption{CoreXY传动原理与平面运动学拓扑图}
+    \includegraphics[width=\linewidth]{fig/chapter2/corexy.png}
+    \caption{CoreXY传动原理}
     \label{fig:corexy-schematic}
+  \end{subfigure}
+  \caption{高温FFF打印机运动平台结构与CoreXY传动原理}
+  \label{fig:motion-platform-combined}
 \end{figure}
 
-如图~\ref{fig:corexy-schematic}所示，红色线条表示电机A驱动的闭环同步带回路，蓝色线条表示电机B驱动的闭环同步带回路。两根同步带在空间不同高度层呈立体交叉布置，绕经机架角部定滑轮及横梁动滑轮后，两端分别对称锚定在中央打印头滑车的左右两侧。设电机A与电机B驱动输出的同步带线位移增量分别为$\Delta s_A$与$\Delta s_B$，打印头滑车在笛卡尔直角坐标系下的位移增量为$\Delta X$与$\Delta Y$。
+机架两侧的Y向直线导轨支承横梁，横梁上的X向导轨支承打印头滑车，构成平面运动的导向链。同步带通过主动带轮、惰轮及张紧组件连接驱动电机与运动部件，安装时需保持带路对齐并协调两条带的张紧状态。Z轴采用单电机、单丝杠升降方案，丝杠螺母与热床承载组件连接，侧向导向机构限制平台的非升降自由度。Z轴承担整个升降组件的驱动与导向，热床加热板的安装和热膨胀约束在后续热结构设计中说明。
 
-根据几何闭环约束，机构的逆运动学方程表示为：
+\subsection{CoreXY传动结构与运动学分析}
+
+图~\ref{fig:corexy-schematic}以红、蓝两条带路表示CoreXY的耦合传动关系。以下采用图示X、Y及两条带位移的正方向；原理图用于表示传动约束，不表示装配尺寸。两台电机同向或反向运动分别组合形成平面坐标运动\cite{CoreXYCartesianMotion}。设电机A、B对应的带位移增量为$\Delta s_A$、$\Delta s_B$，打印头位移增量为$\Delta X$、$\Delta Y$，则逆运动学关系为
 \begin{equation}
-    \begin{bmatrix} \Delta s_A \\ \Delta s_B \end{bmatrix} = \boldsymbol{J} \begin{bmatrix} \Delta X \\ \Delta Y \end{bmatrix} = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix} \begin{bmatrix} \Delta X \\ \Delta Y \end{bmatrix}
-    \label{eq:corexy-inv}
+ \begin{bmatrix}\Delta s_A\\\Delta s_B\end{bmatrix}
+ =\boldsymbol{J}\begin{bmatrix}\Delta X\\\Delta Y\end{bmatrix},
+ \qquad \boldsymbol{J}=\begin{bmatrix}1&1\\1&-1\end{bmatrix}.
+ \label{eq:corexy-inv}
 \end{equation}
-式中，$\boldsymbol{J} = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$为运动学变换雅可比矩阵。对应的正运动学方程为：
+对应的正运动学关系为
 \begin{equation}
-    \begin{bmatrix} \Delta X \\ \Delta Y \end{bmatrix} = \boldsymbol{J}^{-1} \begin{bmatrix} \Delta s_A \\ \Delta s_B \end{bmatrix} = \frac{1}{2} \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix} \begin{bmatrix} \Delta s_A \\ \Delta s_B \end{bmatrix}
-    \label{eq:corexy-fwd}
+ \begin{bmatrix}\Delta X\\\Delta Y\end{bmatrix}
+ =\frac{1}{2}\begin{bmatrix}1&1\\1&-1\end{bmatrix}
+ \begin{bmatrix}\Delta s_A\\\Delta s_B\end{bmatrix}.
+ \label{eq:corexy-fwd}
+\end{equation}
+对时间求导可得带速与带加速度
+\begin{equation}
+ v_A=v_x+v_y,\qquad v_B=v_x-v_y,
+ \label{eq:corexy-jac-vel}
+\end{equation}
+\begin{equation}
+ a_A=a_x+a_y,\qquad a_B=a_x-a_y.
+ \label{eq:corexy-jac-acc}
 \end{equation}
 
-对位移方程关于时间$t$求导，可推导末端速度矢量$\boldsymbol{v} = [v_x, v_y]^\mathrm{T}$与两电机带速矢量$\boldsymbol{v}_{\mathrm{belt}} = [v_A, v_B]^\mathrm{T}$及对应加速度的微分映射关系：
-\begin{equation}
-    \begin{bmatrix} v_A \\ v_B \end{bmatrix} = \boldsymbol{J} \begin{bmatrix} v_x \\ v_y \end{bmatrix} = \begin{bmatrix} v_x + v_y \\ v_x - v_y \end{bmatrix}
-    \label{eq:corexy-jac-vel}
-\end{equation}
-\begin{equation}
-    \begin{bmatrix} a_A \\ a_B \end{bmatrix} = \boldsymbol{J} \begin{bmatrix} a_x \\ a_y \end{bmatrix} = \begin{bmatrix} a_x + a_y \\ a_x - a_y \end{bmatrix}
-    \label{eq:corexy-jac-acc}
-\end{equation}
-由式~(\ref{eq:corexy-jac-vel})和式~(\ref{eq:corexy-jac-acc})可知典型的运动工况分配规律：当执行纯X向运动（$v_y=0, a_y=0$）时，两台电机同向等速运转（$v_A = v_B = v_x$），共同分担传动切向载荷；当执行纯Y向运动（$v_x=0, a_x=0$）时，两台电机反向等速运转（$v_A = -v_B = v_y$），驱动整个横梁纵向平移；当沿$45^\circ$对角线方向运动时，单侧电机保持静止，另一侧电机独力承担末端全部加速惯性力与阻力。在Klipper固件中，运动规划引擎在笛卡尔坐标系下完成S曲线平滑插补后，正是借助该雅可比映射将连续轨迹解算为两路电机微秒级步进脉冲，实现了多轴高精度联动控制，并为后续2.5.1节电机驱动力矩校核提供了理论依据。
+本机电机与主动带轮直接连接。在忽略带弹性和啮合误差的理想条件下，带位移与电机转角满足$s_i=r\theta_i$，其中$i=A,B$，$r=zp/(2\pi)$为主动带轮节圆半径，$z$为齿数，$p$为带节距。采用$\SSOTConfirmedHardwareXyPulleyTeeth$齿带轮与$\SSOTConfirmedHardwareBeltPitch\,\mathrm{mm}$节距时，每转带位移为$\SSOTConfirmedHardwareXyBeltTravelPerRev\,\mathrm{mm}$，理论节圆半径约为$\SSOTConfirmedHardwareXyPitchRadius\,\mathrm{mm}$。每转带位移不等于任意运动方向下打印头的位移，后者仍需通过式~\eqref{eq:corexy-fwd}计算。
 
-\subsection{挤出系统}
+纯X向运动时两台电机对应带速相同，纯Y向运动时两者带速相反。沿$45^\circ$方向运动时可出现一台电机静止、另一台电机转动的工况，但零转速不意味着零保持转矩。由虚功关系，在理想传动条件下有
+\begin{equation}
+ \begin{bmatrix}F_A\\F_B\end{bmatrix}
+ =\boldsymbol{J}^{-\mathrm{T}}\begin{bmatrix}F_x\\F_y\end{bmatrix}
+ =\frac{1}{2}\begin{bmatrix}F_x+F_y\\F_x-F_y\end{bmatrix},
+ \label{eq:corexy-force}
+\end{equation}
+其中$F_A,F_B$为与带位移对应的广义驱动力，并非同步带任一带段的总张力；$F_x,F_y$包含相应方向的惯性及阻力需求。由于两个方向的等效移动质量可能不同，电机载荷应结合结构与工况计算，不能仅依据转速分配判断。
+
+\subsection{X/Y轴传动、导向与驱动选型}
+
+XY传动采用盖茨GT2同步带，带宽为$\SSOTConfirmedHardwareBeltWidth\,\mathrm{mm}$。主动带轮的齿数与节距决定每转带位移，带宽、有效啮合、带长和预紧状态则共同影响承载与弹性变形。同步带承载校核应结合厂家针对相应带型和运行速度给出的允许载荷，并计入预紧及动态载荷；不能仅凭带宽判定满足高速运行要求。张紧组件用于调整安装状态，导向件与带轮轴线的对齐用于限制带侧摩擦和偏磨。
+
+X向采用\SSOTConfirmedHardwareXGuideModel{}直线导轨，标称长度为$\SSOTConfirmedHardwareXGuideLength\,\mathrm{mm}$，支承打印头及其附件；Y向采用\SSOTConfirmedHardwareYGuideModel{}直线导轨，标称长度为$\SSOTConfirmedHardwareYGuideLength\,\mathrm{mm}$，承担横梁、打印头和随动管线的载荷。导轨标称长度与有效运动行程不同，后者还受滑块尺寸、限位及安装空间约束。两种导轨的主要规格参数见表~\ref{tab:linear-guide-ratings}。
+
+\begin{table}[htbp]
+  \centering
+  \caption{X/Y向直线导轨主要规格参数}
+  \label{tab:linear-guide-ratings}
+  \small
+  \begin{tabularx}{\textwidth}{X c c c}
+    \toprule
+    参数 & 单位 & X向（\SSOTConfirmedHardwareXGuideModel） & Y向（\SSOTConfirmedHardwareYGuideModel） \\
+    \midrule
+    导轨长度 & $\mathrm{mm}$ & \SSOTConfirmedHardwareXGuideLength & \SSOTConfirmedHardwareYGuideLength \\
+    基本动额定负荷$C$ & $\mathrm{N}$ & \SSOTConfirmedHardwareXGuideDynamicLoad & \SSOTConfirmedHardwareYGuideDynamicLoad \\
+    基本静额定负荷$C_0$ & $\mathrm{N}$ & \SSOTConfirmedHardwareXGuideStaticLoad & \SSOTConfirmedHardwareYGuideStaticLoad \\
+    容许静力矩$M_R$ & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXGuideMr & \SSOTConfirmedHardwareYGuideMr \\
+    容许静力矩$M_P$ & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXGuideMp & \SSOTConfirmedHardwareYGuideMp \\
+    容许静力矩$M_Y$ & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXGuideMy & \SSOTConfirmedHardwareYGuideMy \\
+    单滑块质量 & $\mathrm{kg}$ & \SSOTConfirmedHardwareXGuideBlockMass & \SSOTConfirmedHardwareYGuideBlockMass \\
+    导轨单位长度质量 & $\mathrm{kg/m}$ & \SSOTConfirmedHardwareXGuideLinearMass & \SSOTConfirmedHardwareYGuideLinearMass \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表中额定负荷、容许静力矩及质量参数录自所选型号的规格表，导轨长度依据实装配置。额定参数反映规格条件下的承载指标，不能直接作为整个运动平台的允许负载。导轨校核还需结合滑块数量、安装间距、重心偏置和加减速引起的倾覆力矩，将各滑块实际载荷与额定值比较；寿命计算则需结合运动循环确定等效载荷。规格表尚缺厂家及原始手册版本信息，当前也缺少完整载荷尺寸，因此暂不据此给出承载裕量或寿命结论。单位长度质量用于导轨质量估算，计算移动惯量时仅计入随相应方向运动的导轨、滑块及连接件。
+
+XY驱动采用两台汇川\SSOTConfirmedHardwareXyServoModel{}伺服电机，配套SV660P系列驱动器。该电机属于MS1-R系列中惯量、小容量机型，A3表示\SSOTConfirmedHardwareXyServoEncoderBits{}位多圈绝对值编码器，后缀4表示带油封与抱闸。依据厂家选型手册中的对应电机规格，主要参数列于表~\ref{tab:xy-servo-ratings}\cite{inovanceMs1RSelectionA02}。该资料用于确认电机参数，实际配套驱动器仍为本机采用的SV660P。
+
+\begin{table}[htbp]
+  \centering
+  \caption{X/Y向伺服电机主要规格参数}
+  \label{tab:xy-servo-ratings}
+  \small
+  \begin{tabularx}{\textwidth}{X c c}
+    \toprule
+    参数 & 单位 & 数值 \\
+    \midrule
+    额定功率 & $\mathrm{W}$ & \SSOTConfirmedHardwareXyServoPower \\
+    电压等级 & $\mathrm{V}$ & \SSOTConfirmedHardwareXyServoVoltage \\
+    额定转速 & $\mathrm{r/min}$ & \SSOTConfirmedHardwareXyServoRatedSpeed \\
+    额定转矩 & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXyServoRatedTorque \\
+    最大转矩 & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXyServoPeakTorque \\
+    额定电流 & $\mathrm{A_{rms}}$ & \SSOTConfirmedHardwareXyServoRatedCurrent \\
+    最大电流 & $\mathrm{A_{rms}}$ & \SSOTConfirmedHardwareXyServoPeakCurrent \\
+    转子惯量（带抱闸） & $\mathrm{kg\cdot m^2}$ & $\SSOTConfirmedHardwareXyServoRotorInertia$ \\
+    机座尺寸 & $\mathrm{mm}$ & \SSOTConfirmedHardwareXyServoFlange \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+表中参数均为单台电机的规格值。转子惯量按带抱闸版本取值，并由厂家使用的$\mathrm{kg\cdot cm^2}$换算为$\mathrm{kg\cdot m^2}$。最大转矩用于短时工况比较，不能替代连续运行的转矩限值。厂家转矩--转速特性以规定的绕组温度、安装散热条件及配套驱动为基础，本机仍需结合实际安装温度和散热条件确认可用连续转矩。抱闸采用$\SSOTConfirmedHardwareXyServoBrakeVoltage\,\mathrm{V}$直流供电，保持转矩为$\SSOTConfirmedHardwareXyServoBrakeHoldingTorque\,\mathrm{N\cdot m}$；该数值用于静态保持，不能作为电机运行转矩或紧急制动能力使用\cite{inovanceMs1RSelectionA02}。
+
+若带速以$\mathrm{mm/s}$表示，电机转速需求为
+\begin{equation}
+ n_i=\frac{60|v_i|}{zp},\qquad i=A,B,
+ \label{eq:xy-speed-sizing}
+\end{equation}
+其中$n_i$的单位为$\mathrm{r/min}$。对给定打印头合速度$V=\sqrt{v_x^2+v_y^2}$，理想运动学关系给出$|v_i|\leq\sqrt{2}V$，故应覆盖轴向与对角线运动工况，而非仅用单轴带速校核最高转速。
+
+在忽略弹性耦合的初步估算中，可写$F_x=m_xa_x+R_x$、$F_y=m_ya_y+R_y$，其中$m_x,m_y$为对应方向的等效移动质量，$R_x,R_y$表示导向、管线等引起的有符号阻力。由式~\eqref{eq:corexy-force}获得驱动力后，电机转矩可估算为
+\begin{equation}
+ T_i\simeq rF_i+J_{\mathrm{rot},i}\frac{a_i}{r}+T_{\mathrm{loss},i}.
+ \label{eq:xy-torque-sizing}
+\end{equation}
+式中$r$采用$\mathrm{m}$，$a_i$采用$\mathrm{m/s^2}$；$J_{\mathrm{rot},i}$为计入的旋转部件惯量，$T_{\mathrm{loss},i}$为未包含在$R_x,R_y$中的传动损失转矩，计算时应避免重复计入阻力。
+
+忽略转动部件时，由平动动能折算得到的双电机惯量矩阵为
+\begin{equation}
+ \boldsymbol{J}_{\mathrm{trans}}
+ =\frac{r^2}{4}
+ \begin{bmatrix}m_x+m_y&m_x-m_y\\m_x-m_y&m_x+m_y\end{bmatrix}.
+ \label{eq:xy-inertia-sizing}
+\end{equation}
+当$m_x\neq m_y$时存在耦合项，不能将两个电机各自独立驱动同一集中质量作为所有工况的统一近似。后续需结合实际运动轨迹求峰值及均方根转矩，与电机转矩--转速能力及允许惯量条件比较。
+
+上述方法明确了校核所需的移动质量、阻力、运行轨迹及电机额定参数。现阶段已确认传动规格、电机型号及相应额定参数，但尚缺实测移动质量、阻力和运行轨迹，实际驱动配置下的转矩--转速边界也需进一步核对，因此暂不据此给出转矩裕量或整机可用加速度。驱动能力校核与结构振动、输入整形后的打印参数验证分别进行。
+
+\subsection{Z轴升降机构与驱动选型}
+
+Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMotorModel{}闭环步进电机，配套\SSOTConfirmedHardwareZDriverModel{}驱动器，通过联轴器直接驱动$\SSOTConfirmedHardwareZScrewCount$根丝杠，导程为$\SSOTConfirmedHardwareZLead\,\mathrm{mm}$。在理想传动条件下，电机每转对应平台升降一个导程。丝杠负责产生轴向驱动力，导向机构限制平台姿态，并承担载荷偏置引起的相应力矩。丝杠两端的实际支承、螺母连接及导向安装关系应依据装配件核实，不能以单根丝杠本身承担全部抗倾覆任务。
+
+设升降组件及打印件总质量为$m_z$，向上加速度为$a_z$，向上运动时的阻力为$F_{fz}$，则上升工况的轴向驱动力需求可估算为
+\begin{equation}
+ F_z=m_z(g+a_z)+F_{fz}.
+ \label{eq:z-axial-load}
+\end{equation}
+设丝杠导程为$L$、传动效率为$\eta_z$、电机及丝杠等旋转部件合计惯量为$J_{\mathrm{rot},z}$，则初步转矩估算为
+\begin{equation}
+ T_z\simeq\frac{F_zL}{2\pi\eta_z}
+ +J_{\mathrm{rot},z}\frac{2\pi a_z}{L}.
+ \label{eq:z-torque-sizing}
+\end{equation}
+该式中$L$采用$\mathrm{m}$，效率取值需依据丝杠类型与运行条件确认；额外预紧或轴承阻力若未包含在上述项中，应另行计入。升降速度$v_z$与电机转速满足$n_z=60|v_z|/L$，使用此式时$v_z$与$L$的长度单位须一致。
+
+电机校核需将计算转矩与相应转速、供电条件下的可用转矩比较，不能以保持转矩替代动态转矩。丝杠还需按实际直径、有效长度及支承方式检查轴向承载，受压工况下检查稳定性，并根据工作转速检查临界转速。平台偏载对导向件的影响和断电后的下滑风险应分别核实。升降组件质量、丝杠完整规格及电机转矩曲线尚未齐备，本节保留计算依据，待参数确认后补充数值校核；驱动器供电与控制接口在第\ref{chap:electrical-control}章说明。
+
+\section{高温挤出系统机械设计}
 
 挤出系统是高温FFF 3D打印机执行材料受控熔融与微细沉积成形的核心部件。在聚醚醚酮（PEEK）、聚醚酰亚胺（PEI）等高性能工程塑料打印过程中，喷头熔融温度通常需维持在$380 \sim 500^{\circ}\mathrm{C}$，成型腔长期处于$150 \sim 200^{\circ}\mathrm{C}$的封闭高温环境。在此极端工况下，传统风冷热端吸入的高温环境气体远高于材料的玻璃化转变温度（PEEK约$143^{\circ}\mathrm{C}$），彻底丧失对流冷却能力。高温沿金属流道向上蔓延，极易导致固体丝材在进入熔融段前提前在喉管入口处软化膨胀，造成进给流道结垢堵塞与送料齿轮打滑卡死。
 
@@ -162,6 +276,8 @@
 \end{figure}
 
 为消除远端引线测量的弹性滞后与摩擦干扰，微型应变片式力传感器同轴刚性串联安装于近程双齿轮挤出机动力输出端与水冷热端喉管之间，使传感器的受力中心轴线与丝材进给轴线严格重合。打印头滑车内部设计了精密微型直线导向轴套与机械过载限位台阶，仅保留热端沿Z向的微米级微弹性位移，将CoreXY机构高速换向诱发的侧向剪切力与倾覆力矩有效旁路导向至高刚度导轨滑块上，确保敏感膜片纯粹承受丝材进给推力与熔体反力。该同轴机械测力拓扑利用喷嘴触碰热床的法向反力突变实现了接触式高温网格床面校准（Bed Mesh），彻底避免了高温辐射下光电或电磁探针的温漂失真；同时可在线捕捉堵头或断料异常，并为后续接触式调平与悬空挤出测试提供传感接口。
+
+\section{整机框架与成形腔热结构设计}
 
 \subsection{整体机械框架设计}
 
