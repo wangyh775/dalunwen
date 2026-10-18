@@ -1,0 +1,173 @@
+"""Compile changed thesis inputs before delivery; also usable as a Codex Stop hook.
+
+Uses only the Python standard library. State and command output stay in latex/build.
+"""
+from __future__ import annotations
+
+import argparse
+from contextlib import contextmanager
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCE_SUFFIXES = {".tex", ".bib", ".sty", ".cls", ".bbx", ".cbx", ".def",
+                   ".cfg", ".png", ".jpg", ".jpeg", ".pdf", ".eps", ".svg"}
+
+
+def fingerprint(root: Path) -> str:
+    """Include source paths and bytes; exclude generated build output."""
+    latex = root / "latex"
+    paths = [p for p in latex.rglob("*") if p.is_file()
+             and "build" not in p.relative_to(latex).parts
+             and (p.suffix.lower() in SOURCE_SUFFIXES or p.name == "latexmkrc")]
+    paths += [p for p in (root / "data" / "ssot").rglob("*.yaml") if p.is_file()]
+    paths += [root / "data" / "ssot.yaml", root / "scripts" / "verify_citations.py",
+              root / "scripts" / "quality-checks" / "thesis_build_gate.py"]
+    digest = hashlib.sha256()
+    for path in sorted(set(paths)):
+        if path.is_file():
+            digest.update(path.relative_to(root).as_posix().encode("utf-8") + b"\0")
+            digest.update(hashlib.sha256(path.read_bytes()).digest())
+    return digest.hexdigest()
+
+
+def read_state(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def log_errors(text: str) -> list[str]:
+    patterns = (r"^!", r"Citation .+ undefined", r"Reference .+ undefined",
+                r"There were undefined (?:citations|references)",
+                r"Please \(re\)run Biber", r"Rerun to get cross-references right")
+    return [line.strip() for line in text.splitlines()
+            if any(re.search(pattern, line, re.I) for pattern in patterns)]
+
+
+def outputs(root: Path) -> dict:
+    result = {}
+    for name in ("main.pdf", "main.log"):
+        path = root / "latex" / "build" / name
+        if path.is_file():
+            result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return result
+
+
+@contextmanager
+def build_lock(path: Path):
+    """OS releases this lock if the process exits, including interrupted builds."""
+    stream = path.open("a+b")
+    if not path.stat().st_size:
+        stream.write(b"0")
+        stream.flush()
+    stream.seek(0)
+    try:
+        if os.name == "nt":
+            import msvcrt
+            deadline = time.monotonic() + 600
+            while True:
+                try:
+                    msvcrt.locking(stream.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise RuntimeError("Another thesis build still holds the build lock")
+                    time.sleep(1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(), fcntl.LOCK_EX)
+        yield
+    finally:
+        stream.close()
+
+
+def verify(root: Path, force: bool = False) -> dict:
+    build = root / "latex" / "build"
+    build.mkdir(exist_ok=True)
+    state_path = build / "build_verification.json"
+    console_path = build / "build_verification_console.log"
+    with build_lock(build / "build_verification.lock"):
+        source_hash = fingerprint(root)
+        previous = read_state(state_path)
+        if (not force and previous.get("ok")
+                and previous.get("source_hash") == source_hash
+                and set(previous.get("outputs", {})) == {"main.pdf", "main.log"}
+                and previous["outputs"] == outputs(root)):
+            return {**previous, "cached": True}
+        result = {"ok": False, "source_hash": source_hash, "cached": False,
+                  "console_log": str(console_path), "errors": []}
+        checker = root / "scripts" / "verify_citations.py"
+        commands = [[sys.executable, str(checker), str(root / "latex")],
+                    ["latexmk", "-xelatex", *(["-g"] if force else []), "main.tex"]]
+        result["commands"] = commands
+        try:
+            env = {**os.environ, "PYTHONIOENCODING": "utf-8"}
+            with console_path.open("w", encoding="utf-8") as console:
+                for command in commands:
+                    console.write(json.dumps(command, ensure_ascii=False) + "\n")
+                    console.flush()
+                    process = subprocess.run(command, cwd=root / "latex", env=env,
+                                             stdout=console, stderr=subprocess.STDOUT)
+                    if process.returncode:
+                        raise RuntimeError(f"Command failed ({process.returncode}); see {console_path}")
+            log = build / "main.log"
+            if not log.is_file() or not (build / "main.pdf").is_file():
+                raise RuntimeError("Build did not produce main.log and main.pdf")
+            result["errors"] = log_errors(log.read_text(encoding="utf-8", errors="replace"))
+            pollution = [str(p) for p in (root / "latex").iterdir() if p.is_file()
+                         and (p.suffix in {".aux", ".log", ".bcf", ".bbl", ".fls", ".xdv"}
+                              or p.name == "main.pdf")]
+            if pollution:
+                result["errors"].append("Unexpected source-root outputs: " + ", ".join(pollution))
+            if source_hash != fingerprint(root):
+                result["errors"].append("Sources changed during build; run verification again")
+            result["ok"] = not result["errors"]
+            result["outputs"] = outputs(root)
+        except (OSError, RuntimeError) as error:
+            result["errors"].append(str(error))
+        result["verified_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+        temporary = state_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+        temporary.replace(state_path)
+        return result
+
+
+def hook_response(result: dict, event: dict) -> dict:
+    if result["ok"]:
+        return {} if result.get("cached") else {"systemMessage": "Thesis build and citation checks passed."}
+    reason = ("Thesis verification failed. Fix the reported errors and rerun the build gate. "
+              "Do not report the PDF as verified. " + "; ".join(result["errors"][:8])
+              + " State: " + str(ROOT / "latex" / "build" / "build_verification.json"))
+    if event.get("stop_hook_active"):
+        return {"systemMessage": reason + " Automatic continuation is limited to one retry; report unresolved errors."}
+    return {"decision": "block", "reason": reason}
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--hook", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Force a latexmk rebuild")
+    args = parser.parse_args()
+    event = json.load(sys.stdin) if args.hook else {}
+    if args.hook and event.get("hook_event_name") != "Stop":
+        print("{}")
+        return 0
+    try:
+        result = verify(ROOT, args.force)
+    except Exception as error:
+        result = {"ok": False, "errors": [str(error)]}
+    response = hook_response(result, event) if args.hook else result
+    print(json.dumps(response, ensure_ascii=True, indent=2))
+    return 0 if args.hook or result["ok"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import io
+import json
 import re
 import shutil
 import sys
@@ -49,14 +50,14 @@ UNIT_WHITELIST = {
     # 温度
     "°C", "K",
     # 长度 / 几何 / 角度
-    "mm", "μm", "um", "m", "cm", "nm", "°", "deg", "rad",
+    "mm", "μm", "um", "m", "cm", "nm", "°", "deg", "rad", "m^2",
     # 时间 / 频率
     "s", "ms", "μs", "us", "min", "h", "Hz", "kHz", "MHz",
     # 力学 / 质量 / 运动
     "N", "N*m", "N*mm", "m/s", "mm/s", "m/s^2", "mm/s^2",
-    "kg", "g", "mg", "kg*m^2", "g*cm^2", "N/mm", "MPa", "GPa", "kPa", "bar",
+    "kg", "g", "mg", "kg/m", "kg*m^2", "g*cm^2", "N/mm", "MPa", "GPa", "kPa", "bar",
     # 电学 / 热学
-    "W", "kW", "mW", "V", "mV", "A", "mA", "J/(kg*K)", "W/(m*K)", "s^-1", "K/s", "°C/s",
+    "W", "kW", "mW", "V", "mV", "A", "mA", "J/(kg*K)", "W/(m*K)", "W/(m^2*K)", "W/(m^2*K^4)", "s^-1", "K/s", "°C/s",
     "Ohm", "Ω", "mF", "μF", "uF", "pF", "H", "mH",
     # 流量 / 转速 / 控制
     "r/min", "rpm", "mm^3/s", "steps/mm", "steps/deg", "steps/s",
@@ -810,6 +811,36 @@ def cmd_search(args: argparse.Namespace) -> None:
     print()
 
 
+def cmd_import_parameters(args: argparse.Namespace) -> None:
+    """从审计后的 JSON 导入已注册模块，先校验再写入；不接触原始实验数据。"""
+    manifest = get_manifest()
+    matches = [m for m in manifest.get("modules", [])
+               if f"{m['domain']}.{m['section']}" == args.target]
+    if len(matches) != 1:
+        raise ValueError(f"模块不存在或不唯一: {args.target}")
+    mod = matches[0]
+    tree_root = (DATA_DIR / manifest.get("tree_root", "ssot/")).resolve()
+    target = (tree_root / mod["file"]).resolve()
+    if not target.is_relative_to(tree_root):
+        raise ValueError("目标路径不在 SSOT 数据树内")
+    incoming = json.loads(Path(args.input).read_text(encoding="utf-8-sig"))
+    if not isinstance(incoming, dict) or not incoming:
+        raise ValueError("输入必须为非空参数映射")
+    failures = [e for key, value in incoming.items()
+                for e in validate_parameter(mod["file"], key, value)]
+    if failures:
+        raise ValueError("\n".join(map(str, failures)))
+    data = read_yaml(target)
+    current = {} if args.replace else data.get(mod["section"], {})
+    data[mod["section"]] = {**current, **incoming}
+    if args.dry_run:
+        print(f"校验通过，未写入: {args.target} ({len(incoming)} 项)")
+        return
+    write_yaml(target, data)
+    append_meta_changelog(f"导入 {args.target}: {len(incoming)} 项；来源 {Path(args.input).name}")
+    print(f"已导入: {args.target} ({len(incoming)} 项)")
+
+
 # ==============================================================================
 # CLI 入口
 # ==============================================================================
@@ -861,6 +892,12 @@ def main() -> None:
     p_search = subparsers.add_parser("search", help="模糊搜索参数")
     p_search.add_argument("keyword", help="搜索关键词")
 
+    p_import = subparsers.add_parser("import-parameters", help="校验并导入模块参数 JSON")
+    p_import.add_argument("target", help="已注册的 domain.section")
+    p_import.add_argument("input", help="参数映射 JSON 文件")
+    p_import.add_argument("--replace", action="store_true", help="替换模块内参数映射")
+    p_import.add_argument("--dry-run", action="store_true", help="只校验不写入")
+
     args = parser.parse_args()
 
     cmd_map = {
@@ -874,6 +911,7 @@ def main() -> None:
         "export-latex": cmd_export_latex,
         "get": cmd_get,
         "search": cmd_search,
+        "import-parameters": cmd_import_parameters,
     }
 
     cmd_map[args.command](args)
