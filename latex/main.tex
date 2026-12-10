@@ -5,7 +5,7 @@
 
 \usepackage[top=2.5cm,bottom=2cm,left=2cm,right=2cm,headheight=14.5pt,headsep=0.5cm,footskip=1.0cm]{geometry}
 \usepackage{fontspec}
-\setmainfont{Times New Roman}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
 \usepackage{setspace}
 \usepackage{fancyhdr}
 \usepackage{amsmath,amssymb,mathtools}

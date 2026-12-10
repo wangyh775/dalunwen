@@ -1,0 +1,235 @@
+name: Thesis CI
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thesis-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Thesis build gate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      artifact_url: ${{ steps.upload.outputs.artifact-url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: 安装编译依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk texlive-xetex texlive-lang-chinese texlive-bibtex-extra \
+            texlive-latex-extra texlive-fonts-recommended biber latexdiff \
+            fonts-texgyre fonts-noto-cjk
+          python -m pip install PyYAML PyMuPDF
+      - name: 执行既有论文门禁测试
+        run: python -m unittest discover -s scripts/quality-checks -p 'test_thesis*.py'
+      - name: 统一构建入口（SSOT、引用、XeLaTeX、Biber）
+        id: gate
+        run: python scripts/quality-checks/thesis_build_gate.py --force
+      - name: PDF 结构审计
+        if: steps.gate.outcome == 'success'
+        run: python scripts/quality-checks/audit_pdf.py latex/build/main.pdf --out-dir latex/build/audit
+      - name: 生成 PR 修订版
+        id: diff
+        if: github.event_name == 'pull_request' && steps.gate.outcome == 'success'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/thesis-base"
+          git worktree add --detach "$old" "$BASE_SHA"
+          trap 'git worktree remove --force "$old"' EXIT
+          cd latex
+          mkdir -p build/diff
+          latexdiff --flatten --type=UNDERLINE "$old/latex/main.tex" main.tex > build/thesis-diff.tex
+          latexmk -xelatex -outdir=build/diff -jobname=thesis-diff build/thesis-diff.tex
+          test -s build/diff/thesis-diff.pdf
+      - name: 汇总 PDF 与构建报告
+        if: always()
+        env:
+          GATE: ${{ steps.gate.outcome }}
+          DIFF: ${{ steps.diff.outcome }}
+        run: |
+          mkdir -p latex/build/ci-artifacts
+          out=latex/build/ci-artifacts
+          if [ "$GATE" = success ] && [ -s latex/build/main.pdf ]; then
+            cp latex/build/main.pdf "$out/thesis.pdf"
+          fi
+          if [ "$DIFF" = success ] && [ -s latex/build/diff/thesis-diff.pdf ]; then
+            cp latex/build/diff/thesis-diff.pdf "$out/thesis-diff.pdf"
+          fi
+          for f in latex/build/build_verification.json latex/build/build_verification_console.log latex/build/main.log latex/build/audit/audit.json latex/build/diff/thesis-diff.log; do
+            [ ! -f "$f" ] || cp "$f" "$out/"
+          done
+          {
+            echo '# 论文构建报告'
+            echo
+            echo "- 构建提交：$GITHUB_SHA"
+            echo "- 统一门禁：$GATE"
+            echo "- 修订版：$DIFF（非 PR 不生成）"
+            echo '- 云端字体：缺少 Times New Roman 时采用 TeX Gyre Termes；中文采用 CTeX 平台字体集。最终版仍需核对学校字体。'
+            echo '- 原始 PDF 插图不存在时，使用仓库中的同名 PNG。'
+            echo '- 详见 build_verification.json、日志和 audit.json；审计不代替人工审阅。'
+          } > "$out/build-report.md"
+          cat "$out/build-report.md" >> "$GITHUB_STEP_SUMMARY"
+      - name: 上传构建产物（30 天）
+        id: upload
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thesis-${{ github.run_id }}-${{ github.run_attempt }}
+          path: latex/build/ci-artifacts/
+          retention-days: 30
+          if-no-files-found: error
+
+  publish:
+    name: Private PDF preview
+    needs: build
+    if: >-
+      needs.build.result == 'success' &&
+      github.event.repository.private == true &&
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository ||
+       github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      url: ${{ steps.publish.outputs.url }}
+      diff_url: ${{ steps.publish.outputs.diff_url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: thesis-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts
+      - name: 发布到私有 preview 分支
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # 二次检查仓库私有属性；不部署 Pages、不上传外部站点。
+          test "$(gh api "repos/$REPO" --jq .private)" = true
+          test -s artifacts/thesis.pdf
+          if [ -n "$PR_NUMBER" ]; then
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+            target="pr/$PR_NUMBER"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            target="tags/$GITHUB_REF_NAME"
+          else
+            target=main
+          fi
+          # 采用普通 fast-forward push；并发冲突时重新获取分支后重试。
+          gh auth setup-git
+          git init preview-work
+          cd preview-work
+          git remote add origin "https://github.com/$REPO.git"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          for attempt in 1 2 3 4 5; do
+            set +e
+            git ls-remote --exit-code origin refs/heads/preview >/dev/null
+            exists=$?
+            set -e
+            case "$exists" in
+              0) git fetch --no-tags origin refs/heads/preview; git switch --detach FETCH_HEAD ;;
+              2) git switch --orphan "preview-init-$attempt" ;;
+              *) exit "$exists" ;;
+            esac
+            # 清除本次目标中的旧修订版；其他 PR、main 和里程碑不变。
+            mkdir -p "$target"
+            rm -f "$target/thesis-diff.pdf"
+            cp ../artifacts/thesis.pdf "$target/thesis.pdf"
+            cp ../artifacts/build-report.md "$target/build-report.md"
+            if [ -f ../artifacts/thesis-diff.pdf ]; then
+              cp ../artifacts/thesis-diff.pdf "$target/thesis-diff.pdf"
+            fi
+            git add -A -- "$target"
+            if ! git diff --cached --quiet; then
+              git commit -m "preview: $target ($GITHUB_SHA)"
+            fi
+            if git push origin HEAD:refs/heads/preview; then
+              commit="$(git rev-parse HEAD)"
+              encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1],safe="/"))' "$target")"
+              url="https://github.com/$REPO/blob/$commit/$encoded"
+              echo "url=$url/thesis.pdf" >> "$GITHUB_OUTPUT"
+              if [ -f "$target/thesis-diff.pdf" ]; then
+                echo "diff_url=$url/thesis-diff.pdf" >> "$GITHUB_OUTPUT"
+              fi
+              echo "[论文 PDF]($url/thesis.pdf)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git reset --hard HEAD
+            sleep "$((attempt * 2))"
+          done
+          exit 1
+
+  notify:
+    name: PR build report
+    needs: [build, publish]
+    if: >-
+      always() && !cancelled() && github.event_name == 'pull_request' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.repository.private == true
+    runs-on: ubuntu-24.04
+    permissions:
+      pull-requests: write
+    steps:
+      - name: 更新 PR 构建报告
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BUILD: ${{ needs.build.result }}
+          PUBLISH: ${{ needs.publish.result }}
+          ARTIFACT_URL: ${{ needs.build.outputs.artifact_url }}
+          PDF_URL: ${{ needs.publish.outputs.url }}
+          DIFF_URL: ${{ needs.publish.outputs.diff_url }}
+        run: |
+          set -euo pipefail
+          # 不允许过时运行覆盖新提交的报告。
+          current="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq .head.sha)"
+          [ "$current" = "$HEAD_SHA" ] || exit 0
+          {
+            echo '<!-- thesis-ci-report -->'
+            echo '## 论文自动构建报告'
+            echo
+            echo "- 当前 PR 提交：$HEAD_SHA"
+            echo "- 编译及检查：$BUILD"
+            echo "- 私有预览发布：$PUBLISH"
+            echo "- [Actions 运行日志](https://github.com/$REPO/actions/runs/$GITHUB_RUN_ID)"
+            [ -z "$ARTIFACT_URL" ] || echo "- [下载构建产物（30 天）]($ARTIFACT_URL)"
+            [ -z "$PDF_URL" ] || echo "- [在线阅读完整论文]($PDF_URL)"
+            [ -z "$DIFF_URL" ] || echo "- [在线阅读修订对照版]($DIFF_URL)"
+            [ -n "$DIFF_URL" ] || echo '- 修订版未发布；请查看构建报告与日志。'
+            echo
+            echo '云端字体可能与本地不同；审阅后再合并。'
+          } > report.md
+          id="$(gh api --paginate "repos/$REPO/issues/$PR_NUMBER/comments" --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- thesis-ci-report -->"))) | .id' | head -n 1)"
+          if [ -n "$id" ]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$id" -F body=@report.md >/dev/null
+          else
+            gh api --method POST "repos/$REPO/issues/$PR_NUMBER/comments" -F body=@report.md >/dev/null
+          fi
