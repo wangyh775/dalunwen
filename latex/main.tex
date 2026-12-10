@@ -34,7 +34,8 @@
   section={format=\heiti\zihao{4}\setstretch{1.5},beforeskip=6pt,afterskip=6pt},
   subsection={format=\heiti\zihao{-4}\setstretch{1.5},beforeskip=6pt,afterskip=6pt},
 }
-\setcounter{secnumdepth}{3}  % 启用 subsubsection 编号（2.4.1.1 形式）
+\setcounter{secnumdepth}{2}  % 正文标题编号至章内小节（2.4.1 形式）
+\setcounter{tocdepth}{2}
 
 \setlength{\parindent}{2em}
 \AtBeginDocument{\zihao{-4}\setstretch{1.25}}
@@ -64,18 +65,19 @@
 % 引入 SSOT 全局参数宏定义 (scripts/ssot_manager.py 自动生成维护)
 \input{ssot_defs.tex}
 
-\title{基于Klipper的高温FFF打印机控制系统设计与挤出稳定性研究}
+\title{基于FDM的高温FFF打印机控制系统设计与挤出稳定性研究}
 \author{王云鹤}
 \date{2026年6月}
 
 \begin{document}
+\hypersetup{pageanchor=false}
 
 \begin{titlepage}
   \begin{center}
     \vspace*{1.0cm}
     {\heiti\zihao{-2} 大连交通大学}\\[1.0cm]
     {\heiti\zihao{2} 学术学位硕士学位论文}\\[1.2cm]
-    {\heiti\zihao{-2} 基于Klipper的高温FFF打印机控制系统设计与挤出稳定性研究}\\[0.45cm]
+    {\heiti\zihao{-2} 基于FDM的高温FFF打印机控制系统设计与挤出稳定性研究}\\[0.45cm]
     {\zihao{4} Design and Extrusion Stability Study of High-Temperature FFF Printer Control System Based on Klipper}\\[1.2cm]
     {\zihao{4}
     \begin{tabular}{rl}
@@ -85,7 +87,7 @@
       \makebox[5em][s]{研究方向} & \underline{\makebox[10em]{3D打印控制技术}} \\[0.45cm]
       \makebox[5em][s]{学位类型} & \underline{\makebox[10em]{学术学位}} \\[0.45cm]
       \makebox[5em][s]{授予单位} & \underline{\makebox[10em]{大连交通大学}} \\[0.45cm]
-      \makebox[5em][s]{论文答辩日期} & \underline{\makebox[10em]{2026年6月}} \\
+      \makebox[6em][s]{论文答辩日期} & \underline{\makebox[10em]{2026年6月}} \\
     \end{tabular}
     }
     \vfill
@@ -95,14 +97,20 @@
 \frontmatter
 \pagestyle{frontmatter}
 \pagenumbering{Roman}
+\hypersetup{pageanchor=true}
 
 \chapter*{摘\quad 要}
 \addcontentsline{toc}{chapter}{摘要}
 \markboth{摘要}{}
 
-高性能热塑性材料的熔融沉积成形对打印装备的热管理、运动稳定性及控制系统扩展能力提出较高要求。本文围绕高温FFF打印机，设计机械热结构与电气控制系统，并研究高速进给扰动下的热端温度控制。
+% 当前摘要与第六章按已完成工作撰写；第五章实验完成后需更新整机性能结论。
+高性能热塑性材料的熔融沉积成形对打印装备的热管理、运动稳定性及控制系统扩展能力提出较高要求。本文围绕高温FFF打印机，设计机械热结构与电气控制系统，并研究动态挤出热扰动下的热端温度控制。
 
-论文首先给出整机总体方案、CoreXY运动机构、强迫热风循环腔体与隔热结构；随后构建分布式电气与控制系统，配置温度、接触力及丝材运动状态监测。针对进给变化导致的热端吸热扰动，建立热端传热模型，结合状态估计与预测控制研究温度动态响应。最后安排整机热环境、运动与共振补偿、送料监测、接触式调平及样件打印验证。腔体高温性能和打印质量结论以实际完成的测试数据为依据，力—流量实时双闭环不属于本文已实现内容。
+论文首先给出整机总体方案、CoreXY运动机构、热床、强迫热风循环腔体与隔热结构，区分器件选型依据与实际工作能力。随后构建分布式电气与控制系统，说明交流配电、低压电子控制、温度采集和称重探测链的接口关系。接触式定位、全床及自适应网格功能已经运行。
+
+针对进给变化导致的热端吸热扰动，建立区分加热棒、加热块与测温位置的三节点热模型，结合扩展卡尔曼滤波与非线性模型预测控制研究温度动态响应，并引入送丝显热焓前馈补偿。样本外预测、闭环阶跃及连续挤出试验支持该方案在所测试条件下的温度调节能力，架构消融与模型失配分析则提供有限工况下的数值评价。该控制器已用于正式打印。
+
+整机评价部分围绕热环境、运动几何与共振补偿、热态网格、PEEK挤出参数和独立样件建立实验方案。当前腔体记录属于初测，整机性能测试仍处于设计阶段，尚不形成高温温场均匀性或制件质量改善的定量结论。热端温度稳定性与制件挤出、成形质量之间的关系需通过后续受控实验验证。
 
 \textbf{关键词：}高温FFF；分布式控制；热端温控；模型预测控制；整机性能测试
 
@@ -112,7 +120,11 @@
 
 Fused filament fabrication of high-performance thermoplastics requires careful thermal management, stable motion, and an extensible control system. This thesis presents the mechanical and thermal design of a high-temperature FFF printer, its distributed electrical and control architecture, and hot-end temperature control under filament-feed disturbances.
 
-The work covers the CoreXY motion system, forced-air chamber and thermal insulation, followed by electrical hardware, firmware, and temperature, contact-force, and filament-motion sensing. A hot-end thermal model, state estimator, and predictive controller are studied for dynamic feed conditions. Whole-machine evaluation is organized around the thermal environment, motion and resonance compensation, feed monitoring, contact probing, and printed-part quality. Claims about high-temperature chamber performance and printing outcomes are limited to completed measurements. Real-time force-flow dual-loop control is outside the implemented scope.
+The platform comprises a CoreXY motion system, a heated bed, a forced-air chamber, and thermal insulation. The electrical design separates AC power distribution from low-voltage electronics and describes the distributed controllers, temperature acquisition, and load-cell probing interfaces. Contact-based positioning, full-bed meshing, and adaptive meshing have been implemented.
+
+A three-node thermal model distinguishes the heater cartridge, heating block, and sensor location. An extended Kalman filter supplies state estimates to a nonlinear model predictive controller, with feedforward compensation for the sensible heat load associated with filament feeding. Out-of-sample prediction, closed-loop step tests, and continuous extrusion experiments support temperature regulation under the tested conditions. Architecture ablation and model-mismatch studies are numerical evaluations rather than independent hardware tests. The controller has also been deployed for printing.
+
+Whole-machine evaluation is designed to assess the thermal environment, motion geometry, resonance compensation, hot-state meshing, PEEK extrusion parameters, and independent printed specimens. Chamber measurements remain preliminary, and the machine-level test programme is still at the design stage. No quantitative improvement in high-temperature chamber uniformity or printed-part quality is claimed without the corresponding experiments.
 
 \textbf{Keywords:} High-temperature FFF; Distributed control; Hot-end temperature; Model predictive control; Machine performance
 

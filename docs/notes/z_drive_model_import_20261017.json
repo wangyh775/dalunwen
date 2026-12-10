@@ -1,0 +1,20 @@
+{
+  "z_motor_model": {
+    "value": "57CME26",
+    "unit": "-",
+    "description": "Z轴雷赛闭环步进电机型号",
+    "source": "用户2026-10-17明确确认，替代此前CME57笼统记法"
+  },
+  "z_driver_model": {
+    "value": "CL57C",
+    "unit": "-",
+    "description": "Z轴雷赛闭环步进驱动器型号",
+    "source": "用户2026-10-17明确确认，替代此前CL57笼统记法"
+  },
+  "z_motor_count": {
+    "value": 1,
+    "unit": "-",
+    "description": "Z轴57CME26闭环步进电机数量",
+    "source": "用户此前确认单电机，2026-10-17补全型号57CME26"
+  }
+}

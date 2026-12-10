@@ -1,0 +1,164 @@
+{
+  "xy_servo_power": {
+    "value": 750,
+    "unit": "W",
+    "description": "X/Y每台伺服电机额定机械输出功率",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "xy_servo_count": {
+    "value": 2,
+    "unit": "-",
+    "description": "X/Y伺服电机数量",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "bed_power": {
+    "value": 2000,
+    "unit": "W",
+    "description": "热床电加热额定功率",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "chamber_box_count": {
+    "value": 2,
+    "unit": "-",
+    "description": "两侧加热箱数量",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "tubes_per_box": {
+    "value": 4,
+    "unit": "-",
+    "description": "每箱加热管数量",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "tube_power": {
+    "value": 400,
+    "unit": "W",
+    "description": "每根加热管额定功率",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "chamber_total_power": {
+    "value": 3200,
+    "unit": "W",
+    "description": "两箱额定加热功率合计（2×4×400）",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "dc_voltage": {
+    "value": 24,
+    "unit": "V",
+    "description": "直流开关电源额定输出电压",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "dc_supply_power": {
+    "value": 600,
+    "unit": "W",
+    "description": "直流电源额定输出容量，不是附加负载",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "primary_nozzle_diameter": {
+    "value": 0.4,
+    "unit": "mm",
+    "description": "主要使用喷嘴直径",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "build_x": {
+    "value": 500,
+    "unit": "mm",
+    "description": "成形空间X方向",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "build_y": {
+    "value": 400,
+    "unit": "mm",
+    "description": "成形空间Y方向",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "build_z": {
+    "value": 300,
+    "unit": "mm",
+    "description": "成形空间Z方向",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "belt_width": {
+    "value": 10,
+    "unit": "mm",
+    "description": "盖茨GT2同步带带宽",
+    "source": "用户在本对话确认（规格记录，非性能试验）"
+  },
+  "z_lead": {
+    "value": 5,
+    "unit": "mm",
+    "description": "Z丝杠导程",
+    "source": "用户2026-10-17更正为5 mm，替代此前6 mm记录；非性能试验"
+  },
+  "xy_pulley_teeth": {
+    "value": 30,
+    "unit": "-",
+    "description": "X/Y主动同步轮齿数",
+    "source": "用户2026-10-14在本对话确认；无减速级直接连接，非实测性能"
+  },
+  "belt_pitch": {
+    "value": 2,
+    "unit": "mm",
+    "description": "X/Y同步带实际节距",
+    "source": "用户2026-10-14在本对话确认；无减速级直接连接，非实测性能"
+  },
+  "z_screw_count": {
+    "value": 1,
+    "unit": "-",
+    "description": "Z轴丝杠数量",
+    "source": "用户2026-10-14在本对话确认；无减速级直接连接，非实测性能"
+  },
+  "z_motor_count": {
+    "value": 1,
+    "unit": "-",
+    "description": "Z轴57CME26闭环步进电机数量",
+    "source": "用户2026-10-14在本对话确认；无减速级直接连接，非实测性能"
+  },
+  "xy_transmission_ratio": {
+    "value": 1,
+    "unit": "-",
+    "description": "X/Y电机与主动同步轮机械转速比",
+    "source": "用户2026-10-14在本对话确认；无减速级直接连接，非实测性能"
+  },
+  "z_transmission_ratio": {
+    "value": 1,
+    "unit": "-",
+    "description": "Z电机与丝杠机械转速比",
+    "source": "用户2026-10-14在本对话确认；无减速级直接连接，非实测性能"
+  },
+  "xy_belt_travel_per_rev": {
+    "value": 60,
+    "unit": "mm",
+    "description": "XY主动轮每转带位移（直连时亦为电机每转带位移）",
+    "source": "由已确认节距2 mm与30齿计算：p×z=60 mm；不是工具头任意路径上的单轴行程"
+  },
+  "xy_pitch_radius": {
+    "value": 9.55,
+    "unit": "mm",
+    "description": "XY主动轮理论节圆半径，计算值保留两位小数",
+    "source": "由已确认节距2 mm与30齿计算：p×z/(2π)=9.5493 mm；非外径或实测半径"
+  },
+  "y_guide_model": {
+    "value": "MGN15C",
+    "unit": "-",
+    "description": "Y向直线导轨型号标记",
+    "source": "用户2026-10-17确认MGN15C×600，厂家及额定承载参数待核"
+  },
+  "y_guide_length": {
+    "value": 600,
+    "unit": "mm",
+    "description": "Y向导轨标称长度，非有效行程",
+    "source": "用户2026-10-17确认MGN15C×600"
+  },
+  "x_guide_model": {
+    "value": "MGN9H",
+    "unit": "-",
+    "description": "X向直线导轨型号标记",
+    "source": "用户2026-10-17确认MGN9H×800，厂家及额定承载参数待核"
+  },
+  "x_guide_length": {
+    "value": 800,
+    "unit": "mm",
+    "description": "X向导轨标称长度，非有效行程",
+    "source": "用户2026-10-17确认MGN9H×800"
+  }
+}

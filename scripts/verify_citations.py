@@ -14,7 +14,7 @@ r"""
     # 指定 .tex 与 .bib（支持多文件）
     python verify_citations.py file1.tex file2.tex -b path/to/references.bib
 
-    # 检查整个目录
+    # 递归检查目录（排除 build/ 编译产物）
     python verify_citations.py latex/chapters/
 
 退出码：
@@ -58,12 +58,13 @@ def collect_tex_files(args_files: list[str] | None) -> list[Path]:
     for item in args_files:
         p = Path(item)
         if p.is_dir():
-            result.extend(sorted(p.glob("*.tex")))
+            result.extend(sorted(candidate for candidate in p.rglob("*.tex")
+                                 if "build" not in {part.lower() for part in candidate.relative_to(p).parts}))
         elif p.is_file() and p.suffix == ".tex":
             result.append(p)
         else:
             print(f"[WARN] 跳过非 .tex 或不存在：{item}", file=sys.stderr)
-    return result
+    return sorted({path.resolve() for path in result})
 
 
 def extract_cites(tex_text: str) -> tuple[list[str], dict[str, list[int]]]:

@@ -1,0 +1,247 @@
+{
+  "name": "打印状态与挤出异常事件的远程投递",
+  "width": 1100,
+  "height": 455,
+  "width_mm": 150,
+  "output": "latex/fig/chapter3/remote_print_monitoring",
+  "source": "Hermes Kalico Monitor 事件接入与分路投递文档。",
+  "nodes": [
+    {
+      "id": "kalico",
+      "text": "Kalico 打印状态\n完成、暂停、故障",
+      "x": 15,
+      "y": 15,
+      "w": 242,
+      "h": 68,
+      "role": "neutral"
+    },
+    {
+      "id": "force",
+      "text": "挤出异常监测\n异常事件与受力记录",
+      "x": 15,
+      "y": 108,
+      "w": 242,
+      "h": 74,
+      "role": "sensor"
+    },
+    {
+      "id": "moonraker",
+      "text": "Moonraker\nWebSocket",
+      "x": 315,
+      "y": 56,
+      "w": 182,
+      "h": 85,
+      "role": "neutral"
+    },
+    {
+      "id": "monitor",
+      "text": "Kalico Monitor\n状态识别与事件接入",
+      "x": 547,
+      "y": 56,
+      "w": 240,
+      "h": 85,
+      "role": "control"
+    },
+    {
+      "id": "queue",
+      "text": "SQLite 队列\n按 ID 去重、记录投递",
+      "x": 839,
+      "y": 56,
+      "w": 246,
+      "h": 85,
+      "role": "control"
+    },
+    {
+      "id": "direct",
+      "text": "Hermes 直接通知\n发送简要告警",
+      "x": 124,
+      "y": 235,
+      "w": 308,
+      "h": 77,
+      "role": "control"
+    },
+    {
+      "id": "agent",
+      "text": "Hermes 智能体分析\n读取结构化事件",
+      "x": 667,
+      "y": 235,
+      "w": 308,
+      "h": 77,
+      "role": "thermal",
+      "dashed": true
+    },
+    {
+      "id": "feishu",
+      "text": "飞书消息",
+      "x": 431,
+      "y": 374,
+      "w": 238,
+      "h": 57,
+      "role": "neutral"
+    }
+  ],
+  "edges": [
+    {
+      "from": "kalico",
+      "to": "moonraker",
+      "points": [
+        [
+          257,
+          49
+        ],
+        [
+          284,
+          49
+        ],
+        [
+          284,
+          80
+        ],
+        [
+          315,
+          80
+        ]
+      ],
+      "role": "neutral"
+    },
+    {
+      "from": "force",
+      "to": "moonraker",
+      "points": [
+        [
+          257,
+          145
+        ],
+        [
+          284,
+          145
+        ],
+        [
+          284,
+          117
+        ],
+        [
+          315,
+          117
+        ]
+      ],
+      "role": "sensor"
+    },
+    {
+      "from": "moonraker",
+      "to": "monitor",
+      "points": [
+        [
+          497,
+          98
+        ],
+        [
+          547,
+          98
+        ]
+      ],
+      "role": "control"
+    },
+    {
+      "from": "monitor",
+      "to": "queue",
+      "points": [
+        [
+          787,
+          98
+        ],
+        [
+          839,
+          98
+        ]
+      ],
+      "role": "control"
+    },
+    {
+      "from": "queue",
+      "to": "direct",
+      "points": [
+        [
+          891,
+          141
+        ],
+        [
+          891,
+          198
+        ],
+        [
+          278,
+          198
+        ],
+        [
+          278,
+          235
+        ]
+      ],
+      "role": "control"
+    },
+    {
+      "from": "queue",
+      "to": "agent",
+      "points": [
+        [
+          1032,
+          141
+        ],
+        [
+          1032,
+          219
+        ],
+        [
+          821,
+          219
+        ],
+        [
+          821,
+          235
+        ]
+      ],
+      "role": "thermal",
+      "dashed": true
+    },
+    {
+      "from": "direct",
+      "to": "feishu",
+      "points": [
+        [
+          278,
+          312
+        ],
+        [
+          278,
+          402
+        ],
+        [
+          431,
+          402
+        ]
+      ],
+      "role": "control"
+    },
+    {
+      "from": "agent",
+      "to": "feishu",
+      "points": [
+        [
+          821,
+          312
+        ],
+        [
+          821,
+          402
+        ],
+        [
+          669,
+          402
+        ]
+      ],
+      "role": "thermal",
+      "dashed": true
+    }
+  ]
+}

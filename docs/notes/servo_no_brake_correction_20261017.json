@@ -1,0 +1,7 @@
+{
+  "xy_servo_brake_present": {"value": "不带抱闸", "unit": "-", "description": "实装XY伺服电机制动器配置", "source": "用户2026-10-17明确更正，优先于此前按型号后缀的推断"},
+  "xy_servo_rotor_inertia": {"value": "未确认", "unit": "kg*m^2", "description": "实装无抱闸电机转子惯量，暂不用于数值计算", "source": "撤销此前带抱闸版本0.000151的实装对应关系；待完整铭牌核准后录入"},
+  "xy_servo_brake_voltage": {"value": "不适用", "unit": "V", "description": "实装电机不带抱闸，无抱闸供电", "source": "用户2026-10-17更正；撤销此前24 V实装推断"},
+  "xy_servo_brake_holding_torque": {"value": "不适用", "unit": "N*m", "description": "实装电机不带抱闸，无抱闸保持转矩", "source": "用户2026-10-17更正；撤销此前3.2 N*m实装推断"},
+  "xy_servo_model": {"value": "MS1H4-75B30CB-A334R", "unit": "-", "description": "用户此前提供的XY电机型号记录，完整后缀待铭牌核准", "source": "用户此前型号记录；2026-10-17明确实装无抱闸，不再依据该后缀推断抱闸配置"}
+}

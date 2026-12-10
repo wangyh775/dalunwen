@@ -1,0 +1,14 @@
+{
+  "ambient_temperature": {"value": 25, "unit": "°C", "description": "空气及等效辐射环境恒定温度", "source": "用户指定估算边界，非腔内实测"},
+  "top_h": {"value": 8, "unit": "W/(m^2*K)", "description": "上表面自然对流代表系数", "source": "选型粗估假设，未实测或通过关联式标定"},
+  "bottom_h": {"value": 4, "unit": "W/(m^2*K)", "description": "下表面自然对流代表系数", "source": "选型粗估假设，未实测或通过关联式标定"},
+  "emissivity": {"value": 0.9, "unit": "-", "description": "两表面共同采用的有效发射率", "source": "选型粗估假设，未测量玻璃或加热垫发射率"},
+  "sigma": {"value": 5.670374419e-8, "unit": "W/(m^2*K^4)", "description": "斯忒藩玻尔兹曼常数", "source": "SI常数"},
+  "face_area": {"value": 0.25, "unit": "m^2", "description": "单面有效换热面积", "source": "500×500 mm床板，忽略侧边；不是加热垫覆盖面积"},
+  "check_temperature": {"value": 200, "unit": "°C", "description": "稳态功率校核温度", "source": "选型计算工况，非实测温度或安全额定温度"},
+  "equilibrium_temperature": {"value": 227, "unit": "°C", "description": "满功率平衡温度四舍五入值", "source": "scripts/estimate_bed_steady.py，计算226.9319°C；假设模型结果"},
+  "check_convection": {"value": 525, "unit": "W", "description": "校核温度的对流损失", "source": "scripts/estimate_bed_steady.py，假设模型结果"},
+  "check_radiation": {"value": 1077, "unit": "W", "description": "校核温度的辐射损失取整", "source": "scripts/estimate_bed_steady.py，假设模型结果"},
+  "check_loss": {"value": 1602, "unit": "W", "description": "校核温度总损失取整", "source": "scripts/estimate_bed_steady.py，假设模型结果"},
+  "check_margin": {"value": 398, "unit": "W", "description": "额定功率与校核损失之差取整", "source": "scripts/estimate_bed_steady.py，非实测裕量"}
+}

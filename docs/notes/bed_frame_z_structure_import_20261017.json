@@ -1,0 +1,20 @@
+{
+  "bed_frame_material": {
+    "value": "不锈钢",
+    "unit": "-",
+    "description": "热床架材质，具体不锈钢牌号待核",
+    "source": "用户2026-10-17确认；减轻热变形为选材意图，非实测结论"
+  },
+  "z_guide_spec": {
+    "value": "BHW15C-2×480",
+    "unit": "-",
+    "description": "Z轴直线导轨完整规格标记",
+    "source": "用户2026-10-17提供BHW15c-2*480；统一大小写与乘号，不自行解读后缀或滑块数量"
+  },
+  "z_screw_model": {
+    "value": "SFUR1605-DFC7-L600-F15-P10",
+    "unit": "-",
+    "description": "Z轴丝杠完整型号标记",
+    "source": "用户2026-10-17确认；导程仍按此前已确认5 mm，其他后缀尺寸与精度含义待厂家图纸核对"
+  }
+}

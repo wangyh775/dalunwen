@@ -1,0 +1,56 @@
+{
+  "target_temp": {
+    "value": 80,
+    "unit": "°C",
+    "description": "既有腔体初测设定值",
+    "source": "本任务修改前chapter5旧稿，原始时序待核对"
+  },
+  "threshold_temp": {
+    "value": 72,
+    "unit": "°C",
+    "description": "历史升温统计使用的绝对温度阈值，不是90%温升阈值",
+    "source": "本任务修改前chapter5旧稿"
+  },
+  "steady_window": {
+    "value": 600,
+    "unit": "s",
+    "description": "既有末段统计窗口长度（是否稳态待复核）",
+    "source": "旧chapter5与chamber_performance"
+  },
+  "steady_min": {
+    "value": 75.9,
+    "unit": "°C",
+    "description": "既有末段统计区间最小温度",
+    "source": "旧chapter5"
+  },
+  "steady_max": {
+    "value": 81.8,
+    "unit": "°C",
+    "description": "既有末段统计区间最大温度",
+    "source": "旧chapter5"
+  },
+  "recorded_channels": {
+    "value": 22,
+    "unit": "-",
+    "description": "既有记录称述的温度通道总数，测点介质待核对",
+    "source": "旧chapter5"
+  },
+  "recorded_sample_rate": {
+    "value": 1,
+    "unit": "Hz",
+    "description": "既有温度记录标称采样频率",
+    "source": "旧chapter5"
+  },
+  "recorded_duration": {
+    "value": 61.2,
+    "unit": "min",
+    "description": "既有腔体初测记录约时长",
+    "source": "旧chapter5"
+  },
+  "t90_response_time": {
+    "value": 1805.6,
+    "unit": "s",
+    "description": "历史72°C绝对阈值到达时间（沿用键名，不代表T90温升指标）",
+    "source": "旧chapter5与原SSOT；指标释义在本轮纠正，不重新计算原时序"
+  }
+}

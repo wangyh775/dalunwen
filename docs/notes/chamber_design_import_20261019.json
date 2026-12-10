@@ -1,0 +1,164 @@
+{
+  "frame_model": {
+    "value": "TXCJ-H6-4060S",
+    "unit": "-",
+    "description": "承载框架型材型号",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "plate_thickness": {
+    "value": 5,
+    "unit": "mm",
+    "description": "上下承载板厚度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "side_thickness": {
+    "value": 2,
+    "unit": "mm",
+    "description": "左右腔壁钢板厚度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "rear_thickness": {
+    "value": 3,
+    "unit": "mm",
+    "description": "后腔壁钢板厚度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "insulation_thickness": {
+    "value": 5,
+    "unit": "mm",
+    "description": "三侧腔壁、门框和加热箱气凝胶毡厚度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "glass_width": {
+    "value": 553,
+    "unit": "mm",
+    "description": "玻璃外形宽度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "glass_height": {
+    "value": 448,
+    "unit": "mm",
+    "description": "玻璃外形高度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "glass_pane": {
+    "value": 5,
+    "unit": "mm",
+    "description": "每片玻璃厚度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "glass_gap": {
+    "value": 9,
+    "unit": "mm",
+    "description": "双层玻璃间隔",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "width": {
+    "value": 710,
+    "unit": "mm",
+    "description": "模型左右内壁净宽",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "depth": {
+    "value": 672,
+    "unit": "mm",
+    "description": "后内壁至前板内表面等效深度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "height": {
+    "value": 605,
+    "unit": "mm",
+    "description": "底板至风琴罩上包络的计算高度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "height_lower": {
+    "value": 555,
+    "unit": "mm",
+    "description": "底板至风琴罩下包络近似高度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "target_temperature": {
+    "value": 200,
+    "unit": "°C",
+    "description": "腔体选型目标温度",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "ambient_temperature": {
+    "value": 25,
+    "unit": "°C",
+    "description": "稳态估算室温假设",
+    "source": "用户2026-10-18至19确认及temp/cad_review/chamber_geometry_20261019.json；实装结构/模型读取，非性能实测"
+  },
+  "aerogel_k": {
+    "value": 0.026,
+    "unit": "W/(m*K)",
+    "description": "气凝胶导热系数参考取值",
+    "source": "参考NICHIAS Pyrogel XTE导热资料的工程取值，非本机材料实测：https://www.nichias.co.jp/en/products/detail/147"
+  },
+  "wall_loss": {
+    "value": 706,
+    "unit": "W",
+    "description": "三侧腔壁散热估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "glass_loss": {
+    "value": 227,
+    "unit": "W",
+    "description": "玻璃散热估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "surround_loss": {
+    "value": 110,
+    "unit": "W",
+    "description": "保温门框散热估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "roof_loss": {
+    "value": 876,
+    "unit": "W",
+    "description": "顶部薄膜近似散热估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "bottom_loss": {
+    "value": 472,
+    "unit": "W",
+    "description": "裸底板散热估算，外侧发射率假设0.3",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "box_loss": {
+    "value": 305,
+    "unit": "W",
+    "description": "两侧保温箱体散热估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "leak_loss": {
+    "value": 174,
+    "unit": "W",
+    "description": "漏风3m3/h假设下散热估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "bridge_loss": {
+    "value": 239,
+    "unit": "W",
+    "description": "围护散热10%的热桥留量",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "total_loss": {
+    "value": 3109,
+    "unit": "W",
+    "description": "基准稳态热负荷估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "sensitivity_low": {
+    "value": 3030,
+    "unit": "W",
+    "description": "仅改变底板外侧发射率为0.2时估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  },
+  "sensitivity_high": {
+    "value": 3422,
+    "unit": "W",
+    "description": "仅改变底板外侧发射率为0.8时估算",
+    "source": "scripts/estimate_chamber_steady.py，temp/cad_review/chamber_steady_inputs_20261019_v2.json与同名results；条件估算非实测"
+  }
+}

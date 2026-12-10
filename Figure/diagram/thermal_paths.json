@@ -1,0 +1,190 @@
+{
+  "name": "热结构与主要传热路径",
+  "height": 550,
+  "nodes": [
+    {
+      "id": "hot",
+      "text": "水冷热端\n熔融段 / 冷端",
+      "x": 40,
+      "y": 30,
+      "w": 270,
+      "h": 80,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "chamber",
+      "text": "成形腔与沉积件\n空气换热 / 辐射",
+      "x": 365,
+      "y": 30,
+      "w": 270,
+      "h": 80,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "bed",
+      "text": "热床与基板\n供热 / 支撑",
+      "x": 690,
+      "y": 30,
+      "w": 270,
+      "h": 80,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "water",
+      "text": "循环冷却回路\n移走冷端热量",
+      "x": 40,
+      "y": 230,
+      "w": 270,
+      "h": 80,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "insulation",
+      "text": "腔壁 / 顶部隔热\n限制向外传热",
+      "x": 365,
+      "y": 230,
+      "w": 270,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "base",
+      "text": "床底隔热与支撑\n限制向电气仓传热",
+      "x": 690,
+      "y": 230,
+      "w": 270,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "outside",
+      "text": "环境与冷却端\n外部散热边界",
+      "x": 40,
+      "y": 410,
+      "w": 270,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "motion",
+      "text": "顶部运动部件\n温升与热变形待测",
+      "x": 365,
+      "y": 410,
+      "w": 270,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "electric",
+      "text": "底部电气仓\n隔热边界温升待测",
+      "x": 690,
+      "y": 410,
+      "w": 270,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "hot",
+      "to": "water",
+      "points": [
+        [
+          175,
+          110
+        ],
+        [
+          175,
+          230
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "chamber",
+      "to": "insulation",
+      "points": [
+        [
+          500,
+          110
+        ],
+        [
+          500,
+          230
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "bed",
+      "to": "base",
+      "points": [
+        [
+          825,
+          110
+        ],
+        [
+          825,
+          230
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "water",
+      "to": "outside",
+      "points": [
+        [
+          175,
+          310
+        ],
+        [
+          175,
+          410
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "insulation",
+      "to": "motion",
+      "points": [
+        [
+          500,
+          310
+        ],
+        [
+          500,
+          410
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "base",
+      "to": "electric",
+      "points": [
+        [
+          825,
+          310
+        ],
+        [
+          825,
+          410
+        ]
+      ],
+      "dashed": false
+    }
+  ],
+  "note": "传热路径原理示意；不表示测得的温度、热流或隔热收益",
+  "output": "latex/fig/chapter2/thermal_paths"
+}

@@ -1,64 +1,391 @@
 \chapter{整机性能测试、优化与打印验证}
 \label{chap:integration-test}
 
-\section{引言}
+第\ref{chap:mpc-temperature}章在热端上验证了预测温控方法。本章将评价对象扩展到整机，考察样机的预热条件、运动补偿效果及PEEK在不同挤出条件下的成形表现。
 
-本章以整机为对象，依次评价热环境、运动与送料状态，并在此基础上开展补偿参数优化和打印验证。对尚未完成的测试仅给出评价方案，不预设性能提升幅度或材料成形结论。
+图\ref{fig:test-evidence-chain}给出了试验顺序。先观察腔体的升温过程与温度分布，再评价运动补偿效果。工艺试验沿用第\ref{sec:load-cell-probing-adaptive-mesh}节的床面准备流程，通过连续沉积确定PEEK的可用指令体积流量，最后测量标准几何试件及代表性零件。
 
-\section{热环境与温度控制性能测试}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.97\textwidth]{fig/chapter5/test_evidence_chain.pdf}
+  \caption{整机性能试验及各项评价的关系}
+  \label{fig:test-evidence-chain}
+\end{figure}
 
-热端控制性能以第\ref{chap:mpc-temperature}章结果为基础，本节重点检验腔体升温响应、成型区域温度分布和隔热边界。不同目标温度及布点条件下的数据应分别报告，避免将低温初测结果外推至高温成形工况。
+\section{实验平台与评价方法}
+\label{sec:test-platform}
 
-\subsection{腔体初步升温与空间温度分布}
+\subsection{样机状态、实验材料与测试设备}
 
+试验平台为第\ref{chap:system-design}章所述高温FFF样机，设计成形空间为$\SSOTConfirmedHardwareBuildX\times\SSOTConfirmedHardwareBuildY\times\SSOTConfirmedHardwareBuildZ\,\mathrm{mm}^{3}$。试验沿用第\ref{chap:electrical-control}章的运动及数据采集系统。打印采用EKF--NMPC热端温控，床面准备采用称重接触归零及全床或自适应网格。
 
-现有记录包含一组目标腔温为$80^{\circ}\mathrm{C}$的初步升温测试，用于描述该工况下的响应与温度分布；它不能代表$150\sim200^{\circ}\mathrm{C}$高温成形条件的性能。实验在目标腔温80摄氏度、风机转速1400转每分钟的条件下进行，22路壁面热电偶阵列全程记录温度时序数据，采样频率为1赫兹，实验时长约61.2分钟。
+基础工艺试验使用PEEK和直径为$\SSOTConfirmedHardwarePrimaryNozzleDiameter\,\mathrm{mm}$的喷嘴。材料记录包括牌号、批次、丝径实测值、干燥条件和待用时间。挤出齿轮及压紧设置、床面材料及处理方式随试验配置保存。
 
-如表\ref{tab:chamber-perf}所示，腔室升温过程呈现出典型的一阶热惯性响应特征。从冷态室温约27.4摄氏度启动后，融合腔温在约30.1分钟时达到90\%目标温度即72.0摄氏度，此后进入稳态爬升阶段。
+试件尺寸使用游标卡尺测量，外观缺陷以定向照片记录。表\ref{tab:test-platform-status}列出样机各环节及随试验归档的条件。
 
 \begin{table}[htbp]
   \centering
-  \caption{腔室温度控制性能测试结果汇总}
-  \label{tab:chamber-perf}
-  \begin{tabular}{lll}
+  \caption{试验平台及工况记录项目}
+  \label{tab:test-platform-status}
+  \begin{tabularx}{\textwidth}{p{0.19\textwidth}XX}
     \toprule
-    性能指标 & 测量值 & 说明 \\
+    对象 & 平台和测量条件 & 记录项目 \\
     \midrule
-    目标腔温 & 80.0 摄氏度 & 风机转速1400 r/min，强迫热风循环 \\
-    冷态初始温度 & 27.4 摄氏度 & 室温启动 \\
-    T90响应时间 & 1805.6 秒（30.1 分钟） & 达到72.0摄氏度的时间 \\
-    稳态腔温均值 & 80.00 摄氏度 & 末段600秒统计 \\
-    稳态标准差 & 1.81 摄氏度 & 末段600秒统计 \\
-    稳态波动范围 & 75.90至81.80 摄氏度 & 相对均值为$-4.10/+1.80$摄氏度 \\
-    上部区域均值 & 103.24 摄氏度 & ch0至ch3，热风聚集区 \\
-    中部成型区均值 & 82.66 摄氏度 & ch4至ch7，核心打印区 \\
-    下部回风区均值 & 54.09 摄氏度 & ch8至ch11，底部回风区 \\
-    垂直最大温差 & 49.16 摄氏度 & 上部区域与下部区域之差 \\
+    运动与控制平台 & CoreXY、SV660P及\SSOTConfirmedHardwareZMotorModel/\SSOTConfirmedHardwareZDriverModel；Kalico分布式控制 & 传动参数、电子齿轮、实际运动配置及软件版本 \\
+    热端控制 & 正式打印已采用EKF--NMPC & 参数版本、温度日志与执行周期记录 \\
+    接触探测与网格 & 称重探测、自动归零、全床和自适应网格已运行 & 归零与网格补偿模式、打印前热状态 \\
+    PEEK及喷嘴 & PEEK为主体材料；主用喷嘴直径$\SSOTConfirmedHardwarePrimaryNozzleDiameter\,\mathrm{mm}$ & 材料牌号、丝径、干燥及床面处理条件 \\
+    尺寸与外观测量 & 游标卡尺、照片 & 卡尺规格、测量位置、冷却和拍摄条件 \\
+    温度与共振测量 & 以实际采集记录为依据 & 测点介质、安装位置、传感器型号与采样设置 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{试件设计与评价指标}
+
+试件按误差出现的位置选取，如图\ref{fig:test-specimens}所示。转角后的直壁用于观察振纹，具有已知边长和对角线的试件用于检测XY非正交。用温度塔与顶面试块筛选基础温度和流量倍率。挤出试验在长直线或单壁上寻找连续沉积的流量范围，在跨越空隙处观察回抽后的拉丝及重新出料。完成参数筛选后，另用含外形、孔和薄壁的零件进行综合验证。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.97\textwidth]{fig/chapter5/test_specimens.pdf}
+  \caption{试件类型与评价项目的对应关系}
+  \label{fig:test-specimens}
+\end{figure}
+
+对于名义尺寸$L_j^{\mathrm{nom}}$，在统一冷却条件下测得第$r$次独立打印试件的尺寸$L_{rj}$，定义尺寸偏差及相对偏差为
+\begin{equation}
+  e_{rj}=L_{rj}-L_j^{\mathrm{nom}},\qquad
+  \delta_{rj}=\frac{L_{rj}-L_j^{\mathrm{nom}}}{L_j^{\mathrm{nom}}}\times100\% .
+  \label{eq:print-dimension-error}
+\end{equation}
+按孔径、外形和高度分别报告带符号偏差。同一试件的重复读数用于评价测量离散，独立打印用于评价成形重复性。照片采用统一视角、光照及比例尺，记录线间空隙、堆料、振纹、拉丝、翘曲及缺料的位置。
+
+表\ref{tab:test-metric-scope}给出各项测量量及其用途。温度、频谱和探测坐标描述运行状态，尺寸、缺陷和耗时反映给定工况下的成形表现。
+
+\begin{table}[htbp]
+  \centering
+  \caption{整机性能试验的测量量与评价对象}
+  \label{tab:test-metric-scope}
+  \begin{tabularx}{\textwidth}{p{0.18\textwidth}XX}
+    \toprule
+    评价对象 & 主要记录或指标 & 结论范围 \\
+    \midrule
+    热环境 & 升温时间、窗口均值、温度离散、同类测点温差 & 预热进程及测点间温度分布 \\
+    运动补偿 & 频谱、振纹照片、特征尺寸、打印时间 & 主要响应频率及补偿前后的成形表现 \\
+    接触探测 & 最终探测Z坐标标准差、极差、失败与重试次数 & 同点探测重复性及触发高度的热态变化 \\
+    床面补偿 & 探测点数、时间、首层缺陷与完成情况 & 准备效率和所测区域首层表现 \\
+    挤出工况 & 指令体积流量、温度记录、连续性与可见缺陷 & 满足指定评价标准的可用指令流量范围 \\
+    综合打印 & 外形、孔和薄壁偏差，缺陷与总耗时 & 本材料、喷嘴、零件和参数范围内的综合表现 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{实验条件控制与数据记录方法}
+
+每组对照固定材料批次、喷嘴、床面处理及预热和冷却流程。切片工程、G-code、固件配置和运行日志采用同一试验编号，以便从打出的试件查到实际生效的参数及测温记录。OrcaSlicer的校准工程用于筛选参数，复测时使用常规切片工程并在打印前核对固件中的生效值\cite{orcaCalibration}。
+
+关键对照组各安排\SSOTWholeMachinePlanPrintRepeats{}件独立打印。补偿开关试验可交替安排；若热状态切换耗时，则按预热批次分块，并记录组内顺序。同一板的多个试件按同一热循环归档。发生打印中断、探测失败或挤出异常时，记录其发生时刻及当时工况。
+
+
+\section{整机热环境性能测试}
+\label{sec:whole-thermal-test}
+
+\subsection{热床与成形腔的升温及稳态评价}
+
+分别记录热床、成形腔单独升温及整机共同预热的温度曲线。每组记录初温、环境温度、门体状态、循环风机设置和各加热部件的运行状态，并按相同初始热条件组织重复试验。
+
+对于设定值$T_{\mathrm{set}}$和初始值$T_0$，按温升比例定义响应阈值
+\begin{equation}
+  T_{90,\Delta}=T_0+0.9\left(T_{\mathrm{set}}-T_0\right).
+  \label{eq:thermal-rise-threshold}
+\end{equation}
+响应时间从升温开始计至所选测点首次达到该阈值。温度进入给定容差带且变化趋缓后，在统一的评价窗口内计算均值$\overline T$、设定偏差$\overline T-T_{\mathrm{set}}$、标准差$s_T$及极差$R_T$。
+
+图\ref{fig:chamber-heating}为一次强迫热风预热记录，时长约$\SSOTChamberPerformanceRecordedDuration\,\mathrm{min}$，循环风机标称转速为$\SSOTChamberPerformanceFanSpeed\,\mathrm{r/min}$。激励取自右侧加热箱目标温度的变化，热床在该段记录中未输出加热功率。温度数据按约$\SSOTChamberPerformanceRecordedSampleRate\,\mathrm{Hz}$记录，上、中、下三组各含四个通道；融合温度采用同一日志中的输出量。
+
+右侧加热箱目标值首次由零变为非零时，融合温度为$\SSOTChamberPerformanceInitialColdTemp\,{}^{\circ}\mathrm{C}$。以$\SSOTChamberPerformanceTargetTemp\,{}^{\circ}\mathrm{C}$为预热参考温度，按式\eqref{eq:thermal-rise-threshold}计算的阈值为$74.74\,{}^{\circ}\mathrm{C}$，从右侧加热指令起算的首次到达时间为$1970.7\,\mathrm{s}$。图\ref{fig:chamber-heating}另标出由记录起点计时的$72\,{}^{\circ}\mathrm{C}$到达时刻。
+
+融合温度首次达到$80\,{}^{\circ}\mathrm{C}$时，距右侧加热指令开始已过2718.4~s。该时刻右侧加热箱设定值和测温分别为245和$245.5\,{}^{\circ}\mathrm{C}$，占空比为0.822。右侧加热箱的目标值归零后，融合温度又经历约110~s到达峰值$81.77\,{}^{\circ}\mathrm{C}$，随后回落。
+
+表\ref{tab:chamber-perf}使用记录末段$\SSOTChamberPerformanceSteadyWindow\,\mathrm{s}$内的600条数据。窗口前、后两个300~s内的融合温度均值分别为81.49和$78.52\,{}^{\circ}\mathrm{C}$，反映了右侧加热箱停用后腔体的降温过程。
+% 复算来源：2026 International Conference on High-end Equipment and Intelligent Manufacturing/data/exp_002_20260806_161152/{temperatures.csv,raw_klippy.log}；右箱首次非零在82.1 s，74.74°C阈值在2052.8 s，右箱目标归零在3063.7 s。
+
+\begin{table}[htbp]
+  \centering
+  \caption{腔体升温初测的时间与温度统计}
+  \label{tab:chamber-perf}
+  \begin{tabularx}{\textwidth}{p{0.28\textwidth}p{0.24\textwidth}X}
+    \toprule
+    统计量 & 数值 & 时间基准或通道 \\
+    \midrule
+    预热参考温度 & $\SSOTChamberPerformanceTargetTemp\,{}^{\circ}\mathrm{C}$ & 本次曲线的评价参考 \\
+    初始融合温度 & $\SSOTChamberPerformanceInitialColdTemp\,{}^{\circ}\mathrm{C}$ & 右侧加热箱目标值首次升高时 \\
+    $74.74\,{}^{\circ}\mathrm{C}$阈值到达时间 & $1970.7\,\mathrm{s}$ & 从右侧加热指令起算，按90\%温升定义 \\
+    $\SSOTChamberPerformanceThresholdTemp\,{}^{\circ}\mathrm{C}$阈值到达时间 & $\SSOTChamberPerformanceTNineZeroResponseTime\,\mathrm{s}$ & 从记录起点计时，对应图中竖线 \\
+    融合温度末段均值 & $\SSOTChamberPerformanceSteadyMeanTemp\,{}^{\circ}\mathrm{C}$ & 记录末段$\SSOTChamberPerformanceSteadyWindow\,\mathrm{s}$ \\
+    末段标准差 & $\SSOTChamberPerformanceSteadyStdTemp\,{}^{\circ}\mathrm{C}$ & 同一统计窗口的时间离散 \\
+    末段最小至最大值 & $\SSOTChamberPerformanceSteadyMin$至$\SSOTChamberPerformanceSteadyMax\,{}^{\circ}\mathrm{C}$ & 末段窗口温度范围 \\
+    上部通道组均值 & $\SSOTChamberPerformanceUpperZoneTemp\,{}^{\circ}\mathrm{C}$ & 既有分组为ch0至ch3 \\
+    中部通道组均值 & $\SSOTChamberPerformanceMiddleZoneTemp\,{}^{\circ}\mathrm{C}$ & 既有分组为ch4至ch7 \\
+    下部通道组均值 & $\SSOTChamberPerformanceLowerZoneTemp\,{}^{\circ}\mathrm{C}$ & 既有分组为ch8至ch11 \\
+    上、下部组间温差 & $\SSOTChamberPerformanceVerticalMaxTempDiff\,{}^{\circ}\mathrm{C}$ & 上部组均值减下部组均值 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}
+    \node[anchor=south west,inner sep=0,outer sep=0] (curve) at (0,0)
+      {\includegraphics[width=0.97\textwidth]{fig/chapter5/chamber_heating_curve.png}};
+    % 按图像宽高定位旧文字，保留温度曲线、坐标轴和标记线。
+    \begin{scope}[x={(curve.south east)},y={(curve.north west)}]
+      \fill[white] (0.29,0.965) rectangle (0.75,0.999);
+      \node[font=\small] at (0.525,0.98) {成形腔及相关测点的温度响应};
+      \fill[white] (0.30,0.469) rectangle (0.74,0.502);
+      \node[font=\small] at (0.525,0.483) {记录末段600~s的温度变化};
+      \fill[white] (0.530,0.580) rectangle (0.64,0.603);
+      \node[anchor=west,font=\scriptsize] at (0.534,0.592)
+        {$\SSOTChamberPerformanceThresholdTemp\,{}^{\circ}\mathrm{C}$（30.1~min）};
+    \end{scope}
+  \end{tikzpicture}
+  \caption{强迫热风预热与右侧加热箱停用后末段的温度曲线。上图竖线为融合温度首次达到$\SSOTChamberPerformanceThresholdTemp\,{}^{\circ}\mathrm{C}$的时刻}
+  \label{fig:chamber-heating}
+\end{figure}
+
+另一条记录以右侧加热箱设定为$250\,{}^{\circ}\mathrm{C}$时为起点，连续记录约1770~s，热床加热占空比始终为零。记录末点的右侧加热箱测温为$243.5\,{}^{\circ}\mathrm{C}$，热床测温为$125.3\,{}^{\circ}\mathrm{C}$。末段60个加热输出样本中，右侧加热箱有56个样本达到满占空比。同期融合温度由$75.84\,{}^{\circ}\mathrm{C}$升至$76.59\,{}^{\circ}\mathrm{C}$，记录结束时腔内温度仍在上升。
+% 独立升温记录：2026 International Conference on High-end Equipment and Intelligent Manufacturing/data/exp_003_20260809_170335/{temperatures.csv,raw_klippy.log}。取最后一个连续时钟段；右箱指令从41.6 s起生效，最后采样1811.1 s。
+
+
+\subsection{成形区域温度分布与隔热评价}
+
+空气测点覆盖有效成形区的不同位置和高度，用于评价腔温分布；壁面、热床表面及电气仓测点分别用于观察围护结构、基板和电气部件的热状态。布点记录给出各测点的介质、安装方式及其与送回风口的位置关系。
+
+在统一窗口内，对同类测点计算空间温差
+\begin{equation}
+  \Delta T_{\mathrm{space}}=\max_i\overline T_i-\min_i\overline T_i,
+  \label{eq:spatial-temperature-range}
+\end{equation}
+各测点时序与空间温差一并报告，以区分局部持续偏冷和短时温度波动。以两次记录的融合温度首次达到同一阈值$74.74\,{}^{\circ}\mathrm{C}$的采样点比较，首次记录的上、中、下部组均温分别为103.0、77.5和$44.0\,{}^{\circ}\mathrm{C}$，第二次记录分别为108.6、73.0和$42.6\,{}^{\circ}\mathrm{C}$。
+
+在首次记录中，上部和中部组均温分别在加热开始后961.8和1735.5~s达到该阈值，融合温度在1970.7~s达到阈值。第二次记录中，上部组均温比融合温度早877.8~s达到该阈值，中部组均温在记录结束时为$74.6\,{}^{\circ}\mathrm{C}$。两次记录中，下部组均温均低于该阈值。由此可见，融合温度到达阈值时，腔内各高度仍处于不同的升温阶段。
+% 共同阈值时刻以 temperatures.csv 的 fusion_temp 首次大于等于74.74°C确定；同一行对 ch0--3、ch4--7、ch8--11 作算术平均。用两组日志首次右加热箱目标升至250°C的 Stats 时间计时。
+
+隔热评价在相同工况下记录围护热侧、冷侧及环境温度，并与电气部件的允许工作条件对照。若调整风机转速或风道，则保持初温、设定温度、负载和布点一致，比较改变前后的空间温差及边界温度。
+
+\subsection{整机预热条件与打印过程热稳定性}
+
+将融合温度到达预热参考值作为均热阶段的起点。根据试件摆放位置和成形高度，选取成形区域内的监测点，检查局部温度是否进入该工况的允许范围并趋于稳定。均热期间同步记录热床与热端温度，并在固定位置重复测量喷嘴触发坐标，将局部温度变化和触发高度漂移共同用于确定开始探测与打印的时刻。
+
+打印时启用EKF--NMPC，连续记录热端设定温度、传感器温度与加热输出，并按执行时间与送料指令对齐。整体温度偏差在实际成形区间内统计。局部温降重点考察长直线提速至目标流量后的区段，并对照转角减速和停顿处的温度与功率变化。
+
+第\ref{chap:mpc-temperature}章的连续送丝试验采用等长区间复算温降。整机试印从起始热端温度相近的连续沉积路径中，截取从达到目标指令流量起各组均覆盖的时段。记录区间内的最低温度、最高PWM占空比及达到功率上限的持续时间。若温度下降伴随输出持续达到上限，则将该工况列为加热功率受限工况，并复测沉积连续性。
+
+\section{运动性能与几何、振动误差补偿}
+\label{sec:motion-compensation-test}
+
+\subsection{运动参数校核与运行基线}
+
+依据第\ref{chap:system-design}章的直连传动方案，CoreXY各电机每转的名义带位移为 \SSOTConfirmedHardwareXyBeltTravelPerRev~mm，Z电机每转的名义热床位移为 \SSOTConfirmedHardwareZLead~mm。据此核对固件中设定的电机每转位移\cite{kalicoRotationDistance}。
+
+从各驱动器设置读取电机每转所需的指令脉冲数 \(N_A\)、\(N_B\) 和 \(N_Z\)。设 \(d_A\)、\(d_B\) 分别为两路同步带的名义脉冲当量，\(d_Z\) 为Z向名义脉冲当量，则
+\[
+d_A=\frac{\SSOTConfirmedHardwareXyBeltTravelPerRev}{N_A},\qquad
+d_B=\frac{\SSOTConfirmedHardwareXyBeltTravelPerRev}{N_B},\qquad
+d_Z=\frac{\SSOTConfirmedHardwareZLead}{N_Z}
+\quad \text{（mm/脉冲）} .
+\]
+两路带位移经CoreXY运动学换算为喷头平面位移。
+
+运动记录包括最大速度、最大加速度和直角转弯速度设定值。在规定行程内进行归零、多方向往返与长路径运行，记录报警、滑移、异常声响及中断。
+
+一次打印中出现单向突然错层，停机检查发现同步轮可相对伺服电机轴转动，紧固螺钉复紧后，后续试印未再出现该错层。该记录将同步轮与轴的连接状态列入运动试验前的检查项目，转角振纹则在连接状态固定后评价。
+% 来源：Notion调试记录 407604c251ea8051be4ef83b853b2efa。
+
+试件尺寸用于评价综合成形偏差。机械轴定位精度另用独立位移参考在多个目标点双向测量。
+
+\subsection{XY轴非正交误差检测与补偿}
+
+关闭非正交补偿后，按Kalico的Skew方法打印XY标定件，测量两条对角线$AC$、$BD$和边长$AD$\cite{kalicoSkewCorrection}。若检查发现明显装配偏斜，先校正机械结构。
+
+在相同热状态、摆向和冷却条件下重打标定件。由于两条对角线之差也可能受PEEK收缩和翘曲影响，只有当偏差在重复打印中稳定出现且超过量测波动时，才设置XY补偿，并用新试件比较校正前后的对角线差和边长偏差。
+
+
+\subsection{共振特性辨识与输入整形参数选择}
+
+在最终工具头和管线布置下分别测量X、Y方向的加速度响应。记录加速度计型号及安装方式、激励设置、测试位置和原始加速度数据，按Kalico方法分析频谱及主要共振峰\cite{kalicoMeasuringResonances}。
+
+Kalico以实测频谱和候选整形器的频率响应估算剩余振动，并根据整形引起的轨迹平滑量给出建议加速度\cite{kalicoResonanceCompensation}。当主要响应位于较低频段时，相应整形器通常需要更长的作用时间，加速转角更易发生圆化。选型时同时记录X、Y两向的主要谱峰、候选整形频率、残振估计和建议加速度。
+
+早期调试记录报告响应峰位于20~Hz量级，脚本给出的建议加速度约为 \(1800~\mathrm{mm/s^2}\)。以该建议量级安排打印对照的初始加速度，并按最终工具头和水管布置复测各轴频谱。第\ref{chap:system-design}章的设计加速度用于传动与驱动选型，打印加速度根据复测和转角成形结果确定。
+% 早期数据为作者调试报告，写大论文Notion页2e0604c251ea82519062016915c12d0d第5.3节亦有记录，尚无对应的谱图、轴向及整形器输出。
+
+\subsection{输入整形前后的打印质量与效率对比}
+
+打印对照采用已有切片工程中的振纹塔。保持模型摆向，通过塔身的X、Y标记确定各测量面的对应轴，观察缺口后直壁的振纹和壁面小间隙的开口变化\cite{kalicoResonanceCompensation}。A组关闭输入整形，B组开启输入整形，两组固定速度、加速度、转角限制、压力提前和沉积条件。对照关系见图\ref{fig:controlled-comparisons}。
+
+已有工程的外壁设定速度为$200~\mathrm{mm/s}$，层高和线宽分别为0.20和$0.40~\mathrm{mm}$，材料配置中的最大体积流量为$12~\mathrm{mm^3/s}$。按矩形截面估算，名义外壁速度对应约$16~\mathrm{mm^3/s}$，因此重新切片时结合第\ref{sec:peek-process-test}节的可用流量及复测后的运动参数确定对照速度。打印前从G-code核对直壁段的速度指令，并结合有效加速度和段长确定均速观察区。
+% 工程路径 D:/DJTU/高温3D打印机/切片相关/共振补偿测试件.3mf。模型和切片数值分别来自归档内 Metadata/model_settings.config 与 Metadata/project_settings.config。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.97\textwidth]{fig/chapter5/controlled_comparisons.pdf}
+  \caption{输入整形对照试验与工艺组合筛选}
+  \label{fig:controlled-comparisons}
+\end{figure}
+
+表\ref{tab:input-shaping-groups}给出对照分组。A、B两组在相同运动条件下比较整形效果。若需评价提速后的成形质量与耗时，则通过小特征试印选取更高的运动参数，保持整形开启，增设C组与B组比较。
+
+\begin{table}[htbp]
+  \centering
+  \caption{输入整形质量评价与效率扩展的拟定分组}
+  \label{tab:input-shaping-groups}
+  \begin{tabularx}{\textwidth}{p{0.08\textwidth}p{0.15\textwidth}p{0.22\textwidth}X}
+    \toprule
+    组别 & 输入整形 & 运动条件 & 比较目的 \\
+    \midrule
+    A & 关闭 & 基准速度$v_0$与加速度$a_0$ & 建立同参数无整形基线 \\
+    B & 开启 & 与A相同的$v_0$、$a_0$ & A/B比较补偿本身的质量影响 \\
+    C（选做） & 开启 & 经验证的$v_1$、$a_1$ & B/C比较运动参数改变后的综合折中 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+在两组试件的相同高度和方向，用相同的光照、相机角度及标尺拍摄缺口后的直壁。记录可辨认的振纹长度，并量取若干连续波峰之间的总跨度，以跨度除以周期数得到平均间距 \(\lambda\)。对于以速度 \(v\) 匀速打印的观察段，以 \(v/\lambda\) 估算振纹频率，与对应轴的频谱峰值对照。细节保持情况以相同高度处的转角轮廓及小间隙开口比较，耗时按预热、探测和成形分别记录。
+
+\section{PEEK挤出性能与工艺参数优化}
+\label{sec:peek-process-test}
+
+\subsection{打印温度与流量倍率基础标定}
+
+喷嘴温度、路径速度与沉积道几何共同影响PEEK的成形表现\cite{gaoResearchFusedDeposition2021}。工艺标定先确定本材料和喷嘴的基础温度及倍率，再考察温度与指令体积流量的组合。
+
+首先核对挤出机的送丝尺度。在适当温度和不会引起明显压紧滑移的较低进给条件下，对比请求送料长度与实测入口标记位移；若需修正挤出电机每转对应的送料长度，按下式计算
+\begin{equation}
+  D_{\mathrm{new}}=D_{\mathrm{old}}\frac{\ell_{\mathrm{meas}}}{\ell_{\mathrm{cmd}}},
+  \label{eq:extruder-scale-calibration}
+\end{equation}
+其中$D$为在相同齿轮定义下的送丝尺度，$\ell_{\mathrm{meas}}$和$\ell_{\mathrm{cmd}}$分别为入口实测送料长度和指令送料长度\cite{kalicoRotationDistance}。若出现送料打滑，先检查送丝阻力和挤出轮压紧状态。
+
+供料调试中曾因丝材局部结节而停止挤出。退出丝材后用卡尺确认结节处直径明显增大，剪除该段并重新装料后恢复挤出。流量试验前检查待用丝材有无局部超径，并记录异常点直径与对应的试验段。
+% 来源：Notion调试记录 536cc8cfc3df432b82baad5eea65815b；原记录未保存异常点的直径数值。
+
+温度初筛采用分段温度塔，利用同一几何在不同温度下比较直壁连续性、跨越处拉丝和桥接下垂\cite{orcaTemperatureCalibration}。以PEEK材料配置重新生成各段温度，并按层高位置核对G-code中的温度指令。温度切换后，用打印时间和实际测温标记过渡区，取温度进入设定范围后的对应区域评价。若某段在下一次切换前仍处于温度过渡，改用同几何的恒温样件复测。温度塔筛出的候选值在相同速度下以独立恒温试件确认，并用于后续体积流量试验。
+
+流量倍率标定采用同几何的顶面试块。以现用倍率$k_{f,0}$为中心生成OrcaSlicer单轮流量试块，各块的倍率为$k_{f,0}+\delta_k$，其中$\delta_k$为试块标注的有符号偏移\cite{orcaFlowRatioCalibration}。保持喷嘴温度和顶面目标速度相同，检查切片结果中倍率最大的试块是否触发体积流量限速，必要时统一降低顶面速度。以顶面道间空隙和料脊堆积选取候选倍率，再以独立试件复核顶面连续性及尺寸。确定基准倍率后，体积流量边界试验保持该倍率。
+% 同机切片工程：D:/DJTU/高温3D打印机/切片相关/Nozzle temperature test.3mf、Orca YOLO Flow Calibration.3mf、Retraction test.3mf。三份工程原有材料均为PLA配置，试件形式可用于生成PEEK校准工程。
+
+\subsection{不同温度下的可用体积流量范围}
+
+用连续沉积试验确定不同热端温度下的可用指令体积流量。设规划送料长度变化率为$\dot\ell_{\mathrm{cmd}}$，丝材截面积为$A_f$，则
+\begin{equation}
+  Q_{\mathrm{cmd}}=A_f\dot\ell_{\mathrm{cmd}},\qquad A_f=\frac{\pi d_f^2}{4} .
+  \label{eq:commanded-volume-flow}
+\end{equation}
+其中$d_f$为该批丝材直径。$Q_{\mathrm{cmd}}$由输入丝材的几何尺寸与送料指令确定。对规划沉积截面积$A_g$恒定的直线段，$Q_{\mathrm{cmd}}\approx k_f A_gv$，其中$v$为路径速度，$k_f$为流量倍率。试件设计时可取矩形近似$A_g\approx wh$（$w$、$h$为线宽和层高）；各工况的指令流量根据切片挤出量及规划速度核对。
+
+在各候选温度下逐步增加指令流量，用Orca体积流量试件定位缺陷开始出现的区间\cite{orcaVolumetricCalibration}。再选取区间附近的工况，用两端为圆弧的连续单壁试件复测。直壁中部用于测量壁厚，多个连续沉积圈用于观测热端的温度与加热输出。
+
+直壁试件的长度由目标速度和均速评价段决定。设 \(L\) 为直线长度，\(L_m\) 为中部测量段长度，\(v_b\) 为直线两端的速度，\(a\) 为加减速幅值。在两端等速且对称加减速的近似下，加速和减速共占用 \((v^2-v_b^2)/a\) 的距离，因此试件应满足
+\[
+L \geq L_m + \frac{v^2-v_b^2}{a}.
+\]
+第\ref{chap:mpc-temperature}章最高送丝档对应约$14.4~\mathrm{mm^3/s}$的入口指令流量，可作为确定试印路径长度的参考。以层高$0.20~\mathrm{mm}$、线宽$0.45~\mathrm{mm}$、倍率1.00为设计示例，按矩形近似换算的目标速度为$160~\mathrm{mm/s}$。按 \(a=1800~\mathrm{mm/s^2}\) 且两端从静止起停估算，加减速共需$14.2~\mathrm{mm}$，另需加上均速测量段长度。
+
+在同一示例下，要在$160~\mathrm{mm/s}$下持续观察25~s，需约4.0~m的连续沉积路径。取两条200~mm长的直壁和半径25~mm的两段半圆，每圈路径长约557~mm，连续8圈的等速时间约27.9~s。圆弧所需的向心加速度为$1024~\mathrm{mm/s^2}$，低于示例加速度。采用连续升层使各圈之间保持沉积，实际速度还受切片与固件的路径规划限制。
+
+切片后检查最小层时间、外壁速度和最大体积流量设置，再按生效的运动参数复核直壁和圆弧段速度。对送料与路径长度成比例的段，从G-code读取送料增量 \(\Delta\ell\) 和路径长度 \(\Delta s\)，以 \(A_f(\Delta\ell/\Delta s)v\) 核对指令流量。若圆弧处减速，记录观察时段内达到目标流量的累计时间，并用该时段的指令送料长度乘丝材截面积后除以时长，计算平均指令体积流量。壁厚的测点仍布置在直壁均速段。
+
+用低流量下连续成形的单壁件取得参考壁厚 \(w_0\)，各流量档均在试件中部均速段、同一高度的规定位置测量。记录平均壁厚 \(\overline w\) 与测点极差，计算相对变化 \((\overline w-w_0)/w_0\)，并记录断线、局部缺料及其在试件中的位置。流量档能否通过，由沉积是否连续、壁厚是否落入试验前规定的容差共同判定。
+
+在每个温度下，用相邻的通过档和失效档标出过渡区间，并在边界附近独立重打。最高测试档仍通过时，报告最高已验证流量。若同一档重复试验同时出现通过和失效，逐件列出壁厚和缺陷，作为过渡区间的一部分。结合第\ref{chap:mpc-temperature}章的送丝扰动试验，可按时间对照缺料位置与热端温降，并检查异常是否与加热输出接近上限同时出现。
+
+若补充出口定时称量，则以$\dot m=\Delta m/\Delta t$单独报告质量流率，同时记录称量时段和仪器分辨率。
+
+\subsection{回抽参数标定与启停缺陷控制}
+
+在基础温度、流量倍率和第\ref{sec:pressure-advance-calibration}节所述的压力提前系数确定后，使用Orca分段回抽塔筛选回抽长度。依据G-code的分段信息建立试件高度与回抽长度的对应关系\cite{orcaRetractionCalibration}。比较时固定回抽速度、重新送丝设置、擦拭、抬Z和空驶路径。
+
+筛选后用恒定回抽长度打印跨越验证件。各工况采用相同的跨越距离和次数，记录出现可见拉丝的跨越次数，以及恢复沉积处首段断线或端点堆积的次数。选择能够减少拉丝且保持恢复段连续的较短回抽长度，并记录对应的回抽速度。
+
+\subsection{温度--体积流量组合筛选与重复验证}
+
+根据前节的可用范围，在各候选温度共同覆盖的区间内选取\SSOTWholeMachinePlanFlowLevels{}个指令体积流量水平，与\SSOTWholeMachinePlanTemperatureLevels{}个温度水平组合，形成表\ref{tab:tq-screening-design}的\SSOTWholeMachinePlanScreeningCombinations{}组工况。试验固定层高、线宽、床温、腔温、运动限制、倍率、PA、回抽和探测流程。在沉积道截面积与倍率固定时，指令流量由路径速度改变，因此该试验评价的是温度与沉积工况的组合。
+
+\begin{table}[htbp]
+  \centering
+  \caption{温度与指令体积流量的筛选组合}
+  \label{tab:tq-screening-design}
+  \begin{tabular}{cccc}
+    \toprule
+    温度水平 & $Q_1$ & $Q_2$ & $Q_3$ \\
+    \midrule
+    $T_1$ & $(T_1,Q_1)$ & $(T_1,Q_2)$ & $(T_1,Q_3)$ \\
+    $T_2$ & $(T_2,Q_1)$ & $(T_2,Q_2)$ & $(T_2,Q_3)$ \\
+    $T_3$ & $(T_3,Q_1)$ & $(T_3,Q_2)$ & $(T_3,Q_3)$ \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-该组数据仅反映$80^{\circ}\mathrm{C}$设定值下的局部温度统计，尚不能证明高温材料成形所需的空间均匀性。与此同时，腔室内部存在约49.16摄氏度的垂直温度梯度，反映了热风上升聚集效应与底部散热的综合影响，与文献\parencite{gaoInvestigationTemperatureDistribution2022}的数值模拟结论在趋势上一致。图\ref{fig:chamber-heating}给出了腔室升温响应曲线与稳态三层温度分布图。
+对各组合记录成形是否完成、关键尺寸、可见缺陷、成形时间和热端温度。先排除打印中断、温度异常或明显缺料的工况，再用特征尺寸、缺陷和耗时选取候选组合；尺寸与时间的取舍分别报告。
 
-\begin{figure}[htbp]
+基准组合与候选组合各独立打印\SSOTWholeMachinePlanPrintRepeats{}件。确认件与筛选件分开编号，逐件报告尺寸偏差、成形缺陷和耗时，以检验候选组合的表现能否在独立打印中复现。
+
+
+\section{尺寸评价与典型零件综合打印验证}
+\label{sec:independent-print-validation}
+
+\subsection{最终运行参数与打印流程}
+
+综合验证使用固定的打印配置，包含预热、清洁、接触归零和网格流程，以及温度、运动限制、输入整形、流量限制、倍率、PA与回抽参数。热端温控按实际生效的固件版本、状态模型及控制参数归档，以便将整机记录与第\ref{chap:mpc-temperature}章的台架条件对应。若采用XY非正交或尺寸补偿，一并记录其设置。
+
+完整打印流程由材料准备、设备状态检查、整机预热、喷嘴清洁和探测、网格生成、打印及统一冷却测量构成。第\ref{chap:electrical-control}章说明上位机和切片数据如何进入控制系统，本节保留实际使用的切片工程、G-code、启动宏和固件配置版本，确认打印时采用的值与最终参数表一致。加热、探测和成形耗时分别记录，同时报告包括必要准备流程的总耗时。
+
+
+\subsection{几何成形能力与尺寸补偿}
+
+几何成形能力试验参照GB/T 45210---2025《增材制造 标准测试件 增材制造系统几何成形能力评估》选取线性、台阶、圆形和小孔试件，采用ISO/ASTM 52902:2023的STEP模型。首轮采用PEEK及$\SSOTConfirmedHardwarePrimaryNozzleDiameter\,\mathrm{mm}$喷嘴，在床面中心区域安排5件试件，如表\ref{tab:geometric-artefacts}所示。模型保持原始比例，切片时记录摆放坐标、朝向及启用的尺寸补偿；各件采用一致的预热与冷却条件。
+
+\begin{table}[htbp]
   \centering
-  \includegraphics[width=0.95\textwidth]{fig/chapter5/chamber_heating_curve.png}
-  \caption{腔室温度升温响应曲线与稳态三层温度分布（目标温度80摄氏度，1Hz采样）}
-  \label{fig:chamber-heating}
-\end{figure}
+  \caption{首轮几何成形能力试件及测量项目}
+  \label{tab:geometric-artefacts}
+  \begin{tabularx}{\textwidth}{lp{0.23\textwidth}X}
+    \toprule
+    STEP试件 & 摆向与数量 & 测量项目 \\
+    \midrule
+    \texttt{LA} & 长轴沿X、Y各1件 & 以靠近5~mm间隙的端部凸台外侧面为基准，测量至其余侧面的累计距离，名义范围为2.5--55~mm \\
+    \texttt{Z\_S} & 底面贴床，1件 & 以整块底面为基准测量九个台阶，名义高度为4.5--37.625~mm \\
+    \texttt{CA\_M} & 环轴沿Z，1件 & 在同一高度沿不同方向测量外环外径和内径，名义值分别为47~mm和30~mm \\
+    \texttt{RH\_C} & 孔轴沿Z，1件 & 检查名义孔径为0.5、1、2、3和4~mm的小孔在切片中是否保留、成形后是否贯通 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\section{运动系统与共振补偿测试}
+首轮使用基准打印配置。线性距离、台阶高度与圆环内外径按式\eqref{eq:print-dimension-error}逐特征报告带符号偏差。LA试件中卡尺量爪难以到达的位置，可改为测凸台宽度或相邻间隙，将读数按对应名义尺寸另行记录。圆环在同一有效高度上以机器X方向为起点，每隔$36^{\circ}$取一个方向，共测量五个方向的内、外径，分别报告平均直径偏差和方向间直径极差。小孔以背光检查贯通情况，有针规时记录最大通过直径。测量与拍照在修孔或去毛刺前完成。
 
-本节将通过定位误差、允许速度与加速度、共振频率等指标建立整机运动基线；在相同测试条件下比较输入整形前后的振动响应和打印表面质量。补偿参数应以实测频谱和试件结果为依据。
+将LA的累计距离偏差按名义距离排列，比较两种摆向的偏差是否随距离累积。若要复核方向差异，则交换两件的摆放位置再独立打印。对Z向台阶，按同一底面基准计算切片顶面高度与模型名义高度之差，以及实测高度与切片顶面高度之差，分别报告切片层位偏差和成形后相对切片的偏差。小孔逐级对应切片预览与实物，记录切片中是否保留孔道，以及保留的孔道在冷却后是否贯通。
+% 名义尺寸与记录方向来自本地试件STEP及 D:/DJTU/ISO 52902 STEPs/GB-T 45210-2025 几何成形能力评估/02_实验记录/03_尺寸原始记录.csv。
 
-\section{送料状态监测与接触式调平验证}
+依据独立试件中重复出现的偏差选取补偿方式。随名义尺寸变化的偏差用于筛选比例补偿；外轮廓或内孔呈近似固定的尺寸偏移时，分别检查轮廓或孔补偿\cite{orcaToleranceCalibration}。确定补偿量后，每次只改变一类补偿，在同一打印工况下用不同尺寸或新几何的试件复核。
 
-RoadRunner的标定应比较指令进给量与实测丝材运动量，并明确传感器不能直接测得喷嘴出口流量。接触力调平的评价应包含触发重复性、热态稳定性及网格补偿效果。悬空挤出测力可用于辅助分析送料负载，但不作为动态打印时喷嘴压力的直接测量。
 
-\section{工艺参数优化与样件打印验证}
+\subsection{典型PEEK零件的综合打印验证}
 
-在已确认的温度、速度和送料工作范围内，通过可重复的试件测试比较尺寸误差、表面质量和成形缺陷。仅对实际完成并留有记录的材料与工况给出结果，不由单项传感器标定推断整体高速挤出性能。
+一项PEEK装置主体试制采用MPC v2控制热端，切片总高为$105.20~\mathrm{mm}$，共809层。喷嘴和热床设定值分别为408和$120\,{}^{\circ}\mathrm{C}$，成形加热箱设定值为$100\,{}^{\circ}\mathrm{C}$。任务运行约16.5~h后，在第615层、约$76.0~\mathrm{mm}$高度中断。停机前20~min，喷嘴温度为407.5--$408.5\,{}^{\circ}\mathrm{C}$，加热占空比为0.45--0.52。
+
+工具板首先报告输出事件调度超时，主机约89~s后报告热端升温异常。同期系统日志记录了后台更新进程触发内存耗尽并被内核终止。停机后尝试原位续打，喷头在归位移动中碰撞试件，试件脱离热床。复验同步保存工具板、主机和热端温度日志，并记录任务开始、故障及结束的时刻，以便在发生中断时定位最先出现异常的环节。
+% 运行记录来源：Notion 2026-10-28故障排查页 407604c251ea81a180d5c836b0419ea9；包括停机前测温摘要和日志时间戳。该任务未完成。
+% 续打记录：Notion 407604c251ea812a8e39e5e61ed0a658。
+
+以装置主体作为独立于参数筛选件的综合验证件。STEP模型的三向外廓尺寸为$160.0\times119.5\times100.0~\mathrm{mm}$，同侧四处开口圆弧的名义半径为$3.25~\mathrm{mm}$，按两行两列分布，两列和两行的圆心间距分别为89.0和$47.0~\mathrm{mm}$。成形完成后，按实际打印摆向将模型三向尺寸对应到试件，测量外廓并检查安装位置和开口边缘。安装间距可用等径量销定位后量取，或用配合件检查四处安装位置能否同时对准。试件冷却后记录首层边缘、长直壁和转角的缺陷，照片与尺寸记录使用同一试件编号。
+% CAD名义尺寸来自 D:/DJTU/高温3D打印机/订单/装置主体结构.STEP。外廓由VERTEX_POINT坐标范围取得，安装间距及开口由半径3.25 mm内圆柱面的轴线和边界确认。
+
+基准配置和优化配置采用同一模型及摆向，分别记录成形完成情况、安装特征、外廓尺寸、缺陷和耗时。两套配置的整体表现由整件对比说明，各项补偿的影响结合前述单项试验分析。
+
 
 \section{本章小结}
 
-本章组织了整机热、运动、送料与成形质量的验证路径。现有腔体数据仅构成$80^{\circ}\mathrm{C}$工况的初步观察；共振补偿、调平、送料监测及高温打印性能的定量结论须由后续实验补充。
+成形腔初测中，融合温度在右侧加热箱启动后1970.7~s达到按90\%温升定义的阈值，记录末段上、下部通道组均温相差$\SSOTChamberPerformanceVerticalMaxTempDiff\,{}^{\circ}\mathrm{C}$。预热条件因而同时考虑融合温度和打印区域的局部温度。
+
+在PEEK沉积运行记录中，工具板停机先于热端报警，提示整机连续运行应同时检查工艺状态与控制链路。工艺试验以可用指令体积流量确定组合筛选范围，再分别用标准试件和独立零件评价几何成形与综合参数的适用性。

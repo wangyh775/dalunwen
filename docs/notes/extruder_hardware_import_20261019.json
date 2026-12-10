@@ -1,0 +1,13 @@
+{
+  "extruder_model": {"value": "HGX", "unit": "-", "description": "实装近程送料组件", "source": "用户2026-10-19确认；压力挤出机.SLDASM装配组件核对"},
+  "extruder_motor": {"value": "明志36圆饼步进电机", "unit": "-", "description": "实装挤出电机名称，未补造完整型号或转矩", "source": "用户2026-10-19确认"},
+  "extruder_reduction_ratio": {"value": 9.5, "unit": "-", "description": "HGX减速比，电机转速与送料输出轴转速之比", "source": "用户2026-10-19确认9.5:1"},
+  "extruder_position": {"value": "风琴罩上方", "unit": "-", "description": "挤出电机与送料机构实装位置", "source": "用户2026-10-19确认，不据此认定该处恒温或室温"},
+  "coolant_pump_model": {"value": "盈博300T", "unit": "-", "description": "热端冷却水泵型号", "source": "用户2026-10-19确认300T-12V盈博；商品链接https://item.taobao.com/item.htm?id=587608745730，页面未成功读取"},
+  "coolant_pump_voltage": {"value": 12, "unit": "V", "description": "冷却水泵额定电压", "source": "用户2026-10-19确认，不推断12V供电支路实现"},
+  "coolant_radiator_model": {"value": "240-8", "unit": "-", "description": "热端水冷回路冷排规格标记", "source": "用户2026-10-19确认；商品链接https://item.taobao.com/item.htm?id=588463454439，页面未成功读取；不推断散热功率"},
+  "cooling_unit_position": {"value": "上顶板上方", "unit": "-", "description": "水泵与冷排的实装位置", "source": "用户2026-10-19明确补充"},
+  "probe_load_cell_model": {"value": "HY928D", "unit": "-", "description": "喷嘴接触探测用称重传感器型号", "source": "用户2026-10-19确认实装有安装；装配模型默认配置中传感器被压缩不代表实物缺失"},
+  "probe_load_cell_capacity": {"value": 20, "unit": "kg", "description": "称重传感器标称额定量程，非喷嘴接触阈值", "source": "用户2026-10-19确认，未推定灵敏度、耐温和测量精度"},
+  "probe_hotend_connection": {"value": "中央通孔螺栓与薄螺母", "unit": "-", "description": "称重传感器与热端的机械连接方式", "source": "用户2026-10-19确认及压力挤出机.SLDASM保留配合关系"}
+}

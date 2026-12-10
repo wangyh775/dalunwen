@@ -1,0 +1,411 @@
+{
+  "name": "功率侧与电子控制侧的功能关系",
+  "height": 670,
+  "nodes": [
+    {
+      "id": "ac",
+      "text": "交流输入与分路保护\n保护器件按实装核对",
+      "x": 35,
+      "y": 30,
+      "w": 300,
+      "h": 90,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "switch",
+      "text": "加热功率开关方案\n器件与保护接线待核",
+      "x": 35,
+      "y": 200,
+      "w": 300,
+      "h": 90,
+      "role": "thermal",
+      "dashed": true
+    },
+    {
+      "id": "heat",
+      "text": "热床 / 双侧加热箱",
+      "x": 35,
+      "y": 370,
+      "w": 300,
+      "h": 80,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "servo",
+      "text": "SV660P驱动系统\nX/Y伺服",
+      "x": 35,
+      "y": 540,
+      "w": 300,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "host",
+      "text": "RK3588上位机",
+      "x": 430,
+      "y": 30,
+      "w": 240,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "main",
+      "text": "STM32主板\n运动 / 加热接口",
+      "x": 430,
+      "y": 200,
+      "w": 240,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "tool",
+      "text": "SH36 CAN工具板\n热端与挤出接口",
+      "x": 430,
+      "y": 370,
+      "w": 240,
+      "h": 80,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "z",
+      "text": "CME57 / CL57\nZ轴执行",
+      "x": 430,
+      "y": 540,
+      "w": 240,
+      "h": 80,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "dc",
+      "text": "直流电源\n控制与辅助供电",
+      "x": 745,
+      "y": 30,
+      "w": 220,
+      "h": 90,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "tc",
+      "text": "RS485温度采集\nUSB转换链路",
+      "x": 745,
+      "y": 200,
+      "w": 220,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "force",
+      "text": "ADS1220 + RP2040\n串口力采集",
+      "x": 745,
+      "y": 370,
+      "w": 220,
+      "h": 80,
+      "role": "control",
+      "dashed": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "ac",
+      "to": "switch",
+      "points": [
+        [
+          185,
+          120
+        ],
+        [
+          185,
+          200
+        ]
+      ],
+      "dashed": false,
+      "role": "thermal"
+    },
+    {
+      "from": "switch",
+      "to": "heat",
+      "points": [
+        [
+          185,
+          290
+        ],
+        [
+          185,
+          370
+        ]
+      ],
+      "dashed": false,
+      "role": "thermal"
+    },
+    {
+      "from": "host",
+      "to": "main",
+      "points": [
+        [
+          550,
+          120
+        ],
+        [
+          550,
+          200
+        ]
+      ],
+      "dashed": false,
+      "role": "control",
+      "arrow": false
+    },
+    {
+      "from": "main",
+      "to": "tool",
+      "points": [
+        [
+          550,
+          290
+        ],
+        [
+          550,
+          370
+        ]
+      ],
+      "dashed": false,
+      "role": "control",
+      "arrow": false
+    },
+    {
+      "from": "main",
+      "to": "z",
+      "points": [
+        [
+          600,
+          290
+        ],
+        [
+          705,
+          290
+        ],
+        [
+          705,
+          505
+        ],
+        [
+          550,
+          505
+        ],
+        [
+          550,
+          540
+        ]
+      ],
+      "dashed": false,
+      "role": "control"
+    },
+    {
+      "from": "main",
+      "to": "switch",
+      "points": [
+        [
+          430,
+          245
+        ],
+        [
+          335,
+          245
+        ]
+      ],
+      "dashed": false,
+      "role": "control"
+    },
+    {
+      "from": "main",
+      "to": "servo",
+      "points": [
+        [
+          450,
+          290
+        ],
+        [
+          365,
+          290
+        ],
+        [
+          365,
+          580
+        ],
+        [
+          335,
+          580
+        ]
+      ],
+      "dashed": false,
+      "role": "control"
+    },
+    {
+      "from": "dc",
+      "to": "main",
+      "points": [
+        [
+          855,
+          120
+        ],
+        [
+          855,
+          155
+        ],
+        [
+          650,
+          155
+        ],
+        [
+          650,
+          200
+        ]
+      ],
+      "dashed": false,
+      "role": "thermal"
+    },
+    {
+      "from": "tc",
+      "to": "host",
+      "points": [
+        [
+          745,
+          245
+        ],
+        [
+          710,
+          245
+        ],
+        [
+          710,
+          75
+        ],
+        [
+          670,
+          75
+        ]
+      ],
+      "dashed": false,
+      "role": "control"
+    },
+    {
+      "from": "force",
+      "to": "host",
+      "points": [
+        [
+          965,
+          410
+        ],
+        [
+          985,
+          410
+        ],
+        [
+          985,
+          10
+        ],
+        [
+          550,
+          10
+        ],
+        [
+          550,
+          30
+        ]
+      ],
+      "dashed": true,
+      "role": "control"
+    },
+    {
+      "from": "ac",
+      "to": "servo",
+      "points": [
+        [
+          35,
+          75
+        ],
+        [
+          15,
+          75
+        ],
+        [
+          15,
+          580
+        ],
+        [
+          35,
+          580
+        ]
+      ],
+      "role": "thermal"
+    },
+    {
+      "from": "ac",
+      "to": "dc",
+      "points": [
+        [
+          335,
+          75
+        ],
+        [
+          350,
+          75
+        ],
+        [
+          350,
+          140
+        ],
+        [
+          730,
+          140
+        ],
+        [
+          730,
+          75
+        ],
+        [
+          745,
+          75
+        ]
+      ],
+      "role": "thermal"
+    },
+    {
+      "from": "dc",
+      "to": "z",
+      "points": [
+        [
+          965,
+          75
+        ],
+        [
+          995,
+          75
+        ],
+        [
+          995,
+          635
+        ],
+        [
+          640,
+          635
+        ],
+        [
+          640,
+          620
+        ]
+      ],
+      "role": "thermal"
+    }
+  ],
+  "note": "棕：供电；蓝：信号；虚框/虚线：待核；非端子接线图",
+  "output": "latex/fig/chapter3/hardware_functional"
+}

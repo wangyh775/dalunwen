@@ -1,6 +1,7 @@
 """Compile changed thesis inputs before delivery; also usable as a Codex Stop hook.
 
-Uses only the Python standard library. State and command output stay in latex/build.
+The gate uses the standard library; the SSOT checker requires PyYAML.
+State and command output stay in latex/build. Source files are never rewritten.
 """
 from __future__ import annotations
 
@@ -28,7 +29,9 @@ def fingerprint(root: Path) -> str:
              and (p.suffix.lower() in SOURCE_SUFFIXES or p.name == "latexmkrc")]
     paths += [p for p in (root / "data" / "ssot").rglob("*.yaml") if p.is_file()]
     paths += [root / "data" / "ssot.yaml", root / "scripts" / "verify_citations.py",
-              root / "scripts" / "quality-checks" / "thesis_build_gate.py"]
+              root / "scripts" / "ssot_manager.py",
+              root / "scripts" / "quality-checks" / "thesis_build_gate.py",
+              root / "scripts" / "quality-checks" / "invoke_thesis_build.ps1"]
     digest = hashlib.sha256()
     for path in sorted(set(paths)):
         if path.is_file():
@@ -59,6 +62,14 @@ def outputs(root: Path) -> dict:
         if path.is_file():
             result[name] = hashlib.sha256(path.read_bytes()).hexdigest()
     return result
+
+
+def source_pollution(root: Path) -> list[str]:
+    """Detect stray compiler outputs, including when the cached build is unchanged."""
+    suffixes = {".aux", ".log", ".bcf", ".bbl", ".blg", ".fls", ".xdv", ".toc", ".out",
+                ".lof", ".lot", ".fdb_latexmk"}
+    return [str(p) for p in (root / "latex").iterdir() if p.is_file()
+            and (p.suffix.lower() in suffixes or p.name == "main.pdf" or p.name.endswith(".synctex.gz"))]
 
 
 @contextmanager
@@ -98,6 +109,7 @@ def verify(root: Path, force: bool = False) -> dict:
         source_hash = fingerprint(root)
         previous = read_state(state_path)
         if (not force and previous.get("ok")
+                and not source_pollution(root)
                 and previous.get("source_hash") == source_hash
                 and set(previous.get("outputs", {})) == {"main.pdf", "main.log"}
                 and previous["outputs"] == outputs(root)):
@@ -105,7 +117,9 @@ def verify(root: Path, force: bool = False) -> dict:
         result = {"ok": False, "source_hash": source_hash, "cached": False,
                   "console_log": str(console_path), "errors": []}
         checker = root / "scripts" / "verify_citations.py"
-        commands = [[sys.executable, str(checker), str(root / "latex")],
+        ssot_checker = root / "scripts" / "ssot_manager.py"
+        commands = [[sys.executable, str(ssot_checker), "export-latex", "--check"],
+                    [sys.executable, str(checker), str(root / "latex")],
                     ["latexmk", "-xelatex", *(["-g"] if force else []), "main.tex"]]
         result["commands"] = commands
         try:
@@ -122,9 +136,7 @@ def verify(root: Path, force: bool = False) -> dict:
             if not log.is_file() or not (build / "main.pdf").is_file():
                 raise RuntimeError("Build did not produce main.log and main.pdf")
             result["errors"] = log_errors(log.read_text(encoding="utf-8", errors="replace"))
-            pollution = [str(p) for p in (root / "latex").iterdir() if p.is_file()
-                         and (p.suffix in {".aux", ".log", ".bcf", ".bbl", ".fls", ".xdv"}
-                              or p.name == "main.pdf")]
+            pollution = source_pollution(root)
             if pollution:
                 result["errors"].append("Unexpected source-root outputs: " + ", ".join(pollution))
             if source_hash != fingerprint(root):
@@ -142,8 +154,9 @@ def verify(root: Path, force: bool = False) -> dict:
 
 def hook_response(result: dict, event: dict) -> dict:
     if result["ok"]:
-        return {} if result.get("cached") else {"systemMessage": "Thesis build and citation checks passed."}
-    reason = ("Thesis verification failed. Fix the reported errors and rerun the build gate. "
+        return {} if result.get("cached") else {"systemMessage": "Thesis SSOT, build and citation checks passed."}
+    reason = ("Thesis verification failed. Repair only within the user's authorized task scope, "
+              "then rerun the build gate; otherwise report the blocker without changing sources. "
               "Do not report the PDF as verified. " + "; ".join(result["errors"][:8])
               + " State: " + str(ROOT / "latex" / "build" / "build_verification.json"))
     if event.get("stop_hook_active"):

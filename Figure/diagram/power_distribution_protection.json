@@ -1,0 +1,228 @@
+{
+  "name": "交流分路与接触器保护结构",
+  "width": 1000,
+  "height": 395,
+  "width_mm": 145,
+  "source": "EPLAN 电源图 9–13 页、加热回路 26/32 页",
+  "nodes": [
+    {
+      "id": "mains",
+      "text": "三相五线进线\nL1/L2/L3/N/PE",
+      "x": 25,
+      "y": 151,
+      "w": 188,
+      "h": 90,
+      "role": "neutral"
+    },
+    {
+      "id": "f1",
+      "text": "总断路器\nF1",
+      "x": 263,
+      "y": 151,
+      "w": 141,
+      "h": 90,
+      "role": "neutral"
+    },
+    {
+      "id": "switch",
+      "text": "OFF 与温控开关 S5\n联锁 K1、K2 线圈",
+      "x": 460,
+      "y": 162,
+      "w": 220,
+      "h": 75,
+      "role": "thermal"
+    },
+    {
+      "id": "k1",
+      "text": "K1 与 F2\n动力分路",
+      "x": 488,
+      "y": 56,
+      "w": 167,
+      "h": 78,
+      "role": "control"
+    },
+    {
+      "id": "k2",
+      "text": "K2 与 F3\n辅助分路",
+      "x": 488,
+      "y": 267,
+      "w": 167,
+      "h": 78,
+      "role": "control"
+    },
+    {
+      "id": "load",
+      "text": "A/B 伺服驱动\n热床、双侧加热箱",
+      "x": 736,
+      "y": 56,
+      "w": 239,
+      "h": 78,
+      "role": "neutral"
+    },
+    {
+      "id": "aux",
+      "text": "24 V 开关电源\n及交流辅助负载",
+      "x": 736,
+      "y": 267,
+      "w": 239,
+      "h": 78,
+      "role": "neutral"
+    },
+    {
+      "id": "pe",
+      "text": "PE 排\n保护接地",
+      "x": 25,
+      "y": 267,
+      "w": 188,
+      "h": 78,
+      "role": "neutral"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mains",
+      "to": "f1",
+      "points": [
+        [
+          213,
+          196
+        ],
+        [
+          263,
+          196
+        ]
+      ],
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "from": "f1",
+      "to": "k1",
+      "points": [
+        [
+          404,
+          176
+        ],
+        [
+          443,
+          176
+        ],
+        [
+          443,
+          95
+        ],
+        [
+          488,
+          95
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "f1",
+      "to": "k2",
+      "points": [
+        [
+          404,
+          224
+        ],
+        [
+          443,
+          224
+        ],
+        [
+          443,
+          306
+        ],
+        [
+          488,
+          306
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "switch",
+      "to": "k1",
+      "points": [
+        [
+          570,
+          162
+        ],
+        [
+          570,
+          134
+        ]
+      ],
+      "role": "thermal",
+      "dashed": true
+    },
+    {
+      "from": "k1",
+      "to": "load",
+      "points": [
+        [
+          655,
+          95
+        ],
+        [
+          736,
+          95
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "k2",
+      "to": "aux",
+      "points": [
+        [
+          655,
+          306
+        ],
+        [
+          736,
+          306
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "mains",
+      "to": "pe",
+      "points": [
+        [
+          119,
+          241
+        ],
+        [
+          119,
+          267
+        ]
+      ],
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "from": "switch",
+      "to": "k2",
+      "points": [
+        [
+          570,
+          237
+        ],
+        [
+          570,
+          267
+        ]
+      ],
+      "role": "thermal",
+      "dashed": true
+    }
+  ],
+  "output": "latex/fig/chapter3/power_distribution_protection"
+}

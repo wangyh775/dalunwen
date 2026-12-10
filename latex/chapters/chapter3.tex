@@ -2,381 +2,393 @@
 \label{chap:electrical-control}
 
 \section{引言}
+\label{sec:ch3-intro}
 
-在第\ref{chap:system-design}章机械热结构的基础上，本章说明电气硬件与控制软件之间的接口关系。硬件部分包括供电、运动驱动、加热执行和多源状态采集；软件部分包括上位机、控制固件及切片参数适配。
+第\ref{chap:system-design}章给出了高温FFF打印机的机械运动机构、近程挤出与水冷热端、高温热床以及双侧强迫热风循环腔体的结构设计和功率选型。为使上述机械与热工部件按预定轨迹和工艺条件协同运行，需要构建配套的电气供配电硬件与分布式软件控制系统。高温成形工况下，系统既要管理热床与双侧加热箱等千瓦级交流加热负载，又要完成多轴运动脉冲生成、热端与腔室多点温度采集、喷嘴接触式测力调平以及打印任务调度，单块微控制器主板难以在兼顾强弱电隔离的同时独立承担全部高频I/O与高层算法计算。
 
-\section{电气系统}
+本章围绕高温FFF打印机的能量分配、信号采集与控制执行链路，将控制系统划分为电气与电子硬件系统、控制固件与上位机软件系统两个部分展开设计。第\ref{sec:electrical-hardware}节以整机硬件系统拓扑图为主线，阐述交流功率侧与低压直流控制侧的供配电架构、配电柜分区与保护配置、上位机与多微控制器的分布式执行接口以及温度、接触力与振动等多源状态测量硬件；第\ref{sec:firmware-software-system}节以软件系统架构图为主线，阐述基于Klipper/Kalico的“上位机计算规划+下位机定时执行”软件架构、打印指令与状态数据流、Modbus多通道温度采集驱动开发与热端预测温控接口、基于称重传感器的接触探测与床面补偿、运动补偿、基于工具头测力的压力提前标定方案以及切片启动流程适配。本章结合接触探测记录、热态全床网格及局部网格评价床面补偿功能。热端三节点传热建模与扩展卡尔曼滤波—非线性模型预测控制（EKF--NMPC）算法推导在第\ref{chap:mpc-temperature}章展开，整机热环境、运动补偿效果及PEEK成形表现则在第\ref{chap:integration-test}章通过实验验证。
 
-电气系统是整个高温FFF打印机的硬件控制中枢，主要由上位机、主控板、运动执行机构、热管理与加热组件、传感系统及供电模块组成。具体包含RK3588上位机、STM32H7主板、雷赛CL57C步进电机驱动器、57CME系列闭环步进电机、明伟48V 600W与24V 600W开关电源、固态继电器、各类传感器（PT1000温度传感器、热敏电阻、压力传感器等）、挤出机控制板及热端加热组件等。电气系统实物图和原理图分别如图~\ref{fig:electrical-photo}和图~\ref{fig:electrical-schematic}所示。
+\section{电气与电子硬件系统设计}
+\label{sec:electrical-hardware}
+
+\subsection{电气与电子系统总体方案}
+\label{sec:hardware-topology}
+
+热床和双侧加热箱固定在机身上，单个负载的额定功率均超过千瓦；挤出电机、热端和测温元件则随打印头在平面内往复运动。若将这些器件全部从配电柜逐一接线，电机绕组线、加热线和测温线均需穿过拖链。为适应两类负载在功率和安装位置上的差异，整机采用柜内集中配电、固定侧主板控制机身设备、随动工具板就近连接打印头器件的方案。喷嘴测力和多点测温各设采集模块，以适配应变电桥和热电偶的微弱输出信号。
+
+整机硬件的连接关系见图~\ref{fig:electrical-topology}。交流进线在柜内分路，分别向运动驱动、交流加热和辅助设备供电；开关电源将其中一路转换为低压直流，供主板、工具板及相应负载使用。RK3588上位机与固定侧主板、称重采集节点和多点测温模块通信。固定侧主板向外置运动驱动器和加热支路发送控制信号，并通过CAN总线连接打印头工具板。由此，交流加热电流留在柜内功率器件与固定负载之间，随动工具板所需的供电与通信则经拖链引至打印头。
 
 \begin{figure}[htbp]
   \centering
-  \begin{subfigure}[b]{0.48\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{fig/chapter2/电气系统实物图.png}
-    \caption{电气系统实物图}
-    \label{fig:electrical-photo}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[b]{0.48\textwidth}
-    \centering
-    \includegraphics[width=\textwidth]{fig/chapter2/电气系统原理图.png}
-    \caption{电气系统原理图}
-    \label{fig:electrical-schematic}
-  \end{subfigure}
-  \caption{电气系统实物与原理图}
-  \label{fig:electrical-overview}
+  \fbox{\parbox[c][18mm][c]{0.87\linewidth}{\centering 整机硬件拓扑图占位}}
+  \caption{整机供配电、控制节点与机身负载的连接关系}
+  \label{fig:electrical-topology}
 \end{figure}
 
-电气系统的拓扑结构如图~\ref{fig:electrical-topology}所示。整个系统以RK3588上位机为控制核心，向下通过USB链路与下位设备通信。RK3588一方面通过USB转RS485转换器连接S16TC热电偶采集模块，实现16通道高温数据的采集；另一方面通过USB连接STM32H7主控板，由主控板执行运动控制和基础温度控制指令。STM32H7主控板通过STEP/DIR脉冲信号驱动7路雷赛CL57C步进电机驱动器，分别控制X、Y、Z1、Z2、Z3、A、B轴机构电机以及2路挤出机电机。在热管理方面，主控板通过PWM信号控制固态继电器（SSR），分别驱动双路热端加热器、220V热床加热器和腔室PTC加热器。温度反馈方面，PT1000传感器和NTC热敏电阻直接接入主控板的ADC接口。供电系统采用双路开关电源方案：48V/600W电源为步进电机驱动器供电，24V/600W电源为主控板、散热风扇、各类传感器及辅助模块供电。
+\subsection{整机供配电与保护回路设计}
+\label{sec:power-distribution-protection}
+
+% EPLAN PDF 第10--14页：交流进线、接触器、配电端子与PE。第20、28、34、36页：控制输出、SSR、负载与冷却回路。
+% 第6页为初拟功率表。热床容量与Z轴驱动形式采用实装确认值。
+整机电源原理图采用380/220~V三相五线进线。三根相线、中性线和保护接地线经端子排X1引入配电柜，各单相交流负载接在相线与中性线之间。总断路器F1下设两组分路（图~\ref{fig:power-distribution-protection}）。动力分路由接触器K1控制，经断路器F2和配电端子向平面运动伺服驱动器、热床及左右加热箱供电。辅助分路由接触器K2控制，经断路器F3向明纬LRS-600-24开关电源及交流辅助负载供电。开关电源的$\SSOTConfirmedHardwareDcVoltage\,\mathrm{V}$输出经正、负端子排分配至低压器件，其中Z轴闭环步进驱动器由该直流支路供电。进线保护接地线单独接至X6接地排，再引至开关电源、伺服驱动和加热组件的保护接地点。
 
 \begin{figure}[htbp]
-    \centering
-    \includegraphics[width=0.92\textwidth]{fig/chapter2/hardware-topology.png}
-    \caption{电气系统拓扑结构图}
-    \label{fig:electrical-topology}
+  \centering
+  \fbox{\parbox[c][18mm][c]{0.87\linewidth}{\centering 动力、辅助分路与接触器控制回路图占位}}
+  \caption{整机交流配电与接触器控制回路}
+  \label{fig:power-distribution-protection}
 \end{figure}
 
-\subsection{电机与驱动选型}
+热床和两个加热箱各设一路固态继电器（SSR）。主板的热床输出接热床SSR的直流输入端，两路加热输出分别接两个加热箱SSR的直流输入端。各SSR的交流输出串入对应负载的相线。图纸将热床接至L1，两组加热管分别接至L2和L3，各组均以中性线构成回路。每个加热箱的$\SSOTConfirmedHardwareTubesPerBox$根$\SSOTConfirmedHardwareTubePower\,\mathrm{W}$电热管并联，由同一路SSR通断。这样，主板只需提供低压控制信号，三组加热负载可分别调功，达到峰值时的加热电流也分布在不同相线上。
 
-本系统的运动架构包括X/Y轴的CoreXY结构、Z轴的滚珠丝杠机构以及近程挤出机机构。为确保电机在高速、高加速度运行中不发生失步，需要基于设定的运动指标对各轴步进电机的驱动力矩进行校核计算。
+表~\ref{tab:electrical-load-branches}给出主要负载的额定配置。按单相阻性负载关系$I=P/U$估算，在220~V下，热床支路满功率电流约为9.1~A，每个加热箱约为7.3~A。原理图为三路加热支路分别配置直流输入、交流输出的15~A固态继电器。估算电流给出了各支路的连续通流需求，柜内工作温度和散热条件还会影响SSR的可用电流。伺服电机标称的750~W为轴端额定输出功率，开关电源标称的600~W为直流输出容量，二者的交流进线电流分别取决于驱动器和电源的输入特性。
 
-\subsubsection{X/Y轴电机选型计算}
-
-X/Y平面采用CoreXY结构，由两台电机通过GT2同步带（节距$p=2\,\mathrm{mm}$）耦合驱动。同步轮齿数$z$设定为20。根据设计指标，X/Y平台单轴纯平动的最大移动速度$v_{\max}=500\,\mathrm{mm/s}$，最大加速度$a_{\max}=20\,\mathrm{m/s^2}$，平台等效移动质量估算为$m=5\,\mathrm{kg}$。
-
-同步轮每转一周，同步带沿节线方向移动的距离为：
-\begin{equation}
-s = p z = 2 \times 20 = 40\,\mathrm{mm/rev}
-\end{equation}
-同步轮的等效节圆半径$r$为：
-\begin{equation}
-r = \frac{s}{2\pi} = \frac{40}{2\pi} \approx 6.37\,\mathrm{mm} = 0.00637\,\mathrm{m}
-\end{equation}
-
-在单轴纯X或纯Y平动、速度达到$500\,\mathrm{mm/s}$时，电机同步轮转速$n$为：
-\begin{equation}
-n = \frac{v_{\max}}{s} = \frac{500}{40} = 12.5\,\mathrm{rev/s} = 750\,\mathrm{r/min}
-\end{equation}
-若系统控制允许X、Y分量同时达到最高速度，则在斜向运动时单台电机的最高转速可能进一步提升，因此该转速为单轴纯运动的基础参考值。
-
-忽略摩擦阻力和传动损失，使平台达到最大加速度$a_{\max}$所需的理想惯性驱动力$F$为：
-\begin{equation}
-F = m a_{\max} = 5 \times 20 = 100\,\mathrm{N}
-\end{equation}
-
-在CoreXY结构理想对称、纯X或纯Y方向运动时，两台电机同向或反向等幅参与驱动，每台电机承担的等效切向力约为总力的一半（$F_t = F/2 = 50\,\mathrm{N}$），故单台电机轴端所需的理想惯性转矩$T_{\mathrm{ideal}}$为：
-\begin{equation}
-T_{\mathrm{ideal}} = F_t r = 50 \times 0.00637 = 0.318\,\mathrm{N\cdot m}
-\end{equation}
-考虑到导轨摩擦、皮带与轴承阻力、微步细分引起的高速力矩衰减及连续工作温升等因素，引入安全系数$K$（取$1.5 \sim 2.5$）对理想转矩进行放大，单台电机的参考转矩需求范围为：
-\begin{equation}
-T_{\mathrm{req}} = K T_{\mathrm{ideal}} = 0.477 \sim 0.795\,\mathrm{N\cdot m}
-\end{equation}
-
-\subsubsection{Z轴电机选型计算}
-
-Z轴升降平台采用滚珠丝杠直驱。丝杠导程$L=5\,\mathrm{mm}$，滚珠丝杠传动效率设定为$\eta=0.9$。Z轴最大升降速度$v_{z,\max}=50\,\mathrm{mm/s}$，最大加速度$a_{z,\max}=2\,\mathrm{m/s^2}$，Z轴承载平台及打印件等效质量$m_z=20\,\mathrm{kg}$。
-
-丝杠每转一周轴向位移即为导程（$s_z = L = 5\,\mathrm{mm/rev}$）。在最大升降速度下，Z轴电机转速$n_z$为：
-\begin{equation}
-n_z = \frac{v_{z,\max}}{L} \times 60 = \frac{50}{5} \times 60 = 600\,\mathrm{r/min}
-\end{equation}
-
-Z轴运行的最不利工况为上升加速阶段。此时电机需同时克服重力$G$与加速惯性力$F_{z,a}$，重力加速度$g$取$9.81\,\mathrm{m/s^2}$，总驱动力$F_z$为：
-\begin{equation}
-F_z = G + F_{z,a} = m_z g + m_z a_{z,\max} = 20 \times 9.81 + 20 \times 2 = 196.2 + 40 = 236.2\,\mathrm{N}
-\end{equation}
-
-滚珠丝杠将轴向力转换为电机轴端转矩的关系式为：
-\begin{equation}
-T_z = \frac{F_z L}{2\pi\eta} = \frac{236.2 \times 0.005}{2\pi \times 0.9} \approx 0.209\,\mathrm{N\cdot m}
-\end{equation}
-同样引入$K=2 \sim 3$的安全系数，Z轴电机的参考转矩需求范围为：
-\begin{equation}
-T_{z,\mathrm{req}} = K T_z = 0.418 \sim 0.627\,\mathrm{N\cdot m}
-\end{equation}
-
-\subsubsection{电机选型结论}
-
-结合上述理论计算及高温环境长时间连续工作的严格要求，系统X、Y轴最终选用雷赛57CME06闭环步进电机，Z轴选用雷赛57CME26闭环步进电机，并统一搭配雷赛CL57C闭环驱动器作为运动执行部件。 考虑到等效移动质量 5kg 为保守估计且CoreXY具备双带耦合驱动优势，57CME06 额定0.6$\,\mathrm{N\cdot m}$ 的力矩充分满足系统的高动态响应需求。选用闭环步进电机可通过其内置的高精度编码器实现位置闭环与动态转矩补偿，从而在$750\,\mathrm{r/min}$的高速运行与高惯量启停中有效避免丢步现象。为支持外置的闭环驱动器通讯，下位机主板采用了搭载高性能STM32H7芯片的主控板，满足高速大批量步进脉冲的生成及复杂控制计算需求。
-
-\subsection{温度与状态传感系统选型}
-
-针对PEEK、PEI等高性能材料的成形需求，喷头工作温度需高达$500^\circ\mathrm{C}$，热床及成形腔工作温度需达到$200^\circ\mathrm{C}$。在如此极端的温场环境下，常规NTC热敏电阻极易老化且表现出严重的非线性，因此必须采用更加稳定可靠的宽温域传感器。在精度要求为$\pm 2^\circ\mathrm{C}$的前提下，铂电阻（RTD）与热电偶均满足量程需求。其中铂电阻具有更高的线性度和长期稳定性，适用于对温控精度要求较高的测温点；K型热电偶则具有量程宽、响应快、成本低的优点，适用于精度要求相对宽松的测温场合。
-
-基于上述分析，本系统对不同测温点采用差异化的传感器配置方案。对于热端温度测量，由于挤出温度的微小波动会直接影响熔体黏度和挤出稳定性，对温控精度要求较高，因此选用二线制PT1000铂电阻温度传感器。PT1000在$0^\circ\mathrm{C}$时标称电阻为$1000\,\Omega$，灵敏度约为$3.85\,\Omega/^\circ\mathrm{C}$，相比PT100具有更强的抗导线电阻干扰能力。经计算，在$150^\circ\mathrm{C}$的高温腔体内，截面积为$0.785\,\mathrm{mm^2}$、总长为$3\,\mathrm{m}$的铜导线引入的附加电阻约为$0.097\,\Omega$，在两线制PT1000接法下仅产生约$0.025^\circ\mathrm{C}$的测温误差，远低于系统精度要求。该高精度温度采样信号将作为热端模型预测控制（Model Predictive Control, MPC）温度控制算法的反馈输入，以克服高温热端大热惯性、大滞后和非线性传热带来的控制难题，实现喷头温度的快速跟踪与精确稳定，相关温控算法与实验将在第\ref{chap:mpc-temperature}章阐述。对于热床温度和仓温等精度要求相对宽松且工作温度适中的测温点，选用K型热电偶。K型热电偶的测量范围可达$-200 \sim 1300^\circ\mathrm{C}$，响应速度快且成本较低，配合热电偶变送器将毫伏级信号转换为主控板可读取的标准信号后即可接入系统。
-
-为实现自动化首层校准和床网检测，本系统选用耐高温且不随测试床面材质变化的接触式及力觉传感器方案，通过多次采样获取喷头与热床在多点的实际间隙（z\_offset），消除因高温膨胀导致的物理形变误差。
-
-
-
-S16TC模块采用高精度24位模数转换器（ADC）和全差分电路，内置冷端温度补偿，支持K、J、T、E、R、S、B、N等多种规格热电偶的接入，温度量程覆盖$-200\sim1800^{\circ}\mathrm{C}$，分辨率为$0.1^{\circ}\mathrm{C}$，精度为$\pm1^{\circ}\mathrm{C}$。该模块以Modbus RTU协议作为从机运行，通信接口为RS485，支持光电隔离和防浪涌保护（1500V），电气接口参数如表~\ref{tab:s16tc-params}所示。
-
-\begin{table}[htb]
-    \centering
-    \caption{S16TC热电偶采集模块主要技术参数}
-    \label{tab:s16tc-params}
-    \begin{tabular}{ll}
-        \toprule
-        参数项目 & 规格 \\
-        \midrule
-        采集通道数 & 16 \\
-        ADC精度 & 24位 \\
-        传感器类型 & K/J/T/E/R/S/B/N（每路独立可设） \\
-        温度量程 & $-200\sim1800^{\circ}\mathrm{C}$（取决于传感器） \\
-        分辨率 & $0.1^{\circ}\mathrm{C}$ \\
-        精度等级 & $\pm1^{\circ}\mathrm{C}$ \\
-        采样频率 & $\leq 10\,\mathrm{Hz}$ \\
-        通信协议 & Modbus RTU \\
-        通信接口 & RS485（光电隔离，1500V防浪涌） \\
-        波特率 & 1200$\sim$115200（默认9600） \\
-        数据位/停止位 & 8位/1位 \\
-        校验方式 & NONE/EVEN/ODD（默认NONE） \\
-        工作电压 & DC 7$\sim$35V \\
-        工作温度 & $-40\sim85^{\circ}\mathrm{C}$ \\
-        \bottomrule
-    \end{tabular}
+\begin{table}[htbp]
+  \centering
+  \caption{主要用电负载及其供电支路}
+  \label{tab:electrical-load-branches}
+  \small
+  \begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+    \toprule
+    用电设备 & 供电支路 & 额定配置与连接方式 \\
+    \midrule
+    热床 & 单相交流动力支路 & $\SSOTConfirmedHardwareBedPower\,\mathrm{W}$，硅胶加热垫由一路SSR通断 \\
+    左、右加热箱 & 单相交流动力支路 & 每箱$4\times\SSOTConfirmedHardwareTubePower\,\mathrm{W}$，两箱分相供电，各设一路SSR \\
+    CoreXY伺服驱动器 & 单相交流动力支路 & 两台SV660P分别驱动一台$\SSOTConfirmedHardwareXyServoPower\,\mathrm{W}$伺服电机 \\
+    直流开关电源 & 单相交流辅助支路 & 输出$\SSOTConfirmedHardwareDcVoltage\,\mathrm{V}$，额定容量$\SSOTConfirmedHardwareDcSupplyPower\,\mathrm{W}$ \\
+    Z轴驱动器、主板与工具板 & 24~V直流支路 & 分别向驱动器和板卡供电，工具板就地驱动挤出电机和热端加热棒 \\
+    \bottomrule
+  \end{tabularx}
 \end{table}
 
-由于本系统的上位机（RK3588单板计算机）不具备原生RS485接口，采用中盛科技（东莞）有限公司生产的USB转RS485转换器实现接口转换。该转换器内置CH340 USB串口芯片，通过USB接口与上位机连接，在Linux系统中被识别为标准TTY串口设备（如\texttt{/dev/ttyUSB0}），无需额外驱动。RS485总线的A、B信号线直接连接至S16TC模块的对应端子，完成物理层通信链路的搭建。该方案利用RS485总线的差分信号特性，能够在工业电磁干扰环境下实现可靠的长距离数据传输，且支持多设备挂载，便于后续扩展更多从机设备。
+动力与辅助接触器分别设有启动和保持通路。按主电源原理图，停止按钮S2位于两组线圈控制回路的公共供电端；启动按钮释放后，动力接触器K1经自身辅助触点、温控开关S5和急停触点S3保持吸合。正常运行时，S3或S5断开即解除K1自保持，切断动力分路的伺服与交流加热供电。辅助接触器K2设有独立的保持支路，可继续向低压控制设备供电；按下S2则两组接触器均释放。该接线将运行中反复动作的加热功率开关与切断整组动力电源的触点分开，停热动作可通过硬接线完成。
 
+配电柜位于成形腔背面，与腔内热风区隔开。柜内按回路布置断路器、接触器、SSR及配电端子，伺服动力线和加热线沿功率侧引出；主板、采集模块及其信号线布置在控制侧。热电偶和应变电桥的输出幅值较小，将其引线与伺服动力线、交流加热线分开敷设，可减少长距离平行走线产生的干扰耦合。
 
+\subsection{控制节点与执行接口设计}
+\label{sec:distributed-controllers-interfaces}
 
-\subsection{全域传感节点排布与多源数据采集}
+% EPLAN PDF 第15--30、36、38--39页；电子接口拓扑图按实装给出Z轴CL57C接口。
+整机控制节点按安装位置分为柜内的RK3588上位机和FYSETC Spider H7主板，以及安装在风琴罩上方、随挤出组件运动的FLY SHT36 V3工具板。上位机通过USB与主板通信，主板的脉冲输出、开关量输入及加热输出分别接至固定侧驱动器、限位开关和SSR。工具板经主板的CAN接口接入，24~V、0~V两根电源线与一对CAN差分信号线构成工具板的随动连接。图~\ref{fig:electronic-interconnect-topology}给出各控制节点、执行器和测量模块的接口关系。
 
-为实现高温打印过程的精确闭环控制与状态监测，本系统在整机范围内构建了由22路温度传感节点与1路高精度力传感节点组成的多源数据采集网络。全域传感节点的空间拓扑排布与数据采集架构如图~\ref{fig:sensor-layout}所示。
-
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.85\textwidth]{fig/chapter2/传感器排布示意.png}
-    \caption{高温3D打印系统全域传感节点排布与多源数据采集拓扑图}
-    \label{fig:sensor-layout}
+\begin{figure}[htbp]
+  \centering
+  \fbox{\parbox[c][18mm][c]{0.87\linewidth}{\centering 固定侧与随动侧电子接口拓扑图占位}}
+  \caption{控制节点、驱动器及测量模块的电子接口拓扑}
+  \label{fig:electronic-interconnect-topology}
 \end{figure}
 
-该传感网络的排布并非简单的测量冗余，而是针对不同控制目标的系统性设计，具体排布方案与功能定位如下：
+CoreXY机构由A、B两台电机共同产生平面位移，因而主板为两台SV660P分别输出脉冲和方向信号。原理图中，单端转差分模块将这两类信号转换为两对差分信号，接至各驱动器的脉冲和方向输入端；使能信号经光耦隔离板接至驱动器的伺服使能端。差分传输适应柜内主板与驱动器之间的信号连接，光耦则将主板逻辑输出与驱动器使能输入电路隔开。各驱动器的功率输出接相应电机，电机编码器接回本轴驱动器，构成轴内反馈。Z轴采用雷赛\SSOTConfirmedHardwareZDriverModel{}驱动\SSOTConfirmedHardwareZMotorModel{}闭环步进电机，主板同样提供脉冲和方向指令，Z轴编码器接入其驱动器。机身限位开关另由主板的限位输入端读取。
 
-\subsubsection{基于空间网格的温度场传感布局}
+打印头上的送料和加热由工具板就近执行。挤出电机的两相绕组接至工具板的板载TMC2209驱动输出，热端加热棒接至工具板的功率开关输出。挤出电机、加热棒和热端测温元件均随打印头运动，这种接法把绕组线、加热线和测温引线限制在打印头组件内。安装于机身上的水冷泵与冷排风扇则接至固定侧主板的风扇输出；原理图中三路输出分别对应水泵和两只冷排风扇，水泵按其额定$\SSOTConfirmedHardwareCoolantPumpVoltage\,\mathrm{V}$供电。
 
-在高温打印中，腔体内部并非理想的等温环境，其三维温度场分布会显著影响大型PEEK制件的层间结合强度与结晶速率。为此，系统共部署了22路温度传感节点（其中16路接入S16TC Modbus采集模块，剩余6路直接接入STM32H7主控板的ADC接口与工具板），形成覆盖全域的立体监测网：
+\subsection{温度、力与振动信号采集设计}
+\label{sec:multi-source-sensing-hardware}
 
-\begin{itemize}
-    \item \textbf{热端挤出区（2路）}：1路高精度PT1000铂电阻直接插入热端加热块，作为MPC温度控制算法的主反馈信号；另1路贴附于挤出机与热端之间的压力传感器表面，用于实时监测环境温度以补偿应变片的温度漂移。
-    \item \textbf{热床成形区（4路）}：采用4路K型热电偶分别布置于铝基板热床的中心及边缘三个象限，用于监测并反馈大面积热床的温度均匀性。
-    \item \textbf{高温腔体区（8路）}：在$200^{\circ}\mathrm{C}$封闭腔体的内壁四周（不同高度层）均匀布置8路K型热电偶，用于刻画腔室内的三维温度梯度分布，为后续的热场仿真与流场优化提供实测边界条件。
-    \item \textbf{常温设备区（8路）}：其中4路布置于上层运动机构（电机层），用于直接验证风琴罩的热隔离效果；另外4路布置于底层电气柜，实时监测电源模块与步进电机驱动器的温升状况，当温度超过安全阈值时触发系统降载或急停保护。
-\end{itemize}
+热端测温点随打印头运动，热床、腔壁和隔热结构附近的温场测点固定在机身，两类测点采用不同的接线方式。热端加热块内的二线制PT1000铂电阻接至SHT36工具板，在打印头处完成温度采集，缩短了铂电阻的模拟引线。其读数表征加热块测点温度，为第~\ref{chap:mpc-temperature}章热端温度控制提供反馈。分布在机身各处的K型热电偶则按正、负极性成对接入16通道热电偶采集模块。模块集中完成冷端补偿和模数转换，经RS-485差分总线及USB转换器连接RK3588。由此，各固定测点共用一条数字通信链路，同时保留各自的采集通道，可用于比较热床、成形腔与隔热边界的温度。
 
-\subsubsection{接触力传感与丝材进给监测}
+喷嘴测力沿用第~\ref{sec:extrusion-mechanical-design}节的热端支承结构。热端固定在量程为$\SSOTConfirmedHardwareProbeLoadCellCapacity\,\mathrm{kg}$的\SSOTConfirmedHardwareProbeLoadCellModel{}称重传感器上，喷嘴接触床面时，载荷经热端传至传感器弹性体。四线应变电桥的两根激励线提供桥路电压，两根信号线将桥臂间的差分电压送入ADS1220。按传感器标称灵敏度约$1.8\,\mathrm{mV/V}$和3.3~V激励电压估算，满量程输出约为5.94~mV，轻触床面时的变化更小。因此，测力通道采用屏蔽引线和带可编程增益放大器的24位差分模数转换器，以读取微小的桥路电压变化\cite{tiAds1220}。每次转换完成后，ADS1220通过数据就绪线通知独立的RP2040采集节点，由该节点经SPI读取样本，再通过USB串口送至上位机。同一通道可记录喷嘴触床载荷和挤出过程中传至热端支承处的载荷变化；打印头运动和随动管线牵引也会作用于这一测点。
 
-接触力传感器采用应变片电桥与ADS1220采集链路，主要用于喷嘴接触床面的触发检测和网格调平。悬空挤出条件下可另行采集推进阻力，作为挤出工况分析的辅助量；打印过程中信号还叠加运动惯性、结构变形和接触扰动，因此不将其直接等同于喷嘴熔体压力，也不据此构建实时挤出力闭环。
+振动测量采用SHT36板载的LIS2DW三轴加速度计。工具板固定在挤出组件上，传感器可随打印头记录X、Y方向扫频运动时的加速度响应，测量数据沿工具板已有的CAN链路回传，无需另设随动信号线。第~\ref{chap:integration-test}章据此分析打印头的振动响应\cite{kalicoMeasuringResonances}。
 
-RoadRunner丝材运动传感器布置在进料路径，用于比较指令进给量与实际丝材运动量，识别送料偏差和打滑趋势。该测量反映的是入口侧运动状态，并非喷嘴出口体积流量。两类传感数据在本研究中分别服务于调平和状态监测，其标定及整机应用在第\ref{chap:integration-test}章评价。
+\section{控制固件与上位机软件系统}
+\label{sec:firmware-software-system}
 
-\subsection{挤出机控制板选型}
+\subsection{软件架构与任务分工}
+\label{sec:software-architecture}
 
-在传统的FDM/FFF 3D打印机中，主控板与挤出打印头之间往往需要并行连接步进电机、热端加热棒、多路温度传感器、散热风扇及调平探针等数十根控制与供电线缆。这种复杂的线束在打印头高速往复运动过程中极易发生疲劳折损，且庞大的线槽会显著增加移动部件的整体转动惯量。为了从根本上解决这一问题并提升系统的可靠性，本系统的电气架构在挤出机控制端引入了CAN（Controller Area Network）总线通讯方案，选用广州镁伦电子科技有限公司研发的 FLY SHT36 V3 (Max V3) 工具板作为打印头控制节点。
-
-FLY SHT36 V3 工具板专为36步进电机尺寸设计，能够直接安装于挤出机后方。其核心优势与选型理由主要体现在以下三个方面：
-
-第一，\textbf{极简的线束布局}。该工具板集成了CAN收发器与电源管理模块，通过采用高抗干扰能力的双绞线设计，仅需四根线（24V电源正极、GND、CAN\_H与CAN\_L）即可完成打印头与下位机主控板之间的高速数据交换与大功率供电（支持XT30接口，最大输入15A、峰值30A），彻底替代了原有繁杂的并行接线束。
-
-第二，\textbf{高度集成的硬件与驱动能力}。板载了基于ARM Cortex-M0+架构的Raspberry Pi RP2040微控制器（主频133MHz）以及TMC2209静音步进驱动芯片，可直接驱动挤出机电机。同时，工具板原生集成了MAX31865数字转换芯片，无需外接模拟放大电路即可高精度、低噪声地读取二线/三线/四线制PT1000或PT100铂电阻信号，这与本课题中$500^\circ\mathrm{C}$高温热端选用PT1000传感器的设计完美契合。此外，该板支持高达10A的热端加热输出及两路最大1A的可控风扇输出，充分满足了高温重载挤出工艺的功率需求。
-
-第三，\textbf{原生的状态监测与校准能力}。工具板原生板载了LIS2DW三轴加速度传感器，能够实时采集打印头在高速运行中的三维振动数据，直接无缝对接Klipper固件的输入整形（Input Shaping）算法进行共振补偿校准，避免了以往临时外接加速度计所带来的机械安装误差。
-
-综上所述，FLY SHT36 V3 工具板以CAN总线通讯为基础，通过高度集成的微控制器、电机驱动、精密测温和振动传感模块，极大地简化了高温挤出系统的电气连线，降低了运动惯量，提高了控制链路的抗干扰能力与整体可靠性。
-
-\subsection{供电系统选型与设计}
-
-在高温FFF打印机的高速运行过程中，多个大功率步进电机的频繁启停及高惯量加减速会产生显著的电网波动与反电动势，若与精密控制电路共用同一电源，极易导致瞬态电压跌落或电涌，从而引发主控板死机重启、传感器信号失真等严重的系统不稳定问题。为从根本上保障电气系统的抗干扰能力与运行安全性，本平台在供电方案上采用了48V与24V双电压隔离架构。
-
-具体而言，系统中所有步进电机（包括X、Y、Z轴闭环电机及挤出机电机）的高压驱动部分由一台明纬48V 600W开关电源集中供电，以满足步进电机在高转速下克服反电动势所需的宽电压范围，从而保障电机的高速动态力矩输出。而RK3588上位机、STM32H7主控板、各类传感器网络、散热风扇及CAN工具板的逻辑控制部分，则由独立的一台明纬24V 600W开关电源供电。通过在物理供电链路上将强电驱动与弱电控制完全隔离，有效屏蔽了电机侧的电磁干扰与电压波动，最大程度地保障了微控制器及传感采集电路的安全与稳定。
-
-此外，针对长时间打印大型高温材料制件过程中可能面临的意外断电风险，电气系统中还集成接入了UPS（Uninterruptible Power Supply，不间断电源）模块。当电网发生突发中断时，UPS模块能够在毫秒级内无缝接管上位机及24V主控系统的供电，为主控板触发“断电续打”保护逻辑提供关键的电能缓冲窗口。系统在检测到掉电信号后，将立即停止电机运动与加热操作，自动将当前打印坐标、挤出量与状态信息写入非易失性存储器中保存；待市电恢复后，上位机可据此恢复并接续未完成的打印任务，从而极大地降低了长周期、高价值材料打印任务的试错成本与材料损耗。
-
-\section{控制固件与软件系统}
-
-\subsection{控制固件选型与架构设计}
-
-3D打印固件是安装在打印机主控板上的底层软件，负责将上位机切片软件生成的G代码指令翻译为精确的电子信号，从而控制步进电机、加热器、热床、风扇等硬件部件的协调动作。其核心功能涵盖运动控制、温度调节、指令解析、安全保护以及人机交互等方面，是整个打印系统的核心引擎。固件的性能和功能直接决定了打印机的运动精度、温控稳定性以及可扩展能力。
-
-目前主流的开源3D打印固件主要包括Marlin、Klipper、RepRapFirmware（RRF）和Smoothieware等。Marlin是应用最为广泛的固件，几乎预装于所有消费级FDM打印机，具有生态成熟、稳定性高的优点，但由于其计算任务全部在MCU上完成，在处理复杂运动学算法时受限于单片机算力，容易出现缓冲延迟。RepRapFirmware专为Duet等高性能32位主板设计，处理速度快且网络功能强大，但与特定硬件深度绑定，主板成本较高。Smoothieware作为早期的32位固件先驱，近年来开发活跃度已显著下降。主流3D打印控制固件的综合特性对比如表\ref{tab:firmware-comparison}所示。
-
-\begin{table}[htb]
-    \centering
-    \caption{主流3D打印控制固件综合特性对比}
-    \label{tab:firmware-comparison}
-    \begin{tabular}{lcccc}
-        \toprule
-        对比维度 & Marlin & Klipper & RepRapFirmware & 厂商定制固件 \\
-        \midrule
-        系统架构 & MCU独立控制 & 上位机+MCU分离 & MCU独立控制 & MCU独立控制 \\
-        硬件要求 & 普通主板 & 普通主板+外部主机 & 高性能主板 & 原厂主板 \\
-        运算性能 & 良好 & 极佳 & 极佳 & 良好 \\
-        高级功能 & 全面 & 极其丰富 & 极其丰富 & 受限 \\
-        自定义程度 & 中（需重新编译） & 高（修改配置文件） & 高 & 极低 \\
-        部署成本 & 较低 & 中（主机成本） & 较高（主板成本） & 较低 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
-
-Klipper采用了与上述固件截然不同的架构思路。它将运动规划等计算密集型任务从打印机主控板的MCU卸载至外部上位机（如单板计算机）执行，MCU仅负责接收上位机下发的二进制步进指令并控制底层硬件。这种架构带来了三方面显著优势：其一，借助上位机的强大算力，可实现输入整形（Input Shaping）等复杂运动学算法，有效抑制运动残余振动，在提升打印速度的同时改善表面质量；其二，配置修改仅需编辑文本文件并重启服务即可生效，无需重新编译和刷写固件，大幅降低了开发与调试门槛；其三，Klipper为各类MCU芯片提供了统一的硬件抽象层（HAL），应用层代码具有跨平台通用性，同一套固件可适配多种主板，仅需根据引脚复用情况进行配置调整。
-
-Klipper 固件生态系统采用了一种典型的“计算与执行分离”的分层架构，其生态系统架构与数据流向如图~\ref{fig:klipper-ecosystem}所示。
+针对高温FFF打印对非线性模型预测温控、高频步进插补、多通道温度监测及接触式网格补偿的综合需求，传统单微控制器固件（如将G-code解析、轨迹规划与脉冲发生全部置于单片MCU内的架构）受限于嵌入式算力与内存容量，难以在不影响步进定时精度的前提下扩展复杂算法。为此，本系统基于Klipper开源分布式架构并选用其功能增强分支Kalico构建整机控制软件体系\cite{Klipper3dKlipper2026,kalicoCodeOverview}。软件系统的分层架构与数据流向如图~\ref{fig:klipper-ecosystem}所示。
 
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.90\textwidth]{fig/chapter2/software-architecture.png}
-  \caption{Klipper 3D打印生态系统架构与数据流向图}
+  \caption{Klipper/Kalico分布式控制系统软件架构与数据流向图}
   \label{fig:klipper-ecosystem}
 \end{figure}
 
-从图~\ref{fig:klipper-ecosystem}中可以看出，该生态系统呈现明显的模块化分层设计，涵盖了前端用户界面、中间件服务以及核心控制与底层硬件执行模块。在顶层（表现层），系统提供了平行的控制方案：用户既可以通过传统的 OctoPrint 经由虚拟串口（\texttt{/tmp/printer}）发送 G-code，也可以采用更现代的方案，即通过 Web 前端（如 Mainsail, Fluidd 等 User Interfaces）利用 JSON RPC 协议与 Moonraker 中间件进行交互。Moonraker 作为专门为 Klipper 设计的 API 服务器，通过 Unix 域套接字（\texttt{/tmp/klippy\_uds}）与核心逻辑层 Klipper Host 进行高速进程间通信。
+系统软件由表现交互层、中间件服务层、上位机核心控制层（Klippy Host）与底层微控制器固件层（MCU Firmware）四部分构成。在表现层与中间件层，用户通过Mainsail或Fluidd等Web前端以及OrcaSlicer切片软件，基于HTTP与JSON-RPC协议访问运行在RK3588上的Moonraker API服务器\cite{moonrakerConfiguration}；Moonraker负责打印文件管理、切片对象元数据预处理、温度与状态历史缓存，并通过本地Unix域套接字与核心进程Klippy实现双向异步通信。
 
-Klipper Host 是整个架构的计算中枢，负责解析指令并进行复杂的运动学路径规划。在底层（硬件执行层），Klipper Host 将规划好的高精度时间调度指令，通过 USB、UART 或 CAN 总线并行下发给一个或多个物理微控制器（Klipper Firmware），MCU负责在精确的微秒级时间点翻转引脚电平控制电机或加热器，并回传传感器数据。此外，架构还支持通过本地套接字（\texttt{/tmp/klipper\_host\_mcu}）控制上位机自身的 GPIO（Klipper Host MCU），从而允许直接挂载外部加速度计等传感器，极大地扩展了系统的硬件接入能力。这种高度模块化和双向数据流的设计，不仅保证了底层硬件执行的实时性，也为上层应用提供了极高的扩展灵活性。
+在核心控制层与底层固件层之间，系统遵循“上位机负责计算规划与时间调度、MCU负责确定性硬件定时执行”的分工原则\cite{kalicoCodeOverview}。运行于RK3588 Linux环境下的Klippy进程采用Python结合C语言扩展模块编写，统一加载硬件映射与控制配置文件，集中完成G-code语法解析、前瞻运动规划（Look-ahead）、CoreXY运动学逆解、输入整形脉冲卷积、压力提前速度叠加、Modbus温度轮询、第\ref{chap:mpc-temperature}章的热端EKF--NMPC在线求解以及称重探针的五段折线接触分析。底层STM32H7主板、SHT36工具板RP2040及称重采集RP2040均刷写轻量级C语言实时固件，各MCU内部维护本地硬件定时器与事件队列，不参与复杂浮点规划，仅在上位机指定的微秒级硬件时钟计数值（Clock Tick）到达时精确触发GPIO步进脉冲翻转、PWM占空比更新、ADC/SPI采样及阈值比较中断。
 
-\subsection{Kalico分支增强特性与断电保护}
+本研究在具体实现中选用Kalico分支而非Klipper主线版本，主要基于三项与本机硬件及控制目标直接对应的工程特性：一是Kalico原生提供了称重传感器接触探测功能，支持MCU端二阶节（SOS）实时数字滤波、触发后慢速回撤（Pullback）及上位机侧五段折线接触点重建与质量评估\cite{kalicoLoadCell}；二是Kalico改进了步进时间压缩协议与平滑输入整形接口，并支持将输入整形后的打印头运动轨迹线性投影至挤出机E轴，实现压力提前（PA）与输入整形（IS）的时序同步，减小XY轴与E轴在拐角变速处的动态失配\cite{kalicoPressureAdvance,kalicoResonanceCompensation}；三是其模块化Python扩展机制便于直接挂载本机开发的基于Modbus RTU的多通道热电偶驱动与热端EKF--NMPC控制器。
 
-综合考虑高温FFF打印系统对复杂温控算法（如模型预测控制）、多传感器数据融合以及闭环挤出力控制等高级功能的需求，本系统对固件的计算能力和可扩展性提出了较高要求。Marlin等传统固件受限于MCU算力，难以高效运行上述复杂算法；而Klipper的"上位机+MCU"架构能够充分利用上位机资源进行实时计算与数据处理，且其开源性便于深度定制开发。因此，本研究选用Klipper开源固件体系作为底层控制平台，并在具体实现上采用其社区活跃分支Kalico而非官方主分支。
+\subsection{打印指令与控制数据流程}
+\label{sec:control-data-flow}
 
-Kalico是Klipper的社区活跃分支（fork），在完整保留Klipper核心架构与全部功能的基础上，由社区开发者持续引入官方主分支尚未合入的实验性特性和改进。相较于Klipper主分支，选择Kalico的核心依据在于其在温度控制、运动精度和挤出补偿三个关键维度上的实质性功能增强。
+打印任务在软件系统内部的执行过程由前向控制指令流与反向状态反馈流共同组成。在前向指令链中，切片软件生成的G-code文本经Moonraker传入Klippy后，首先由G-code解析器转换为内部运动段，送入前瞻缓冲队列。前瞻规划器依据相邻轨迹段的夹角限制拐角衔接速度，并在最大速度与加速度约束下生成各运动段的梯形速度曲线。随后，运动学模块按第\ref{sec:motion-design}节式~\eqref{eq:corexy-inv}将笛卡尔空间轨迹映射为CoreXY电机A、B及Z轴的位移曲线；若启用了床面网格补偿，移动分段器（Move Splitter）在轨迹进入运动队列前按当前$(X,Y)$坐标插值叠加Z向高度修正量\cite{kalicoBedMesh}；若启用了输入整形与压力提前，规划器进一步对X/Y运动段施加整形脉冲卷积，并同步计算挤出机E轴的瞬时补偿速度\cite{kalicoPressureAdvance}。
 
-在温度控制方面，Kalico原生集成了模型预测控制（Model Predictive Control, MPC）温度控制模块，作为一种有别于传统PID控制的高级温控策略，MPC通过建立加热系统的热动力学模型，对未来温度变化趋势进行预测并提前调整加热功率输出，能够有效克服高温热端固有的大热惯性、大滞后和非线性传热特性，显著提升喷头温度的动态跟踪精度与稳态稳定性。此外，Kalico还引入了Velocity PID控制器、多温度点多PID参数曲线保存与切换（PID\_PROFILE）以及双闭环PID控制（Dual-loop PID）等增强温控功能，为复杂高温工况下的多目标温度控制提供了丰富的算法接口。
+完成高层轨迹求解后，Klippy内部的迭代步进求解器将连续位置曲线离散化为步进脉冲时刻序列，并将步进序列压缩为二进制定时指令，经USB或CAN总线提前数秒下发至各目标MCU的接收缓冲区。由于Klippy与多块异构MCU（STM32H7与多颗RP2040）各自拥有独立的晶体振荡器，系统通过周期性发送时钟同步报文，在线估计主机系统时钟与各MCU硬件计数器之间的线性偏置与频率漂移，从而将统一的打印时间轴准确映射为各MCU本地的硬件定时器计数值。这一预调度与多MCU时钟同步机制使步进脉冲和加热动作的微秒级时序完全由MCU硬件定时器保证，消除了Linux非实时内核调度抖动及USB/CAN总线瞬时通信延迟对运动同步精度的影响。
 
-在运动精度方面，Kalico引入了高精度步进压缩协议（High Precision Stepping），通过在步进时间压缩公式中增加泰勒展开的二阶项并采用定点数运算，将步进时间误差从传统一阶近似的系统偏差降低至约$\pm 1.5\%$以内，有效消除了加速段连接处的系统性振动伪影，使加速曲线更加平滑。与此同时，Kalico还提供了平滑输入整形器（Smooth Input Shapers），采用多项式平滑函数替代传统离散脉冲输入整形器，在实现共振频率抑制的同时生成类似于S曲线的平滑加速度变化，进一步降低了高速运动中的残余振动，提升了打印件表面质量。
+在反向状态反馈链中，各MCU及外设按既定采样周期向Klippy回传测量数据：SHT36工具板以固定周期上报MAX31865测得的热端PT1000温度，驱动EKF状态更新与NMPC滚动功率计算；S16TC模块经Modbus RTU总线返回16路热电偶温度，更新热床、成形腔及隔热边界状态；在执行归零与网格探测期间，称重采集RP2040一方面在本地运行实时数字滤波以触发高速Z轴停止信号，另一方面将ADC原始码值和滤波后的力值批量上传至Klippy。上位机将力值与工具头运动时序对齐，解算喷嘴与床面的接触位置。
 
-在挤出补偿方面，Kalico实现了挤出机压力提前与输入整形的同步协调（Extruder PA Synchronization with Input Shaping）。传统Klipper的压力提前算法独立于输入整形器运行，当X轴与Y轴的共振频率不一致或压力提前平滑时间与整形器持续时间存在显著差异时，挤出量补偿与实际打印头运动状态之间会产生失配，导致转角处出现挤出波动。Kalico通过将输入整形后的实际打印头运动轨迹线性投影至挤出机E轴，使挤出量补偿与整形后的真实工具头速度变化精确同步，有效减少了挤出机速度的异常波动和频繁的收退丝动作，显著改善了直驱挤出机在短耗材路径条件下的打印稳定性。
+\subsection{温度采集集成与温控任务接口}
+\label{sec:temp-acquisition-control-interface}
 
-此外，Kalico还提供了可dockable探针原生支持、TMC驱动回零电流自适应调节、Python宏编程以及自定义插件系统等增强功能，这些功能为力传感器集成、自动化调平校准和挤出力闭环控制等后续研究内容的开发提供了更为灵活的软件框架。本系统在保留Klipper原有运动控制和温控功能的基础上，针对高温挤出工艺的特殊需求进行功能扩展。
+高温FFF打印系统需要同时管理用于闭环控制的反馈温度通道与用于全机状态监控的多路热电偶通道。Kalico原生温度子系统仅支持直接连接在MCU引脚上的NTC热敏电阻或SPI接口铂电阻芯片，不具备通过Linux主机串口访问外部Modbus RTU多通道采集设备的能力。为此，本研究在Kalico主机端开发了Modbus RTU温度采集驱动，将S16TC模块的16路K型热电偶纳入固件统一温度管理框架。
 
-针对高温材料打印通常耗时较长、一旦意外断电将导致昂贵材料和打印件报废的问题，本系统在 Klipper 固件生态中集成了断电续打（Power Loss Recovery）功能。借助 Klipper 的高扩展性与模块化架构，系统采用软硬件协同的方式实现该功能：在硬件端，配置专用超级电容备用电源模块（如 FLY KPPM 模块），当检测到外部电源意外断电时，该模块可在瞬间提供短暂的备用电量并向主板发送掉电信号；在软件端，Klipper 固件接收到紧急中断信号后，会立即触发响应宏指令（Macro），在电容耗尽前将当前喷头的三维物理坐标、热端与热床的目标温度以及打印任务的进度（G-code行号）等关键状态信息快速保存至上位机，并控制喷头沿 Z 轴快速抬升以脱离打印件表面，防止高温喷嘴烫损模型表面。当系统恢复供电重启后，切片与控制软件可通过读取本地断点状态文件，完成原点复归并重新加热至目标温度后，精准恢复至断电瞬间的物理坐标继续执行未完成的打印任务，有效提升了高温 3D 打印平台在长时间工作任务下的系统可靠性。
+在通信协议层面，S16TC模块作为Modbus RTU从机运行，16路温度数据以16位有符号整数形式顺序存储于起始地址为\texttt{0x0000}的保持寄存器中（功能码\texttt{0x03}），寄存器数值除以比例系数$10$即为摄氏温度值（分辨率$0.1\,^{\circ}\mathrm{C}$）\cite{modbusSerialGuide}。当主机一次性轮询全部16个通道时，发送的8字节查询帧与从机返回的37字节响应帧结构如表~\ref{tab:modbus-frames}所示。
 
-Klipper固件原生集成了多项高级运动控制与打印补偿功能，本系统在二次开发中充分利用并适配了这些功能模块，主要包括以下三个方面。
+\begin{table}[htbp]
+  \centering
+  \caption{S16TC模块Modbus RTU查询与响应帧格式}
+  \label{tab:modbus-frames}
+  \small
+  \begin{tabularx}{\textwidth}{l c c c >{\centering\arraybackslash}X c}
+    \toprule
+    报文类型 & 从机地址 & 功能码 & 地址/字节数 & 数据域内容 & CRC16 \\
+    \midrule
+    主机查询帧（8字节） & \texttt{01} & \texttt{03} & 起始 \texttt{00 00} & 寄存器数 \texttt{00 10}（16路） & \texttt{44 06} \\
+    从机响应帧（37字节） & \texttt{01} & \texttt{03} & 计数 \texttt{20}（32B） & 通道1$\sim$16温度（每路2B） & 2字节校验 \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
 
-\subsection{打印补偿算法配置}
+温度采集驱动采用集中轮询、按通道分发的方式。总线配置统一指定串口、波特率、从机地址及轮询周期，各测温点按采集模块的通道号接入温度管理系统。Klippy启动后，驱动按设定周期发送读取报文，接收响应帧后依次校验从机地址、功能码与CRC16校验码；校验通过后，将各通道16位有符号寄存器值换算为摄氏温度，经有效量程检查后按通道提供给相应的温控回路或监控界面。对本地代码边界的核查表明，当单次串口读取发生超时或CRC校验错误时，当前模块默认保留上一周期温度值，并在连续通信错误超过设定次数后延长轮询间隔；对于传感器开路对应的特定原始标志值，模块记录警告日志并继续沿用历史温度。因此，在将外部Modbus通道用于闭环加热控制时，不能仅依赖软件读数判断传感器实时完好性，还需结合第\ref{sec:power-distribution-protection}节所述的硬件断电路径设计加热保护。
 
-\subsubsection{压力提前}
+在热端预测温控接口方面，本系统已将第\ref{chap:mpc-temperature}章建立的三节点热网络EKF--NMPC温度控制器集成至Kalico热端控制回路并用于正式打印。SHT36工具板通过MAX31865采集的PT1000温度$T_s$按固定采样周期（$\Delta t = 0.3\,\mathrm{s}$）上报至Klippy主机端的控制更新回调；控制器在每个周期读取当前传感器实测温度$T_s$、上一周期实际施加的电加热功率$u_{\mathrm{last}}$以及由运动规划器前瞻提取的丝材进给速度$v_f$，先通过扩展卡尔曼滤波器（EKF）在线更新加热棒、加热块与传感器的三节点状态估计$[\hat T_h,\hat T_b,\hat T_s]^{\mathrm{T}}$，再以该状态为初值调用基于解析伴随灵敏度的投影梯度求解器，在$[0,100]\,\mathrm{W}$功率约束内计算出最优加热功率$u_0$，最后将其归一化为PWM占空比指令下发至SHT36工具板执行。该三节点热模型的参数辨识、EKF可观测性证明、伴随梯度推导及400$\sim$450$\,^{\circ}\mathrm{C}$阶跃与连续挤出抗扰实验结果在第\ref{chap:mpc-temperature}章详细阐述。
 
-在熔融沉积制造工艺中，挤出系统内部存在不可忽视的弹性迟滞效应。当打印头加速运动时，喷嘴内的实际挤出流量滞后于送料电机的指令位置，这是因为耗材在加热腔内被压缩后需要一定时间才能建立稳态的挤出压力；反之，当打印头减速时，残余压力会使挤出量在一段时间内超出指令值。这种压力建立与释放的滞后会导致打印件在转角处出现挤出不足或过度堆积（俗称“凸点”），并在空驶移动后产生拉丝。
+\subsection{基于称重传感器的自动探测与自适应床面补偿验证}
+\label{sec:load-cell-probing-adaptive-mesh}
 
-Klipper采用线性压力提前（Pressure Advance, PA）模型对上述现象进行补偿。该模型的核心思想是：将挤出机的指令位置表示为名义位置与一个与名义速度成正比的补偿项之和，即
+高温FFF成形中，热床与机架在升温至百摄氏度以上时会产生可观的热膨胀与热态翘曲，传统电感或电容式接近开关在高温环境易发生温漂甚至失效，且探针与喷嘴之间的横向偏移（X/Y Offset）会在导轨存在微倾角时引入阿贝误差。为此，本系统利用第\ref{sec:extrusion-mechanical-design}节与第\ref{sec:multi-source-sensing-hardware}节构建的称重传感器硬件链，在Kalico固件中打通了喷嘴直接接触式自动探测、中心精密Z归位、全幅床面网格与自适应局部床面网格补偿功能。其完整信号处理与控制执行流程如图~\ref{fig:probe-mesh-workflow}所示。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.92\textwidth]{fig/chapter3/probe_mesh_workflow.pdf}
+  \caption{称重传感器接触探测与自适应床面网格补偿流程}
+  \label{fig:probe-mesh-workflow}
+\end{figure}
+
+喷嘴以较小的接触力触发停止，接触探测主要考察触发时刻的重复性与停止过程的安全性\cite{kalicoLoadCell}。设喷嘴产生真实物理接触的时刻为$t_0$，Z轴最终停止的时刻为$t_1$，则总触发延迟$\Delta t = t_1 - t_0 \approx t_{\mathrm{ADC}} + t_{\mathrm{filter}} + t_{\mathrm{decision}} + t_{\mathrm{stop}}$会在探测下降速度$v_z$下产生附加下压超调位移$\Delta z \approx v_z \Delta t$。在$f_s=660\,\mathrm{SPS}$采样率下，若取探测速度$v_z=2\sim 5\,\mathrm{mm/s}$，单个采样周期对应的Z向位移离散度约为$3.0\sim 7.6\,\mu\mathrm{m}$。为在不引入过大相位滞后的前提下滤除温度慢漂、工频干扰与高频机械振动，Klippy主机在启动时根据采样率设计数字滤波器系数，并下发至RP2040微控制器以定点数二阶节（Second-Order Sections, SOS）级联形式在线因果运行。本机配置由三部分组成：截止频率为$0.8\,\mathrm{Hz}$的二阶高通滤波器，用于消除热态结构缓慢热膨胀与传感器零点慢漂；中心频率为$50\,\mathrm{Hz}$与$100\,\mathrm{Hz}$（品质因数$Q=2$）的双陷波滤波器，用于定点抑制交流加热与电源工频谐波；截止频率为$120\,\mathrm{Hz}$的二阶低通滤波器，用于衰减高频结构振铃。每次下探动作启动前，系统首先以平稳窗口内的平均力值作为本次探测零点，窗口时长默认取$0.1\,\mathrm{s}$，同时核查当前去皮码值相对标定零点的偏离是否超出静态安全上限（默认$2000\,\mathrm{g}$）；下探过程中，MCU同时监测原始码值相对本次去皮零点的慢变偏移是否超出漂移安全限值（默认$1000\,\mathrm{g}$），防止缓慢增大的机械阻力被高通滤波器掩盖而造成过载压床。当SOS滤波后的实时力值跨越设定的触发阈值（本机调平流程设为$100\,\mathrm{g}$）时，RP2040立即向主控运动链路发出触发停止信号。
+
+滤波群延迟与减速制动会使触发位置偏离床面几何高度。触发停止并短暂停留后，Z轴缓慢回撤，使喷嘴与热床之间的接触力逐渐减小至零。在$660\,\mathrm{SPS}$采样率下，默认回撤速度为$0.66\,\mathrm{mm/s}$。随后，上位机将工具头运动时序与连续力采样曲线对齐，将单次触床过程（Tap）按物理机制分段拟合为五条连续折线：接近基线段（Approach）、接触压缩上升段（Compression）、停止停留段（Dwell）、回撤卸载下降段（Decompression）以及脱离接触后的离开基线段（Departure）\cite{kalicoLoadCell}。相邻拟合直线的交点将波形划分为六个特征点（端点$p_0,p_5$及内交点$p_1\sim p_4$），其中卸载段与离开基线段的交点$p_4$即对应喷嘴刚脱离热床表面的零接触力时刻$t_{\mathrm{release}}$。系统据此从运动队列中逆向插值恢复时刻$t_{\mathrm{release}}$对应的工具头Z坐标，将其作为本次探测的最终测量高度。为保证离开基线段具有足够的样本用于直线拟合，源码要求脱离接触时刻$t_{\mathrm{release}}$必须落在慢速回撤区间的前75\%时间窗内：
 \begin{equation}
-    x_{\text{pa}} = x_{\text{nominal}} + K_{\text{pa}} \cdot v_{\text{nominal}}
-    \label{eq:pressure-advance}
+  t_{\mathrm{pullback,start}} \le t_{\mathrm{release}} \le t_{\mathrm{pullback,end}} - \frac{t_{\mathrm{pullback,end}} - t_{\mathrm{pullback,start}}}{4}.
+  \label{eq:tap-pullback-window}
 \end{equation}
-其中，$x_{\text{pa}}$为经压力提前补偿后的挤出机目标位置，$x_{\text{nominal}}$为切片软件规划的名义挤出位置，$v_{\text{nominal}}$为对应的瞬时挤出速度，$K_{\text{pa}}$为压力提前系数。
+为识别接触波形质量，若配置了卸载参考角$\theta_{\mathrm{ref}}$，系统进一步根据压缩段力增量$C=|F_2-F_1|$计算接近段、离开段、前后基线差及停留段的归一化波动比例$r_i$（$i\in\{A,D,B,W\}$），结合卸载段斜率$m$（单位$\mathrm{g/s}$）对应的特征角$\theta = |(180/\pi)\arctan(0.1m/25)|$计算综合质量得分：
+\begin{equation}
+  Q = 100 \prod_{i\in\{A,D,B,W\}} (1 - \tilde r_i) \left(1 - \frac{|\theta - \theta_{\mathrm{ref}}|}{\theta_{\mathrm{ref}}}\right),
+  \label{eq:tap-quality-score}
+\end{equation}
+当检测到时序逆序、波形方向异常或式~\eqref{eq:tap-quality-score}计算的得分低于阈值时，探针模块可在原测点周围沿圆周调整位置并重新采样，避开局部残料干扰。
 
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.7\textwidth]{fig/chapter2/pressure-velocity.png}
-    \caption{压力提前补偿下的挤出机速度曲线}
-    \label{fig:pressure-advance}
+针对$500\times 400\,\mathrm{mm}$大幅面热床每次执行全床密集探测耗时较长的问题，系统采用基于打印对象占用区域的自适应网格机制\cite{kalicoBedMesh,orcaAdaptiveBedMesh}。切片软件导出的G-code文件包含零件轮廓多边形标记，上传至Moonraker时由Moonraker解析，转换为Klippy可以读取的对象边界信息\cite{moonrakerConfiguration}。启动自适应网格测量后，系统计算全部打印对象的外包矩形，向四周扩展$10\,\mathrm{mm}$边界余量并裁剪至全床可探测范围（本机设为$X\in[20,480]\,\mathrm{mm}$、$Y\in[20,380]\,\mathrm{mm}$，全床有效宽高$W=460\,\mathrm{mm}$、$H=360\,\mathrm{mm}$）内。设生成的局部探测区域宽高分别为$w$和$h$，基准全床配置采点数为$(N_x,N_y)$，则自适应算法按区域比例向上取整缩放实际探测点数：
+\begin{equation}
+  r_x = \frac{w}{W}, \qquad r_y = \frac{h}{H}, \qquad
+  n_x = \max\left(n_{\min},\, \lceil N_x r_x \rceil\right), \qquad
+  n_y = \max\left(n_{\min},\, \lceil N_y r_y \rceil\right),
+  \label{eq:adaptive-mesh-scaling}
+\end{equation}
+其中常规最低采点数$n_{\min}=3$（当双三次插值一轴超过6点而另一轴不足4点时，固件自动将最低点数提升至4点，或对小网格自动切换为Lagrange插值）。以本机已跑通的一次典型任务日志为例，基准配置为$N_x\times N_y = 9\times 7$（全床63点），单零件外包框经$10\,\mathrm{mm}$扩边后局部网格边界为$X\in[160,340]\,\mathrm{mm}$、$Y\in[150,250]\,\mathrm{mm}$（即$w=180\,\mathrm{mm}$、$h=100\,\mathrm{mm}$），由式~\eqref{eq:adaptive-mesh-scaling}计算得$n_x=\lceil 9\times 180/460\rceil = 4$、$n_y=\max(3,\lceil 7\times 100/360\rceil)=3$，名义探测点数由63点缩减至$4\times 3 = 12$点。离散测点采集完成后，床网模块在X、Y方向的相邻测点之间各插入两个点，生成连续高度补偿曲面，其网格采样与插值分割关系如图~\ref{fig:bedmesh-interpolated}所示。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.72\textwidth]{fig/chapter3/adaptive_bed_mesh_interpolation.pdf}
+  \caption{自适应床面网格的实测点与插值点示意\cite{kalicoBedMesh}}
+  \label{fig:bedmesh-interpolated}
 \end{figure}
 
-图~\ref{fig:pressure-advance}展示了压力提前补偿对挤出机速度曲线的影响。其中黑色实线为切片软件规划的名义速度，粉色曲线为未经平滑的原始压力提前补偿速度，绿色曲线为经平滑处理后的补偿速度。可以看到，在加速阶段系统提前推送额外耗材（速度出现正向尖峰），在减速阶段则提前抽回耗材（速度出现负向尖峰），而平滑处理有效抑制了补偿量的剧烈波动。
+在打印执行期间，运动规划器沿平面移动路径每隔$3\,\mathrm{mm}$检查一次补偿高度。当当前位置的补偿高度与上一分段点的差值超过$0.01\,\mathrm{mm}$时，在当前位置划分新运动段并施加相应的Z向补偿。在工程边界上，需严格区分机械调平、接触归位、床面网格与全局Z偏移四项概念：本机Z轴为单电机单丝杠驱动平台整体升降，不具备多独立Z支点调整床面物理倾角的机械调平能力；中心精密接触探测用于重建当前热态下的Z轴零点基准；自适应床面网格是在每次打印任务启动前针对当前零件区域重新测量的静态高度场，通过软件修正喷嘴运动轨迹来适配不平床面，并非打印过程中的实时床面测量；首层喷嘴间隙则通过全局Z偏移量独立微调。
 
-根据公式~(\ref{eq:pressure-advance})，在打印头加速阶段，系统主动提前推送额外的耗材以快速建立稳态挤出压力；在减速阶段，则提前减少挤出量以释放残余压力。压力提前系数$K_{\text{pa}}$的具体取值取决于耗材种类、喷嘴直径、挤出机类型（直驱或远端）以及打印温度等因素，需通过实验标定。对于高温FFF系统中常见的PEEK、PEI等高性能工程塑料，其在高温熔融状态下的粘弹性特征与常规PLA存在显著差异，因此需要针对不同材料和温度条件分别标定$K_{\text{pa}}$值。此外，为避免压力提前补偿引入过大的瞬时挤出量波动，Klipper还引入了平滑时间参数（\texttt{pressure\_advance\_smooth\_time}），通过对挤出机位置在短时间窗口内进行加权平均，使补偿量的变化更加平缓。
+接触探测的调试记录显示，回撤距离会影响脱离时刻能否落入有效拟合窗口。回撤距离设为$0.2~\mathrm{mm}$的一次调试中，首次触发及随后6次重试均因拟合的脱离时刻超出式\eqref{eq:tap-pullback-window}规定的时间范围而被拒绝。运动日志给出的回撤时间为309.6~ms，脱离时刻的接受上限为232.2~ms。
 
-\subsubsection{共振补偿}
+回撤距离设为$0.4~\mathrm{mm}$后，另一次调试在床面前侧两个位置记录到有效的接触与回撤波形。两次回撤均用时612.7~ms，从回撤开始至拟合脱离点分别为215.4和216.0~ms，约占回撤时长的35\%。这两次事件均留出了约0.40~s的脱离后回撤时间。因此，本机采用$0.4~\mathrm{mm}$的回撤距离。探测有效性由触发和回撤判据共同评价，重复性按有效探测坐标统计。
+% 0.2 mm：probe_diagnostics_20261009/failed_taps_excerpt.log。0.4 mm：probe_diagnostic_20261010_155734.json，按tap_points[4].time及回撤起止时刻复算。
 
-当打印头在高速运动中突然改变方向时，机械系统的弹性元件（同步带、型材框架、运动部件本身）会因惯性而产生残余振动，这种振动会在打印件表面留下周期性的波纹缺陷（称为振纹或鬼影）。振纹的严重程度与打印机的共振频率、运动加速度以及运动部件质量直接相关。
+在固定床面位置、探测速度、喷嘴清洁和触发设置下，冷态与工作热态各重复探测\SSOTWholeMachinePlanProbeMin{}至\SSOTWholeMachinePlanProbeMax{}次。热态记录热床、腔体与探测时的喷嘴温度及均热条件。每次保存最终探测坐标、时刻和相关温度，并记录触发失败、异常接触与重试。
 
-Klipper采用输入整形（Input Shaping）技术对共振进行开环补偿。输入整形的基本原理是：在运动指令发送至执行机构之前，将其与一系列精心设计的脉冲序列进行卷积，使各脉冲所产生的振动分量在叠加后相互抵消，从而在源头上抑制残余振动的激发。Klipper支持多种输入整形器，包括ZV（Zero Vibration）、MZV（Modified Zero Vibration）、EI（Extra Insensitivity）、2HUMP\_EI及3HUMP\_EI等，各整形器在振动抑制带宽与轨迹平滑度之间提供了不同的折中方案。表~\ref{tab:input-shapers}列出了常用整形器的主要特性。
+对于同一热状态下的$n$次有效探测坐标$z_i$，定义
+\begin{equation}
+  \overline z=\frac{1}{n}\sum_{i=1}^{n}z_i,\qquad
+  s_z=\sqrt{\frac{1}{n-1}\sum_{i=1}^{n}(z_i-\overline z)^2},\qquad
+  R_z=\max_i z_i-\min_i z_i .
+  \label{eq:probe-repeatability}
+\end{equation}
+其中$z_i$为固件完成接触分析后返回的Z坐标。各热态分别报告坐标标准差、极差、有效次数和失败次数。冷热态均值差描述喷嘴相对床面的触发高度变化，其中包含床面及支承结构热变形与探测链变化。
 
-\begin{table}[htb]
-    \centering
-    \caption{常用输入整形器特性对比}
-    \label{tab:input-shapers}
-    \begin{tabular}{lccc}
-        \toprule
-        整形器类型 & 整形时长 & 5\%容差振动抑制带宽 & 平滑程度 \\
-        \midrule
-        ZV & $0.5/f$ & $\pm5\%\,f$ & 最小 \\
-        MZV & $0.75/f$ & $\pm4\%\,f$ & 较小 \\
-        ZVD & $1/f$ & $\pm15\%\,f$ & 中等 \\
-        EI & $1/f$ & $\pm20\%\,f$ & 中等 \\
-        2HUMP\_EI & $1.5/f$ & $\pm35\%\,f$ & 较大 \\
-        3HUMP\_EI & $2/f$ & $-45\%\sim+50\%\,f$ & 最大 \\
-        \bottomrule
-    \end{tabular}
+
+前期探测记录包含三组数据，每组10次，下降速度为$5~\mathrm{mm/s}$，相邻测次间的抬升距离为$2~\mathrm{mm}$，触发后回撤设置为$0.4~\mathrm{mm}$。其中后两组的喷嘴设定温度均为$360\,{}^{\circ}\mathrm{C}$。表\ref{tab:probe-preliminary-repeat}的均值、样本标准差与极差均按控制台逐次返回的坐标计算，保留组内全部测次。
+% 数据来源：2026-10-09 调平记录；Notion 页面 3d4604c251ea8358b6d681ab88909bcd，30个按次返回的PROBE_ACCURACY坐标。
+
+\begin{table}[htbp]
+  \centering
+  \caption{喷嘴接触探测初测的同点高度离散}
+  \label{tab:probe-preliminary-repeat}
+  \begin{tabular}{lrrrr}
+    \toprule
+    组别 & 测次 & 均值/mm & 样本标准差/mm & 极差/mm \\
+    \midrule
+    喷嘴温度未记录 & 10 & 0.0446 & 0.0258 & 0.0861 \\
+    $360\,{}^{\circ}\mathrm{C}$，第1组 & 10 & $-0.5954$ & 0.0479 & 0.1541 \\
+    $360\,{}^{\circ}\mathrm{C}$，第2组 & 10 & $-0.6099$ & 0.0069 & 0.0241 \\
+    \bottomrule
+  \end{tabular}
 \end{table}
 
-图~\ref{fig:resonance-spectrum}展示了通过加速度计测量得到的X轴频域响应曲线及各整形器的振动抑制效果。图中实线为各轴的功率谱密度，虚线为不同整形器的振动衰减比率。通过识别频谱中的主共振峰（如图中约$50\,\mathrm{Hz}$处），可以确定系统的共振频率并据此选择合适的整形器类型。
+相同喷嘴设定温度下，两组的离散程度仍相差较大。第1组的首点与后续读数偏差较大，第2组后五点的均值比前五点高约$0.010~\mathrm{mm}$。因此，除整组标准差外，还需保留测量顺序，以识别个别接触异常和随时间变化的趋势。初测未完整记录热床、腔体温度及均热时间，三组结果用于描述当次探测离散，冷、热态差异由统一热条件下的对照评价。
 
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.8\textwidth]{fig/chapter2/calibrate-x.png}
-    \caption{X轴共振频谱与输入整形器衰减特性}
-    \label{fig:resonance-spectrum}
+另一次降温过程中的探测将下降速度设为$3~\mathrm{mm/s}$、触发力设为$100~\mathrm{gf}$、回撤距离设为$0.4~\mathrm{mm}$。热端和热床均已停止加热。10次有效探测的Z坐标均值为$0.1997~\mathrm{mm}$，按式\eqref{eq:probe-repeatability}计算的样本标准差和极差分别为$0.0101~\mathrm{mm}$和$0.0268~\mathrm{mm}$。后五次的均值比前五次高$0.0179~\mathrm{mm}$，显示降温中触发高度随测试顺序发生变化。相同探测参数的另一次记录因异常接触中止。
+% 来源：Notion 3f4604c251ea80d4b46cd1b199fe3c96，第六节；逐次值见本地 notion_adaptive_mesh_20261011/probe_accuracy_session_record.csv。
+
+在自适应功能调试前，喷嘴探针完成了一次$5\times5$全床网格扫描，名义范围为$X=20$至$480~\mathrm{mm}$、$Y=20$至$380~\mathrm{mm}$，两向点距分别为115和$90~\mathrm{mm}$。表\ref{tab:full-mesh-session}列出25个触发坐标。最高点和最低点分别位于右前侧和中部附近，Z坐标相差$0.5839~\mathrm{mm}$。
+
+\begin{table}[htbp]
+  \centering
+  \caption{早期全床扫描的接触探测Z坐标（mm）}
+  \label{tab:full-mesh-session}
+  \begin{tabular}{rrrrrr}
+    \toprule
+    名义$Y$/mm & $X=20$~mm & $X=135$~mm & $X=250$~mm & $X=365$~mm & $X=480$~mm \\
+    \midrule
+    20  & $ 0.2336$ & $ 0.1038$ & $ 0.0912$ & $ 0.2388$ & $0.4883$ \\
+    110 & $-0.0109$ & $-0.0412$ & $-0.0008$ & $ 0.0627$ & $0.2532$ \\
+    200 & $-0.0470$ & $-0.0956$ & $-0.0168$ & $-0.0291$ & $0.1161$ \\
+    290 & $-0.0133$ & $-0.0938$ & $-0.0119$ & $-0.0181$ & $0.1535$ \\
+    380 & $ 0.1759$ & $ 0.0323$ & $ 0.0439$ & $ 0.1097$ & $0.3232$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+以记录的实际XY坐标对25点拟合平面 \(z=a_x x+a_y y+b\) 后，各点相对拟合平面的残差极差为$0.4209~\mathrm{mm}$，最高残差仍位于右前侧。该次扫描中的探测高度差在扣除整体倾斜后仍较明显，局部残差可作为布置首层对照位置和床网采点的依据。
+% 早期全床实测：Notion 3d4604c251ea8358b6d681ab88909bcd，第4节；本地 bed_mesh_20261009_1124/mesh_points.csv。平面按记录的实际XY做最小二乘拟合。
+
+在热端$320\,{}^{\circ}\mathrm{C}$、热床$120\,{}^{\circ}\mathrm{C}$、腔温$100\,{}^{\circ}\mathrm{C}$的条件下，另一次全床探测覆盖$X=20.0$至$479.9~\mathrm{mm}$、$Y=20.0$至$379.92~\mathrm{mm}$，按$16\times12$的阵列采集192个节点，X、Y向点距分别为30.66和$32.72~\mathrm{mm}$。图\ref{fig:hot-full-bed-mesh}按Kalico保存的探测矩阵绘制，三维曲面连接相邻节点，俯视图中的白色圆点标示实测位置，色阶由节点之间的插值生成。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/chapter3/hot_bed_mesh.pdf}
+  \caption{热态全床探测网格（热端$320\,{}^{\circ}\mathrm{C}$、热床$120\,{}^{\circ}\mathrm{C}$、腔温$100\,{}^{\circ}\mathrm{C}$）}
+  \label{fig:hot-full-bed-mesh}
+\end{figure}
+% 原始记录：data/bed_mesh/hot_mesh_320_120_100.cfg；图由 scripts/plot_bed_mesh.py 生成，输出为 latex/fig/chapter3/hot_bed_mesh。
+
+该次网格的低值集中于X向中部一带，右侧及Y较大的区域整体升高。最小Z值为$1.2460~\mathrm{mm}$，位于$(234.62,20.00)~\mathrm{mm}$。最大Z值为$2.1518~\mathrm{mm}$，位于$(479.90,379.92)~\mathrm{mm}$。按原始节点计算，网格Z值的极差为$0.9058~\mathrm{mm}$。首层对照可在低值带、右侧边缘及其间的过渡区域布置试条，以覆盖不同的网格补偿幅度。
+
+前述单对象任务的局部网格覆盖当时全床探测面积的10.9\%。全床配置两向名义点距为57.5和$60~\mathrm{mm}$，实测局部网格的点距为60和$50~\mathrm{mm}$。两种网格的名义采样间距接近，采点数由63减至12，减幅为81.0\%，主要来自探测面积的缩小。
+% 数据来源：自适应网床记录，Notion 页面 3f4604c251ea80d4b46cd1b199fe3c96，4×3成功网格及采点范围。
+
+表\ref{tab:adaptive-mesh-session}为实测局部网格，补偿值的极差为$0.1389~\mathrm{mm}$。按12个名义坐标作平面拟合，在网格覆盖范围内，X和Y向的拟合高度变化分别为0.1269和$0.0058~\mathrm{mm}$，主要坡度沿X向。扣除平面后的残差极差为$0.0688~\mathrm{mm}$，其中$X=220~\mathrm{mm}$、$Y=250~\mathrm{mm}$节点比拟合平面高$0.0394~\mathrm{mm}$。首层对照应覆盖局部网格的两端及中部，以观察整体坡度和局部高度变化。
+
+\begin{table}[htbp]
+  \centering
+  \caption{一次自适应网格记录的Z向补偿值（mm）}
+  \label{tab:adaptive-mesh-session}
+  \begin{tabular}{rrrrr}
+    \toprule
+    名义$Y$/mm & $X=160$~mm & $X=220$~mm & $X=280$~mm & $X=340$~mm \\
+    \midrule
+    150 & $-0.10383$ & $-0.01372$ & $0.02274$ & $0.02701$ \\
+    200 & $-0.09936$ & $-0.02533$ & $0.03249$ & $0.01856$ \\
+    250 & $-0.10365$ & $ 0.00569$ & $0.01836$ & $0.03507$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+% 补偿矩阵来自 notion_adaptive_mesh_20261011/adaptive_mesh_session_record.csv 和自适应网床Notion记录第5节。以未舍入矩阵和表中名义坐标等权拟合，坡度乘以相应轴的覆盖距离得到拟合高度变化。
+
+比较全床与自适应网格的耗时时，可按小、中、大三种对象占用范围组织配对试验。各组在相同预热条件下，从床面准备开始计时，直至网格可用，记录喷嘴清洁、中心归位、移位和接触重试所用时间。自适应网格的相对耗时减幅定义为
+\begin{equation}
+  \eta_t=1-\frac{t_{\mathrm{adaptive}}}{t_{\mathrm{full}}}
+  \label{eq:adaptive-mesh-time}
+\end{equation}
+表示，其中$t_{\mathrm{adaptive}}$与$t_{\mathrm{full}}$分别为自适应与全床探测流程耗时。比较时同时报告测点数和点距，以说明耗时变化对应的探测范围和采样密度。
+
+在相同热条件和Z基准下重复生成全床网格，比较同一节点的高度。若需比较节点不同的两种网格，则采用同一插值方法在共同位置评价，并记录原始节点间距。
+
+床面补偿的首层效果还需通过打印对照评价。一次局部网格任务的12个节点均通过探测，打印启动后仍观察到大范围的线条过压和表面粗糙。首层间隙由接触归零后的Z基准和各位置的网格补偿共同决定。正式对照前，先用热态中心试条检查整体间隙，将确认后的Z基准固定用于各组试验。
+
+对同一多位置首层布局，比较无网格、全床网格和自适应网格三种模式。固定材料、床面处理、热状态、首层高度基准、速度及挤出量。无网格组保留归零、限位和接触保护，并在确认喷嘴安全间隙后实施。
+
+在中心和周边布置同几何的首层试条，记录试条相对床网的坐标。各组在相同尺度下拍摄，逐位置记录线间空隙、压平料脊、断线和附着异常。比较同一试件各位置的沉积差异，再将缺陷位置与该次生成的网格对应，以评价网格对位置相关起伏的补偿效果\cite{kalicoBedMesh}。
+
+\subsection{基于工具头测力的挤出异常监测}
+\label{sec:filament-monitoring-status-feedback}
+
+第\ref{sec:multi-source-sensing-hardware}节所述的HY928D、ADS1220与RP2040采集链路为触床探测和挤出监测提供力信号。正常挤出时，送料轮推动固态丝材进入热端，丝材将推力传给熔体，使其克服流动阻力并从喷嘴流出。图\ref{fig:filament-clog-principle}比较了通道畅通和局部堵塞两种状态。当材料、热端温度相同且送料轮仍持续推丝时，局部堵塞使有效流通截面减小，维持原送料量所需的推力随之增大。该载荷经热端支承件传至称重传感器，可表现为受力升高\cite{deVriesPressureDrop2024}。热端温度偏低、首层间隙偏小以及工具头运动和管线牵引也可能使读数变化，因此高力事件用于提示疑似堵头，故障原因结合实际出料与悬空诊断判断。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/chapter3/filament_clog_principle}
+  \caption{正常挤出与喷嘴部分堵塞时的传力示意}
+  \label{fig:filament-clog-principle}
+\end{figure}
+% 原创原理示意，虚线表示载荷传递路径；可编辑源：Figure/diagram/filament_clog_principle.svg。
+
+前期测力原型通过识别力值偏离基线后回落的过程来记录异常事件\cite{wangNozzleForceMonitor}。本文在Charlie Mayall开源插件的基础上扩展了挤出异常监测功能，由Klippy主机处理连续受力数据\cite{mayallFilamentForce,wangFilamentForce}。如图\ref{fig:filament-force-workflow}所示，监测模块依据E轴指令识别有效正向送料区间，并按指令进给距离划分统计窗口。正常挤出阻力随送料速度变化，高力判定根据当前指令送料速度选择对应的正常受力参考。
+
+设第$j$个速度组的正常受力均值和标准差分别为$\mu_j$和$\sigma_j$。监测算法对用于判定的离散尺度设置绝对下限和相对下限，其高力上限$H_j$按式\eqref{eq:filament-force-high-limit}计算\cite{wangFilamentForceScoring}。
+\begin{equation}
+  s_j=\max\!\bigl(\sigma_j,d_{\min},r|\mu_j|\bigr),
+  \qquad
+  H_j=\mu_j+\max\!\bigl(k_{\sigma}s_j,d_{\min}/2\bigr),
+  \label{eq:filament-force-high-limit}
+\end{equation}
+式中，$d_{\min}$为力值尺度的绝对下限，$r$为相对下限系数，$k_{\sigma}$为高力判定系数。有效送料窗口的受力统计量超过$H_j$时，记为一次高力异常。满足连续确认条件后，监测模块记录疑似堵头事件并请求暂停。该判据可避免统计分支因一次短时高力就触发暂停。独立的绝对力上限承担超限触发，在统计参考尚未建立时仍可请求暂停。丝材耗尽引起的持续低力按断料参考另行判定\cite{mayallFilamentForce,wangFilamentForce,wangFilamentForceScoring}。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/chapter3/filament_force_workflow}
+  \caption{工具头测力的挤出异常判定与诊断流程}
+  \label{fig:filament-force-workflow}
 \end{figure}
 
-其中，$f$为系统的共振频率。ZV整形器结构最简单、引入的轨迹平滑量最小，但对频率估计误差较为敏感；EI系列整形器具有更宽的振动抑制带宽，对频率漂移的鲁棒性更强，代价是引入更多的轨迹平滑。在实际配置中，需通过测试件打印或加速度计测量获取X轴和Y轴各自的共振频率，并结合对表面质量与细节分辨率的综合要求选择合适的整形器类型与最大加速度参数。值得注意的是，对于采用CoreXY结构的打印机，由于X轴和Y轴的运动均由两个电机耦合驱动，两轴的共振特性可能存在差异，因此需分别测量和配置。
+本文扩展了Kalico称重接口的适配及正常受力参考的保存与恢复。监测读取接触探针底层的连续采样数据。正常送料形成的统计窗口按工况保存，更换材料、喷嘴或工作温度时使用相应的模型配置。重启后，插件用新的有效送料窗口核对恢复的参考，验证期间冻结学习。相邻有效窗口间隔超出设定范围时，清除尚未完成的连续异常计数，以免将相距较远的异常合并判定\cite{wangFilamentForce,wangFilamentForceConfirm}。
 
-\subsubsection{网格床面补偿}
+对疑似堵头事件，软件还实现了图中虚线所示的实验诊断流程。打印暂停后，在确认喷嘴与工件留有间隙的条件下进行短程悬空挤出，并与可用的正常受力参考比较。悬空时仍反复出现高阻力，可为排查喷嘴通道受阻提供依据。诊断条件或结果不确定时保持暂停。诊断与正常参考一致且满足恢复条件时，可进入有限恢复和后续送料窗口复查。首层间隙修正是该流程中的单独选项，诊断、自动恢复和首层修正均默认关闭\cite{wangFilamentForceDiagnosis}。
 
-打印平台表面的不平整会直接影响首层附着力与打印精度。由于高温打印系统的热床在工作时可达$200^{\circ}\mathrm{C}$以上，热膨胀和机械变形使得平台表面形貌随温度变化而动态改变，仅依靠物理调平难以满足首层精度要求。
+插件将疑似堵头、断料等事件及触发前的受力窗口写入状态接口，供第\ref{sec:host-service-slicer-adaptation}节所述的远程监测服务读取\cite{wangFilamentForceEvents}。
 
-Klipper的网格床面补偿（Bed Mesh）模块通过以下流程实现软件层面的Z向高度补偿：首先，控制探头在热床表面预设的网格点上依次进行Z高度采样，获取各点相对于参考平面的偏差值；随后，利用双线性插值或双三次（Bicubic）样条插值算法对离散的采样点进行曲面拟合，生成覆盖整个打印区域的连续高度场；最后，在打印过程中，运动规划器在长距离移动前会根据需要将轨迹分割为若干微小线段（Move Splitting），依据打印头当前$(X, Y)$坐标在高度场中查询对应的Z偏移量，并将其叠加到各线段的Z轴坐标上，使喷嘴与热床之间的实际间隙在整个打印区域内保持恒定。
+\subsection{运动与挤出补偿及压力提前标定}
+\label{sec:motion-extrusion-compensation}
+\label{sec:pressure-advance-calibration}
 
-图~\ref{fig:bedmesh-interpolated}展示了网格床面补偿的插值示意。图中蓝色点为探头实际采样的探测点，紫色点为通过插值算法生成的补充点，绿色线段表示相邻探测点之间的分段。可以看到，在$5 \times 3$的探测网格基础上，通过双三次插值算法生成更为密集的高度场，从而更精确地拟合热床表面的实际形貌。
+在高速运动与拐角频繁加减速工况下，CoreXY同步带及横梁的弹性形变会激发机械残余振动，而热端熔腔内熔体的可压缩性与黏弹性则会引起挤出流量相对工具头速度的动态滞后。系统在Kalico指令链中配置了输入整形（Input Shaping）与压力提前（Pressure Advance, PA）两项开环前馈补偿模块，分别抑制结构共振振纹与拐角堆积/缺料缺陷。
 
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.65\textwidth]{fig/chapter2/bedmesh_interpolated.png}
-    \caption{网格床面补偿插值示意图}
-    \label{fig:bedmesh-interpolated}
+输入整形技术将打印头运动系统的主导柔性模态等效为阻尼二阶系统，通过将原始速度/位置运动指令$r(t)$与一组满足零残余振动约束的离散冲激序列$h(t)=\sum_{i=1}^{n} A_i \delta(t-t_i)$进行时域卷积，使前序冲激激发的周期性结构振动与后续冲激激发的反向振动相互抵消\cite{kalicoResonanceCompensation}。在系统配置中，控制系统分别对X、Y方向施加扫频激励，并用SHT36工具板上的LIS2DW加速度计记录两轴响应，计算功率谱密度（PSD）并识别主导共振频率$f_x, f_y$\cite{kalicoMeasuringResonances}，随后设定X、Y轴各自的整形器类型（如ZV、MZV、EI等）及目标频率参数。此外，针对大型机架装配可能存在的X、Y导轨非正交几何误差，系统预留了平面偏斜修正接口\cite{kalicoSkewCorrection}。实测共振频谱、整形器选型及运动补偿的打印对照见第\ref{sec:motion-compensation-test}节。
+
+当打印头加速时，固体丝材需先在熔腔内建立附加压力才能使喷嘴出口流量跟随目标速度上升；当打印头减速时，熔腔内残余压力又会导致熔体继续溢出。Kalico采用线性压力提前模型修正挤出机指令位置\cite{kalicoPressureAdvance}：
+\begin{equation}
+  x_{\mathrm{pa}}(t) = x_{\mathrm{nominal}}(t) + K_{\mathrm{pa}} \cdot v_{\mathrm{nominal}}(t),
+  \label{eq:pressure-advance}
+\end{equation}
+式中，$x_{\mathrm{nominal}}(t)$与$v_{\mathrm{nominal}}(t)$分别为切片规划的名义挤出位置与名义挤出速度，$K_{\mathrm{pa}}$为压力提前系数（单位$\mathrm{s}$），$x_{\mathrm{pa}}(t)$为补偿后的目标挤出位置。对式~\eqref{eq:pressure-advance}求导可知，补偿后的挤出速度在加速阶段叠加了与加速度成正比的正向推进增量，在减速阶段叠加了负向回抽增量。为抑制阶跃加速度引起的挤出机瞬时速度尖峰，系统引入平滑时间窗口，对目标挤出速度进行加权平滑滤波，其作用效果如图~\ref{fig:pressure-advance}所示。同时，借助Kalico的PA与输入整形同步投影机制，挤出机补偿速度直接与经输入整形平滑后的工具头真实运动速度对齐。
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.68\textwidth]{fig/chapter2/pressure-velocity.png}
+  \caption{压力提前补偿与平滑处理下的挤出速度响应示意\cite{kalicoPressureAdvance}}
+  \label{fig:pressure-advance}
 \end{figure}
 
-为适应不同打印场景的需求，Bed Mesh模块还支持以下高级功能：渐隐（Fade）功能可在设定的Z高度范围内逐步衰减补偿量，使打印件的上层不受底层形貌影响；自适应网格（Adaptive Mesh）功能可根据实际打印件的占用区域自动缩小探测范围，在保证精度的同时减少标定时间；故障区域（Faulty Region）功能允许用户排除磁铁安装点等已知会干扰探头读数的区域，对这些区域采用周边插值替代直接探测。在本系统中，由于采用耐高温的接触式力觉探头方案，可在高温环境下直接进行网格标定，配合渐隐和双三次插值功能有效消除热床变形对首层质量的影响。
+标定压力提前系数时，拟复用第\ref{sec:multi-source-sensing-hardware}节的工具头称重采集链，通过悬空挤出的受力响应筛选压力提前系数。AutoPA与KAPAT均采用低、高进给速度交替的激励方式，在不同压力提前系数下记录工具头受力\cite{goblinAutopaCalibration,zagranichnyyKapat}。AutoPA的扫描方法按受力超调、欠调和稳态收敛等特征评价各候选值。KAPAT同时提供根据速度切换后受力偏差的有符号积分寻找零点的标定方法。称重传感器记录的是沿结构传递至工具头的载荷变化，标定以受力波形的动态特征为依据。
 
-\subsection{多通道温度采集的固件集成开发}
+标定先核对挤出电机送丝尺度，在选定的PEEK热端温度和喷嘴条件下等温运行，从第\ref{sec:peek-process-test}节的连续沉积试验确定的可用流量区间中选择高、低两档指令流量。工具头在固定区域悬空挤出，速度切换时叠加小幅平面移动，使压力提前在相应运动段生效\cite{goblinAutopaCalibration,zagranichnyyKapat}。对各候选系数保持相同的速度切换过程和采样条件，按指令切换时刻对齐多周期的受力记录。先检查受力阶跃是否可重复，再根据加速时的超调、减速时的欠调以及恢复至稳态的过程筛选候选系数。
 
-高温FFF打印系统需要监测多路温度信号，包括喷嘴热端温度、热床温度、成形腔温度分布以及挤出机散热温度等。然而，市售3D打印主板的温度传感器接口数量有限（通常仅提供4$\sim$6路热敏电阻/RTD接口），无法满足本系统对多通道高温测量的需求。为此，本系统外接了北京山河行科技SHZK\_STC系列16通道热电偶温度采集模块（S16TC），并通过Kalico固件的二次开发实现了与该模块的通信集成。
+在相同热状态和运动设置下，分别采用关闭压力提前和使用候选系数两种配置打印转角试件。对照时固定流量倍率、输入整形、回抽及温度，比较无接缝转角附近的堆料、缺料与沉积连续性，并单独记录接缝处的起止特征\cite{kalicoPressureAdvance}。自动标定提供候选系数，正式打印采用的系数由对应工况下的打印对照确定。更换喷嘴或明显改变工作温度、流量时，按新工况复核。
 
-\subsubsection{Modbus RTU通信协议}
+\subsection{切片软件适配与远程智能体打印监测}
+\label{sec:host-service-slicer-adaptation}
 
-S16TC模块作为Modbus RTU从机运行，其温度数据存储于保持寄存器（功能码03）中。每个采集通道占用一个寄存器地址，数据格式为16位有符号整数，实际温度值为寄存器返回值除以10（例如返回值2600表示$260.0^{\circ}\mathrm{C}$）。对于16通道设备，各通道温度数据依次存储于寄存器地址$0\sim15$（十六进制$0000\sim000\mathrm{F}$），查询起始地址为$0000$，查询寄存器数量为$0010$（即十进制16）。主机发送的查询指令帧格式如表~\ref{tab:modbus-query}所示，从机返回的响应帧格式如表~\ref{tab:modbus-response}所示。
+三维模型描述零件的几何形状，FFF打印机则需要按层执行喷嘴移动、丝材进给和温度控制等指令。切片软件依据层高将模型分层，根据线宽、填充方式等参数规划各层的沉积路径，并生成固件可以执行的G-code。本机采用OrcaSlicer生成打印文件，并由其将首层热床和喷嘴的目标温度写入起始G-code，交由Kalico的打印启动程序读取\cite{orcaTemperaturePlaceholders}。
 
-\begin{table}[htb]
-    \centering
-    \caption{Modbus RTU查询指令帧格式}
-    \label{tab:modbus-query}
-    \begin{tabular}{ccccc}
-        \toprule
-        设备地址 & 功能码 & 起始寄存器地址 & 查询寄存器数量 & CRC16校验 \\
-        \midrule
-        01 & 03 & 00 00 & 00 10 & 44 06 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+切片文件上传至上位机后，Moonraker在启用对象预处理的情况下读取文件中的对象标记，生成Kalico可识别的对象定义\cite{moonrakerConfiguration,orcaAdaptiveBedMesh}。打印启动程序按切片文件传入的目标温度安排加热，并调用第\ref{sec:load-cell-probing-adaptive-mesh}节所述的喷嘴清洁、接触归零和床面探测流程。自适应网格根据对象边界及设定余量确定测量范围，生成的高度网格用于当前任务的Z向补偿。
 
-\begin{table}[htb]
-    \centering
-    \caption{Modbus RTU响应帧格式}
-    \label{tab:modbus-response}
-    \begin{tabular}{ccccc}
-        \toprule
-        设备地址 & 功能码 & 数据字节数 & 通道1$\sim$16温度数据 & CRC16校验 \\
-        \midrule
-        01 & 03 & 20 & 32字节（每通道2字节） & 2字节 \\
-        \bottomrule
-    \end{tabular}
-\end{table}
+打印开始后，远程监测服务向操作人员提供任务状态和本机报告的异常。本研究参考开源打印状态监测项目的状态转换逻辑，开发了Hermes Kalico Monitor，由独立运行的Monitor服务和提供远程交互入口的Hermes插件组成。Monitor经Moonraker的WebSocket接口订阅打印状态，识别完成、暂停和固件故障等变化。系统还通过同一接口接收第\ref{sec:filament-monitoring-status-feedback}节所述的挤出异常事件\cite{wangHermesKalicoMonitor,wangHermesKalicoAttribution,wangHermesFilamentBridge}。两类信息的处理流程见图\ref{fig:remote-print-monitoring}。
 
-\subsubsection{Kalico固件二次开发}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.98\linewidth]{fig/chapter3/remote_print_monitoring}
+  \caption{打印状态与挤出异常事件的远程投递流程}
+  \label{fig:remote-print-monitoring}
+\end{figure}
 
-Kalico固件原生不提供对Modbus RTU外部设备的支持，其温度传感器接口仅面向直接连接在主板ADC引脚上的热敏电阻或RTD。为将S16TC模块采集的温度数据纳入固件的温度控制体系，本研究对Kalico固件进行了二次开发，新增了Modbus热电偶采集模块驱动。
+以疑似堵头为例，挤出异常监测模块生成带唯一标识的事件，记录触发来源、受力、E轴指令进给速度和当前层号。事件还可携带触发前的受力轨迹与窗口统计，便于回看受力变化。轨迹点数超过上限时，采用保峰降采样后传输。从Moonraker读取事件后，Monitor依据源事件标识去重，将结构化数据与投递状态存入SQLite\cite{wangFilamentForceEvents,wangHermesFilamentBridge}。
 
-该驱动模块的设计思路如下：在固件配置文件中新增\texttt{[modbus\_thermocouple]}配置段，用户可指定串口设备路径（如\texttt{/dev/ttyUSB0}）、波特率、从机地址、查询通道范围以及传感器类型等参数；固件启动时，驱动模块通过Linux串口API打开指定TTY设备，并按照配置的周期（默认$1\,\mathrm{s}$）构造Modbus RTU查询帧并通过RS485总线发送至S16TC模块；收到响应帧后，驱动模块首先进行CRC16校验以确保数据完整性，随后按照各通道对应的寄存器偏移量解析出16路温度值；最后，将用户指定的通道温度值注册为Klipper温度传感器对象，使其能够被固件的温度控制模块（PID或MPC）直接引用，也可通过Web界面实时监控。
+通知方式按事件配置。直接通知将简要告警发至飞书，无须调用语言模型。图中的虚线表示可选的智能体分析支路，由Hermes读取事件字段，为操作人员提供排查线索。两路同时启用时，Monitor分别记录投递状态。直接通知成功后若分析请求失败，只重试分析支路。智能体支路的回执用于确认分析请求已受理\cite{wangHermesKalicoRouting,wangHermesFilamentBridge}。
 
-通过上述二次开发，本系统在不改变原有固件架构的前提下，成功将16通道热电偶采集模块集成至Kalico温度控制体系中，有效解决了市售主板温度接口不足的问题，为高温打印系统的多路温度监测与闭环控制提供了硬件和软件层面的完整支撑。
-
-
-\subsection{上位机服务与切片流程适配}
-
-上位机承担打印任务管理、配置与状态展示，下位机承担定时执行和传感采样。切片软件生成的G代码经上位机解析并下发至执行端；材料温度、运动速度、压力提前和网格调平等参数需与设备配置保持一致。本节以接口、配置和信息流为重点，相关补偿参数的效果在整机测试中检验。
+用户可在远程交互界面查询打印进度、温度和近期告警。远程服务读取本机状态，加热、运动与暂停由打印机本地控制系统执行。软件测试采用模拟Moonraker事件和本地SQLite，检查事件接入、去重与分路投递逻辑。实机端的暂停与飞书通知效果需结合对应事件的打印记录和消息接收记录验证\cite{wangHermesKalicoMonitor,wangHermesFilamentBridge}。
 
 \section{本章小结}
+\label{sec:ch3-summary}
 
-本章梳理了打印机的供电与驱动、温度及状态传感、分布式控制固件和切片流程。接触力传感用于床面调平，RoadRunner用于丝材进给监测；两者均不作为已实现的力—流量实时双闭环。各功能的标定精度与打印收益留待第\ref{chap:integration-test}章通过实验确认。
+本章围绕高温FFF打印机的能量供给、信号感知与实时控制需求，完成了电气与电子硬件系统以及基于Klipper/Kalico的分布式控制软件系统设计。在硬件层面，构建了AC $\SSOTConfirmedHardwareXyServoVoltage\,\mathrm{V}$功率侧（$\SSOTConfirmedHardwareBedPower\,\mathrm{W}$热床、$\SSOTConfirmedHardwareChamberTotalPower\,\mathrm{W}$双侧热风加热箱、两台$\SSOTConfirmedHardwareXyServoPower\,\mathrm{W}$汇川SV660P伺服）与DC $\SSOTConfirmedHardwareDcVoltage\,\mathrm{V}/\SSOTConfirmedHardwareDcSupplyPower\,\mathrm{W}$控制侧分离的供配电架构，通过RK3588上位机、STM32H7主板、打印头SHT36 CAN工具板及RP2040采集节点实现了运动执行、加热调控与多源传感的分布式硬件集成，并完成了称重探针屏蔽双绞线抗干扰布线与比例式差分采集前端设计。在软件与固件层面，开发了基于Modbus RTU协议的16通道热电偶采集扩展驱动，打通了热端EKF--NMPC预测温控的在线运行接口，并重点实现了由MCU端SOS数字滤波、慢速回撤五段折线接触分析、对象边界自动提取及打印启动程序组成的称重传感器接触式自动探测与自适应床面网格补偿流程。热端$320\,{}^{\circ}\mathrm{C}$、热床$120\,{}^{\circ}\mathrm{C}$、腔温$100\,{}^{\circ}\mathrm{C}$时，全床192点探测的Z值极差为$0.9058~\mathrm{mm}$。一次自适应网格任务将63点的全床配置缩减至12个局部测点。本章另给出了基于测力的压力提前标定方案，以悬空挤出筛选参数，并以转角试件复核。工具头测力链路进一步用于挤出异常监测，异常事件经Moonraker接入远程监测服务，用于记录、通知和辅助诊断。本章工作明确了各子系统的软硬件实现机制与功能边界，为第\ref{chap:mpc-temperature}章热端预测温度控制算法的部署和第\ref{chap:integration-test}章整机热环境、运动补偿及PEEK打印工艺的整机评价提供了完整的控制系统平台。

@@ -1,0 +1,69 @@
+{
+  "name": "评价试件与问题对应关系",
+  "height": 550,
+  "nodes": [
+    {
+      "id": "vib",
+      "text": "振纹与转角试件\n整形开关 / 细节保持",
+      "x": 35,
+      "y": 45,
+      "w": 280,
+      "h": 170,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "skew",
+      "text": "对角线标定试件\nXY非正交 / 独立复核",
+      "x": 360,
+      "y": 45,
+      "w": 280,
+      "h": 170,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "first",
+      "text": "温度塔与顶面试块\n基础温度与流量倍率",
+      "x": 685,
+      "y": 45,
+      "w": 280,
+      "h": 170,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "extrude",
+      "text": "长直线 / 单壁试件\nT–Q可用范围",
+      "x": 35,
+      "y": 300,
+      "w": 280,
+      "h": 170,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "start",
+      "text": "空驶跨越试件\n回抽与再挤出",
+      "x": 360,
+      "y": 300,
+      "w": 280,
+      "h": 170,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "final",
+      "text": "外形 / 孔 / 薄壁零件\n冻结参数后的独立验证",
+      "x": 685,
+      "y": 300,
+      "w": 280,
+      "h": 170,
+      "role": "neutral",
+      "dashed": false
+    }
+  ],
+  "edges": [],
+  "note": "试件用途示意；几何尺寸与正式模型在预实验后冻结",
+  "output": "latex/fig/chapter5/test_specimens"
+}

@@ -745,8 +745,26 @@ def cmd_format(args: argparse.Namespace) -> None:
 
 
 def cmd_export_latex(args: argparse.Namespace) -> None:
-    """导出 LaTeX 宏定义。"""
+    """导出宏，或只读检查现有宏是否与通过校验的参数一致。"""
     out_path = Path(args.out) if args.out else LATEX_DEFS_DEFAULT
+    if getattr(args, "check", False):
+        cmd_validate(args)
+        if not out_path.is_file():
+            print(f"[错误] 参数宏文件不存在: {out_path}；请先执行 export-latex")
+            sys.exit(1)
+        expected = generate_latex_macros()
+        actual = out_path.read_text(encoding="utf-8-sig")
+
+        def comparable(content: str) -> list[str]:
+            # 导出时间不是参数内容；兼容换行格式及文件末尾换行。
+            return [line.rstrip() for line in content.strip().splitlines()
+                    if not line.startswith("% 导出时间:")]
+
+        if comparable(actual) != comparable(expected):
+            print("[错误] 参数宏与当前 SSOT 不一致；请核对变更后执行 export-latex，再重新验证。")
+            sys.exit(1)
+        print("[通过] 参数宏与 SSOT 一致（只读检查，未修改文件）。")
+        return
     print(f"🚀 正在导出 LaTeX 宏定义文件至: {out_path.relative_to(PROJECT_ROOT)}...")
     latex_content = generate_latex_macros()
     out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -883,6 +901,7 @@ def main() -> None:
     # 8. export-latex
     p_latex = subparsers.add_parser("export-latex", help="导出 LaTeX 宏定义文件")
     p_latex.add_argument("--out", help="输出路径 (默认 latex/ssot_defs.tex)")
+    p_latex.add_argument("--check", action="store_true", help="校验 SSOT 并只读检查宏是否同步，不写文件")
 
     # 9. get
     p_get = subparsers.add_parser("get", help="精确查询参数")

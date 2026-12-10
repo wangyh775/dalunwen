@@ -1,11 +1,28 @@
 ---
-# ===================================================
-# SSOT 全局元数据与变更履历
-# ===================================================
 meta:
-  version: "1.0.0"
-  project: "高温 FFF 3D 打印机控制系统硕士论文"
-  created: "2026-04-01"
-  last_updated: "2026-04-01"
+  version: 1.0.0
+  project: 高温 FFF 3D 打印机控制系统硕士论文
+  created: '2026-04-01'
+  last_updated: '2026-10-19'
   changelog:
-    - "2026-04-01 v1.0.0: 初始化树形 SSOT 管理系统，设立架构体系、Schema 契约与首批种子模块。"
+    - '2026-10-19: 导入 system_specs.confirmed_hardware: 11 项；来源 extruder_hardware_import_20261019.json'
+    - '2026-10-19: 导入 thermal_chamber.chamber_design: 27 项；来源 chamber_design_import_20261019.json'
+    - '2026-10-19: 新增注册模块 thermal_chamber.chamber_design (第二章成形腔实装结构与条件稳态估算)'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 5 项；来源 servo_no_brake_correction_20261017.json'
+    - '2026-10-17: 导入 thermal_bed.bed_steady_estimate: 12 项；来源 bed_steady_estimate_import_20261017.json'
+    - '2026-10-17: 新增注册模块 thermal_bed.bed_steady_estimate (热床稳态选型假设与计算值，非实测性能)'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 3 项；来源 bed_frame_z_structure_import_20261017.json'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 7 项；来源 heated_bed_hardware_import_20261017.json'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 3 项；来源 z_drive_model_import_20261017.json'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 12 项；来源 servo_ratings_import_20261017.json'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 14 项；来源 guide_ratings_import_20261017.json'
+    - '2026-10-17: 导入 system_specs.confirmed_hardware: 27 项；来源 confirmed_hardware_import.json'
+    - '2026-10-14: 导入 system_specs.confirmed_hardware: 23 项；来源 confirmed_hardware_import.json'
+    - '2026-10-13: 导入 experiments.whole_machine_plan: 7 项；来源 whole_machine_plan_import.json'
+    - '2026-10-13: 新增注册模块 experiments.whole_machine_plan (第5章初步实验设计数量，未实施、非实测数据)'
+    - '2026-10-13: 临时停用模块 system_specs.thermal_limits'
+    - '2026-10-13: 临时停用模块 motion_control.motor_sizing'
+    - '2026-10-13: 导入 thermal_chamber.chamber_performance: 9 项；来源 chamber_stat_definitions_import.json'
+    - '2026-10-13: 导入 system_specs.confirmed_hardware: 15 项；来源 confirmed_hardware_import.json'
+    - '2026-10-13: 新增注册模块 system_specs.confirmed_hardware (用户确认的当前样机实装规格，非性能结果)'
+    - '2026-04-01 v1.0.0: 初始化树形 SSOT 管理系统，设立架构体系、Schema 契约与首批种子模块。'

@@ -1,0 +1,86 @@
+{
+  "x_guide_dynamic_load": {
+    "value": 2550,
+    "unit": "N",
+    "description": "X向导轨基本动额定负荷C（截图2.55 kN换算）",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "x_guide_static_load": {
+    "value": 4020,
+    "unit": "N",
+    "description": "X向导轨基本静额定负荷C0（截图4.02 kN换算）",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "x_guide_mr": {
+    "value": 19.6,
+    "unit": "N*m",
+    "description": "X向导轨容许静力矩MR",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "x_guide_mp": {
+    "value": 18.62,
+    "unit": "N*m",
+    "description": "X向导轨容许静力矩MP",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "x_guide_my": {
+    "value": 18.62,
+    "unit": "N*m",
+    "description": "X向导轨容许静力矩MY",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "x_guide_block_mass": {
+    "value": 0.026,
+    "unit": "kg",
+    "description": "X向单滑块质量",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "x_guide_linear_mass": {
+    "value": 0.38,
+    "unit": "kg/m",
+    "description": "X向导轨单位长度质量，不含滑块",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_dynamic_load": {
+    "value": 4610,
+    "unit": "N",
+    "description": "Y向导轨基本动额定负荷C（截图4.61 kN换算）",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_static_load": {
+    "value": 5590,
+    "unit": "N",
+    "description": "Y向导轨基本静额定负荷C0（截图5.59 kN换算）",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_mr": {
+    "value": 45.08,
+    "unit": "N*m",
+    "description": "Y向导轨容许静力矩MR",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_mp": {
+    "value": 21.56,
+    "unit": "N*m",
+    "description": "Y向导轨容许静力矩MP",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_my": {
+    "value": 21.56,
+    "unit": "N*m",
+    "description": "Y向导轨容许静力矩MY",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_block_mass": {
+    "value": 0.059,
+    "unit": "kg",
+    "description": "Y向单滑块质量",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  },
+  "y_guide_linear_mass": {
+    "value": 1.06,
+    "unit": "kg/m",
+    "description": "Y向导轨单位长度质量，不含滑块",
+    "source": "用户2026-10-17提供的MGN规格表截图，MGN9H/MGN15C对应行；docs/notes/assets/mgn_guide_specs_20261017.png；厂家及原始手册版本未标明"
+  }
+}

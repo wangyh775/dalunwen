@@ -10,7 +10,7 @@
 
 \section{FFF成形原理}
 
-熔融沉积成形（Fused Filament Fabrication, FFF）属于典型的材料挤出型增材制造工艺，其物理基础建立在“离散分层、逐道扫描、连续堆叠”的离散制造思想之上。FFF成形系统的基本工作过程与微观层间结合机理如图~\ref{fig:fff-process-and-bonding}所示。在打印过程中，连续供料的固态聚合物丝材在挤出机驱动齿轮副的夹持与摩擦力驱动下，沿导料通道匀速推送至受控加热的热端内部。未熔固态丝材的前端充当刚性“活塞”，将流道内受热熔融的黏流态聚合物经微孔喷嘴连续稳定地挤出。挤出的熔体丝条在喷嘴平移拖曳与基底表面受限挤压下沉积于成型平台上，通过运动机构驱动打印头与热床在空间执行预定轨迹插补，完成当前截面层的轮廓与填充打印；随后升降平台按设定层高下移，依次逐层重复该过程，最终堆叠构造成完整的三维实体构件。
+熔融沉积成形（Fused Filament Fabrication, FFF）属于典型的材料挤出型增材制造工艺，其基本工作过程与微观层间结合机理如图~\ref{fig:fff-process-and-bonding}所示。在打印过程中，固态聚合物丝材在挤出机驱动齿轮副的夹持与摩擦力驱动下被匀速推送至受控加热的热端内部。未熔固态丝材的前端充当刚性“活塞”，将流道内受热熔融的黏流态聚合物经微孔喷嘴连续稳定地挤出。挤出的熔体丝条在喷嘴平移拖曳与基底表面受限挤压下沉积于成型平台上，通过运动机构驱动打印头与热床在空间执行预定轨迹插补，完成当前截面层的轮廓与填充打印；随后升降平台按设定层高下移，依次逐层重复该过程，最终堆叠构造成完整的三维实体构件。
 
 在逐层成形过程中，新挤出的熔融丝条与相邻已固化丝条或前序层之间的物理熔接结合质量，直接决定了成形件的致密性与力学各向同性。如图~\ref{fig:fff-bonding}所示，从微观分子动力学角度，相邻成形丝条间的层间结合本质上遵循高分子链爬行愈合理论（Reptation Theory），其微观结合历程经历层间趋近（Layers Approaching）、表面接触（Surface Contacting）以及界面扩散缠结（Diffusion at Interface）三个连续物理阶段。首先，黏流态的新沉积丝条在打印喷嘴挤出拖曳与重力作用下逼近前序已成形的固化层基底；随后，熔融丝条在喷嘴下压与自重作用下在界面处铺展浸润，与前层形成紧密的微观物理接触；最后，在接触界面维持活化温度的窗口期内，两侧聚合物分子链段克服运动位垒越过接触界面发生相互渗透扩散，并在界面微区重新形成无序交联缠结的高分子网络。随着温度冷却凝固至玻璃化转变温度以下，分子链构象被冻结，最终在宏观上形成具备承载能力的整体熔接界面。
 
@@ -58,7 +58,7 @@
   \end{tabularx}
 \end{table}
 
-根据高温FFF成形对运动执行、熔融挤出及成形环境调节的要求，本文构建了由切片与交互、上位机与监控、主控制器、挤出与热端控制、独立力采集以及运动和热管理执行单元组成的打印系统，总体构成如图~\ref{fig:system-architecture}所示。系统采用上位机与分布式控制节点协同的组织方式，将打印任务处理、运动规划和温度控制计算集中于上位机，将定时执行、局部信号采集及执行器控制分配至相应控制节点。
+根据高温FFF成形对运动执行、熔融挤出及成形环境调节的要求，本文构建了由切片与交互、上位机与监控、主控制器、挤出与热端控制、独立力采集以及运动和热管理执行单元组成的打印系统，总体构成如图~\ref{fig:system-architecture}所示。系统采用上位机与分布式控制节点协同的组织方式，将打印任务处理、运动规划和温度控制计算集中于上位机，将局部信号采集及执行器控制分配至相应控制节点。
 
 \begin{figure}[htbp]
   \centering
@@ -73,10 +73,10 @@
 
 供配电与安全保护单元为各控制节点和执行负载提供电能，并配置急停与过温联锁等保护功能。各功能单元通过控制指令、测量反馈和通信链路协同工作，共同构成高温FFF打印平台。本章后续围绕运动机构、高温挤出组件、热床及腔体隔热结构展开设计，电气接口、分布式控制固件和功能实现则在第三章说明，热端预测温度控制方法在第四章展开。
 
-\section{运动机构设计与驱动选型}
+\section{运动机构设计与电机选型}
 \label{sec:motion-design}
 
-运动机构的设计需要同时考虑成形空间、打印头负载和高温腔体的安装边界。本节先说明运动架构与平台布置，再建立CoreXY运动学关系，并据此给出同步带、导向机构及驱动电机的选型与校核方法。
+运动机构的设计需要同时考虑成形空间、打印头负载和高温腔体的安装边界。本节先说明运动架构与平台布置，再建立CoreXY运动学关系，并据此确定同步带、导向机构及驱动电机的配置。
 
 \subsection{运动架构选择与平台总体布置}
 
@@ -163,34 +163,11 @@ CoreXY与H-Bot的载荷分布并非仅由运动学解耦关系决定，带路及
 
 \subsection{X/Y轴传动、导向与驱动选型}
 
-XY传动采用盖茨GT2同步带，带宽为$\SSOTConfirmedHardwareBeltWidth\,\mathrm{mm}$。主动带轮的齿数与节距决定每转带位移，带宽、有效啮合、带长和预紧状态则共同影响承载与弹性变形。同步带承载校核应结合厂家针对相应带型和运行速度给出的允许载荷，并计入预紧及动态载荷；不能仅凭带宽判定满足高速运行要求。张紧组件用于调整安装状态，导向件与带轮轴线的对齐用于限制带侧摩擦和偏磨。
+XY传动采用盖茨GT2同步带，带宽为$\SSOTConfirmedHardwareBeltWidth\,\mathrm{mm}$。主动带轮的齿数与节距决定每转带位移，带宽、有效啮合及预紧状态共同影响传动刚度。同步带适于连接固定电机与移动横梁，便于实现CoreXY带路布置。张紧组件用于调整安装状态，导向件与带轮轴线保持对齐，以减小带侧摩擦和偏磨。
 
-X向采用\SSOTConfirmedHardwareXGuideModel{}直线导轨，标称长度为$\SSOTConfirmedHardwareXGuideLength\,\mathrm{mm}$，支承打印头及其附件；Y向采用\SSOTConfirmedHardwareYGuideModel{}直线导轨，标称长度为$\SSOTConfirmedHardwareYGuideLength\,\mathrm{mm}$，承担横梁、打印头和随动管线的载荷。导轨标称长度与有效运动行程不同，后者还受滑块尺寸、限位及安装空间约束。两种导轨的主要规格参数见表~\ref{tab:linear-guide-ratings}。
+X向采用\SSOTConfirmedHardwareXGuideModel{}直线导轨，标称长度为$\SSOTConfirmedHardwareXGuideLength\,\mathrm{mm}$，用于打印头组件的运动导向；Y向采用\SSOTConfirmedHardwareYGuideModel{}直线导轨，标称长度为$\SSOTConfirmedHardwareYGuideLength\,\mathrm{mm}$，用于横梁及打印头组件的运动导向。X向选用较紧凑的导轨规格，以减小横梁上的随动质量；Y向承担横梁、打印头及随动管线的载荷，选用较大规格的导轨。导轨长度结合成形行程及安装空间确定。
 
-\begin{table}[htbp]
-  \centering
-  \caption{X/Y向直线导轨主要规格参数}
-  \label{tab:linear-guide-ratings}
-  \small
-  \begin{tabularx}{\textwidth}{X c c c}
-    \toprule
-    参数 & 单位 & X向（\SSOTConfirmedHardwareXGuideModel） & Y向（\SSOTConfirmedHardwareYGuideModel） \\
-    \midrule
-    导轨长度 & $\mathrm{mm}$ & \SSOTConfirmedHardwareXGuideLength & \SSOTConfirmedHardwareYGuideLength \\
-    基本动额定负荷$C$ & $\mathrm{N}$ & \SSOTConfirmedHardwareXGuideDynamicLoad & \SSOTConfirmedHardwareYGuideDynamicLoad \\
-    基本静额定负荷$C_0$ & $\mathrm{N}$ & \SSOTConfirmedHardwareXGuideStaticLoad & \SSOTConfirmedHardwareYGuideStaticLoad \\
-    容许静力矩$M_R$ & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXGuideMr & \SSOTConfirmedHardwareYGuideMr \\
-    容许静力矩$M_P$ & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXGuideMp & \SSOTConfirmedHardwareYGuideMp \\
-    容许静力矩$M_Y$ & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXGuideMy & \SSOTConfirmedHardwareYGuideMy \\
-    单滑块质量 & $\mathrm{kg}$ & \SSOTConfirmedHardwareXGuideBlockMass & \SSOTConfirmedHardwareYGuideBlockMass \\
-    导轨单位长度质量 & $\mathrm{kg/m}$ & \SSOTConfirmedHardwareXGuideLinearMass & \SSOTConfirmedHardwareYGuideLinearMass \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-表中额定负荷、容许静力矩及质量参数录自所选型号的规格表，导轨长度依据实装配置。额定参数反映规格条件下的承载指标，不能直接作为整个运动平台的允许负载。导轨校核还需结合滑块数量、安装间距、重心偏置和加减速引起的倾覆力矩，将各滑块实际载荷与额定值比较；寿命计算则需结合运动循环确定等效载荷。规格表尚缺厂家及原始手册版本信息，当前也缺少完整载荷尺寸，因此暂不据此给出承载裕量或寿命结论。单位长度质量用于导轨质量估算，计算移动惯量时仅计入随相应方向运动的导轨、滑块及连接件。
-
-XY驱动采用两台汇川\SSOTConfirmedHardwareXyServoModel{}伺服电机，配套SV660P系列驱动器。该电机属于MS1-R系列中惯量、小容量机型，A3表示\SSOTConfirmedHardwareXyServoEncoderBits{}位多圈绝对值编码器，后缀4表示带油封与抱闸。依据厂家选型手册中的对应电机规格，主要参数列于表~\ref{tab:xy-servo-ratings}\cite{inovanceMs1RSelectionA02}。该资料用于确认电机参数，实际配套驱动器仍为本机采用的SV660P。
+XY驱动采用两台汇川MS1H系列伺服电机，配套SV660P系列驱动器，实装电机不带抱闸。选型主要考虑同步带传动所需的转速、连续驱动转矩及加减速过程的短时转矩需求，单台电机的主要参数见表~\ref{tab:xy-servo-ratings}\cite{inovanceMs1RSelectionA02}。
 
 \begin{table}[htbp]
   \centering
@@ -202,26 +179,21 @@ XY驱动采用两台汇川\SSOTConfirmedHardwareXyServoModel{}伺服电机，配
     参数 & 单位 & 数值 \\
     \midrule
     额定功率 & $\mathrm{W}$ & \SSOTConfirmedHardwareXyServoPower \\
-    电压等级 & $\mathrm{V}$ & \SSOTConfirmedHardwareXyServoVoltage \\
     额定转速 & $\mathrm{r/min}$ & \SSOTConfirmedHardwareXyServoRatedSpeed \\
     额定转矩 & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXyServoRatedTorque \\
     最大转矩 & $\mathrm{N\cdot m}$ & \SSOTConfirmedHardwareXyServoPeakTorque \\
-    额定电流 & $\mathrm{A_{rms}}$ & \SSOTConfirmedHardwareXyServoRatedCurrent \\
-    最大电流 & $\mathrm{A_{rms}}$ & \SSOTConfirmedHardwareXyServoPeakCurrent \\
-    转子惯量（带抱闸） & $\mathrm{kg\cdot m^2}$ & $\SSOTConfirmedHardwareXyServoRotorInertia$ \\
-    机座尺寸 & $\mathrm{mm}$ & \SSOTConfirmedHardwareXyServoFlange \\
     \bottomrule
   \end{tabularx}
 \end{table}
 
-表中参数均为单台电机的规格值。转子惯量按带抱闸版本取值，并由厂家使用的$\mathrm{kg\cdot cm^2}$换算为$\mathrm{kg\cdot m^2}$。最大转矩用于短时工况比较，不能替代连续运行的转矩限值。厂家转矩--转速特性以规定的绕组温度、安装散热条件及配套驱动为基础，本机仍需结合实际安装温度和散热条件确认可用连续转矩。抱闸采用$\SSOTConfirmedHardwareXyServoBrakeVoltage\,\mathrm{V}$直流供电，保持转矩为$\SSOTConfirmedHardwareXyServoBrakeHoldingTorque\,\mathrm{N\cdot m}$；该数值用于静态保持，不能作为电机运行转矩或紧急制动能力使用\cite{inovanceMs1RSelectionA02}。
+表中额定转矩用于评价连续驱动能力，最大转矩用于比较短时加减速工况的转矩需求。
 
 若带速以$\mathrm{mm/s}$表示，电机转速需求为
 \begin{equation}
  n_i=\frac{60|v_i|}{zp},\qquad i=A,B,
  \label{eq:xy-speed-sizing}
 \end{equation}
-其中$n_i$的单位为$\mathrm{r/min}$。对给定打印头合速度$V=\sqrt{v_x^2+v_y^2}$，理想运动学关系给出$|v_i|\leq\sqrt{2}V$，故应覆盖轴向与对角线运动工况，而非仅用单轴带速校核最高转速。
+其中$n_i$的单位为$\mathrm{r/min}$。对给定打印头合速度$V=\sqrt{v_x^2+v_y^2}$，理想运动学关系给出$|v_i|\leq\sqrt{2}V$，因此电机转速选取需同时考虑轴向与对角线运动工况。
 
 在忽略弹性耦合的初步估算中，可写$F_x=m_xa_x+R_x$、$F_y=m_ya_y+R_y$，其中$m_x,m_y$为对应方向的等效移动质量，$R_x,R_y$表示导向、管线等引起的有符号阻力。由式~\eqref{eq:corexy-force}获得驱动力后，电机转矩可估算为
 \begin{equation}
@@ -239,7 +211,7 @@ XY驱动采用两台汇川\SSOTConfirmedHardwareXyServoModel{}伺服电机，配
 \end{equation}
 当$m_x\neq m_y$时存在耦合项，不能将两个电机各自独立驱动同一集中质量作为所有工况的统一近似。后续需结合实际运动轨迹求峰值及均方根转矩，与电机转矩--转速能力及允许惯量条件比较。
 
-上述方法明确了校核所需的移动质量、阻力、运行轨迹及电机额定参数。现阶段已确认传动规格、电机型号及相应额定参数，但尚缺实测移动质量、阻力和运行轨迹，实际驱动配置下的转矩--转速边界也需进一步核对，因此暂不据此给出转矩裕量或整机可用加速度。驱动能力校核与结构振动、输入整形后的打印参数验证分别进行。
+上述关系给出了电机选型中转速、转矩及惯量的设计依据。整机实际采用的速度和加速度还受结构振动与打印质量约束，相关运行参数通过第五章的运动测试与输入整形实验确定。
 
 \subsection{Z轴升降机构与驱动选型}
 
@@ -258,24 +230,43 @@ Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMot
 \end{equation}
 该式中$L$采用$\mathrm{m}$，效率取值需依据丝杠类型与运行条件确认；额外预紧或轴承阻力若未包含在上述项中，应另行计入。升降速度$v_z$与电机转速满足$n_z=60|v_z|/L$，使用此式时$v_z$与$L$的长度单位须一致。
 
-电机校核需将计算转矩与相应转速、供电条件下的可用转矩比较，不能以保持转矩替代动态转矩。丝杠还需按实际直径、有效长度及支承方式检查轴向承载，受压工况下检查稳定性，并根据工作转速检查临界转速。平台偏载对导向件的影响和断电后的下滑风险应分别核实。升降组件质量、丝杠完整规格及电机转矩曲线尚未齐备，本节保留计算依据，待参数确认后补充数值校核；驱动器供电与控制接口在第\ref{chap:electrical-control}章说明。
+Z轴驱动选型依据升降组件的重力、运动速度及丝杠导程确定转矩和转速需求。闭环步进电机与丝杠直连，导向机构配合约束平台姿态，形成热床升降组件。驱动器供电与控制接口在第\ref{chap:electrical-control}章说明。
 
 \section{高温挤出系统机械设计}
+\label{sec:extrusion-mechanical-design}
 
-挤出系统是高温FFF 3D打印机执行材料受控熔融与微细沉积成形的核心部件。在聚醚醚酮（PEEK）、聚醚酰亚胺（PEI）等高性能工程塑料打印过程中，喷头熔融温度通常需维持在$380 \sim 500^{\circ}\mathrm{C}$，成型腔长期处于$150 \sim 200^{\circ}\mathrm{C}$的封闭高温环境。在此极端工况下，传统风冷热端吸入的高温环境气体远高于材料的玻璃化转变温度（PEEK约$143^{\circ}\mathrm{C}$），彻底丧失对流冷却能力。高温沿金属流道向上蔓延，极易导致固体丝材在进入熔融段前提前在喉管入口处软化膨胀，造成进给流道结垢堵塞与送料齿轮打滑卡死。
+高温挤出系统承担丝材输送、加热熔融和喷嘴沉积任务，其机械设计需要兼顾送料传动、热端冷却和打印头安装。材料在热端内的熔融与流动受到送料速度、加热条件及流道结构的共同影响；已有热端实验表明，送料速率提高后可能出现进给力波动与不稳定挤出\cite{serdecznyExperimentalAnalyticalStudy2020}。因此，送料组件与热端应配套设计。本机采用近程送料与水冷热端组合，并将称重传感器集成于热端安装结构中，使喷嘴兼作床面接触探测端。
 
-针对上述高温热失效难题，本系统采用单水冷喷嘴主动冷却挤出热端方案，核心选用Phaetus Dragon Water WHF微通道水冷热端。在机械控热构型上，加热块与冷端散热座之间连接的双金属复合喉管有效壁厚仅为$0.1\,\mathrm{mm}$，将轴向金属固体的导热截面积压缩至物理极限，建立起极高的纵向导热热阻，切断了高温加热块向冷端的大规模热传导；同时，冷端散热基座内置双回路微通道水道，通过耐高温氟橡胶管路与置于常温设备仓外的工业水冷排连通，利用高比热容冷却液循环强迫带走冷端热量，使冷端金属基座在$200^{\circ}\mathrm{C}$高温环境仓内依然稳定维持在$45^{\circ}\mathrm{C}$以下，从根本上杜绝了热爬升与耗材软化结垢风险；此外，喷嘴外侧设计了耐高温定向导流风环，在高温熔体挤出沉积后对制件表面实施局部微风定点冷却，防止高温熔体过度流动塌陷。
+打印头机械总成如图~\ref{fig:hotend-assembly-render}所示，送料机构位于安装平台上方，水冷热端通过下沉支架安装于平台下方，冷却水管由热端侧面向上引出。
 
-为在机械底层实现对熔体进给阻力与打印状态的原位感知，系统在挤出进给动力传输链路上引入了共位差分式微型力觉传感器，其机械集成拓扑与受力构成如图~\ref{fig:extrusion-force-sensor}所示。
-
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.85\textwidth]{fig/chapter2/挤出力传感器集成及挤出力构成.png}
-    \caption{挤出力传感器物理集成与挤出力构成原理图}
-    \label{fig:extrusion-force-sensor}
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=125mm]{fig/chapter2/hotend_assembly_render.png}
+  \caption[高温挤出组件装配渲染图]{高温挤出组件装配渲染图：a—挤出电机；b—安装板；c—Mellow星型PTFE管；d—HY928D称重传感器（量程20~kg）；e—加热块；f—喷嘴；g—冷却水管；h—安装架；i—挤出机。水管走向为示意。}
+  \label{fig:hotend-assembly-render}
 \end{figure}
 
-为消除远端引线测量的弹性滞后与摩擦干扰，微型应变片式力传感器同轴刚性串联安装于近程双齿轮挤出机动力输出端与水冷热端喉管之间，使传感器的受力中心轴线与丝材进给轴线严格重合。打印头滑车内部设计了精密微型直线导向轴套与机械过载限位台阶，仅保留热端沿Z向的微米级微弹性位移，将CoreXY机构高速换向诱发的侧向剪切力与倾覆力矩有效旁路导向至高刚度导轨滑块上，确保敏感膜片纯粹承受丝材进给推力与熔体反力。该同轴机械测力拓扑利用喷嘴触碰热床的法向反力突变实现了接触式高温网格床面校准（Bed Mesh），彻底避免了高温辐射下光电或电磁探针的温漂失真；同时可在线捕捉堵头或断料异常，并为后续接触式调平与悬空挤出测试提供传感接口。
+\subsection{送料机构选型与安装设计}
+
+送料机构选用\SSOTConfirmedHardwareExtruderModel{}组件，配套\SSOTConfirmedHardwareExtruderMotor{}，减速比为$\SSOTConfirmedHardwareExtruderReductionRatio:1$。电机经减速机构驱动送料轮，将丝材送入热端。减速传动在降低输出转速的同时增加送料侧可用转矩，适用于以较低丝材进给速度克服熔融流动阻力的工况。采用近程布置，使送料机构与热端随打印头共同运动，缩短送料轮至热端入口之间的丝材传递路径。
+
+电机与送料机构安装在\SSOTConfirmedHardwareExtruderPosition{}，通过支承件与打印头安装平台连接，丝材沿送料通道进入下方热端。该布置利用成形腔上部的风琴罩将送料组件与腔内空间分隔，避免将电机和送料机构直接布置在成形腔内部。送料组件的安装支承与热端的测力连接分别承担驱动组件固定和喷嘴接触载荷传递，二者共同构成打印头机械总成。
+
+\subsection{水冷热端选型与冷却系统布置}
+
+热端需要在下部完成材料加热熔融，同时限制热量向上游送料通道传递。风琴罩解决的是送料组件与成形腔之间的空间分隔，热端自身仍需设置冷却路径。为此，本机选用Phaetus Dragon Water Hotend WHF水冷热端，其冷端采用冷却液循环散热结构\cite{DRAGONWATERHOTEND}。加热段为材料熔融提供热量，冷却液流经冷端后将热量带至外部冷排，形成与材料加热相配合的冷却过程。
+
+冷却回路配套\SSOTConfirmedHardwareCoolantPumpModel{}水泵，额定电压为$\SSOTConfirmedHardwareCoolantPumpVoltage\,\mathrm{V}$，散热器采用\SSOTConfirmedHardwareCoolantRadiatorModel{}冷排。水泵与冷排均安装在\SSOTConfirmedHardwareCoolingUnitPosition{}，通过管路与水冷热端连接。水泵提供循环动力，冷排将冷却液携带的热量释放至周围空气，使热端冷却不依赖直接吸入成形腔内空气。水泵和冷排固定于整机框架上方，无需随打印头移动，打印头侧仅保留热端及连接管路。
+
+上述配置将材料加热、冷端冷却和送料组件布置分别落实到热端、循环水路与上部安装空间。热端加热驱动及温度采集接口在第\ref{chap:electrical-control}章说明，热动力学建模与EKF--NMPC温度控制方法在第\ref{chap:mpc-temperature}章展开。
+
+\subsection{称重传感器集成与喷嘴接触测量结构}
+
+为利用喷嘴直接探测床面位置，本机在热端安装结构中设置\SSOTConfirmedHardwareProbeLoadCellModel{}称重传感器，其标称额定量程为$\SSOTConfirmedHardwareProbeLoadCellCapacity\,\mathrm{kg}$。传感器周边通过安装孔固定于打印头安装平台，中央通过\SSOTConfirmedHardwareProbeHotendConnection{}与热端连接，中心通孔与热端送料轴线对应。该结构同时承担热端支承和接触载荷传递，不另设与喷嘴分离的床面探针。
+
+喷嘴接触热床时，床面对喷嘴的法向反力沿热端及中央连接件传递至称重传感器，再由传感器周边固定处传递到安装平台。传感器输出随接触载荷变化，由此提供床面接触事件的检测信号。以喷嘴自身作为探测端，测量位置与实际沉积位置相对应，可用于确定Z向基准及采集床面网格高度。
+
+传感器的额定量程用于描述器件承载规格，接触探测采用的触发阈值则由信号标定与探测策略确定。水冷管路和电缆与打印头相连，布置时需保留随动余量，避免绷紧后对热端测力连接施加附加载荷。称重信号采集与接触判定在第\ref{chap:electrical-control}章说明，探测重复性、热态床面网格及首层打印效果在第\ref{chap:integration-test}章评价。
 
 \section{高温热床结构与功率设计}
 \label{sec:heated-bed-design}
@@ -323,9 +314,9 @@ Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMot
 \end{equation}
 其中$l_b$为所考察方向的长度，$\alpha_b$为相应温度范围内采用的平均线膨胀系数。铝板、玻璃及支架的材料与温度不同，其热伸长也可能不同。因此，铝板与热床架的连接、玻璃边缘的夹持位置与预紧程度需同时考虑高度稳定和面内膨胀。实装采用铝板固定、玻璃夹持的方式，具体膨胀释放能力仍需结合连接尺寸和热态床面测量评价。
 
-实装热床下侧未设置保温层，加热垫背面直接暴露于空气中，因此功率校核需计入下表面的对流与辐射损失。成形腔壁及电气仓整体隔热在下一节说明。热态床面网格可用于评价升温后的高度变化，但软件网格补偿不能替代对支承、连接及热变形来源的检查。
+实装热床下侧未设置保温层，加热垫背面直接暴露于空气中，因此加热功率选型需计入下表面的对流与辐射损失。成形腔壁及电气仓整体隔热在下一节说明。热态床面网格可用于评价升温后的高度变化，但软件网格补偿不能替代对支承、连接及热变形来源的检查。
 
-\subsection{热床热负荷与加热功率校核}
+\subsection{热床热负荷估算与加热功率选型}
 
 本机热床采用额定功率为$\SSOTConfirmedHardwareBedPower\,\mathrm{W}$的加热配置。功率需求由升温期间的蓄热与向周围环境的净传热共同决定。为建立初步估算，将加热垫、铝板和晶格玻璃作为控制体，以代表温度$T_b$描述其平均热状态。在忽略局部及板间温差的集总近似下，能量平衡为
 \begin{equation}
@@ -365,15 +356,18 @@ Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMot
  +2\varepsilon\sigma A_b(T_b^4-T_a^4).
  \label{eq:bed-steady-selection}
 \end{equation}
-代入上述参数及额定功率，数值求得平衡温度约为$\SSOTBedSteadyEstimateEquilibriumTemperature\,^{\circ}\mathrm{C}$。在$\SSOTBedSteadyEstimateCheckTemperature\,^{\circ}\mathrm{C}$校核工况下，对流与辐射损失分别约为$\SSOTBedSteadyEstimateCheckConvection\,\mathrm{W}$和$\SSOTBedSteadyEstimateCheckRadiation\,\mathrm{W}$，合计约$\SSOTBedSteadyEstimateCheckLoss\,\mathrm{W}$，与额定功率之差约为$\SSOTBedSteadyEstimateCheckMargin\,\mathrm{W}$。由此可见，在所设边界与系数下，所选加热功率高于该温度的稳态热损失，能够作为功率选型的初步依据。
+代入上述参数及额定功率，数值求得平衡温度约为$\SSOTBedSteadyEstimateEquilibriumTemperature\,^{\circ}\mathrm{C}$。以$\SSOTBedSteadyEstimateCheckTemperature\,^{\circ}\mathrm{C}$作为选型参考温度，对流与辐射损失分别约为$\SSOTBedSteadyEstimateCheckConvection\,\mathrm{W}$和$\SSOTBedSteadyEstimateCheckRadiation\,\mathrm{W}$，合计约$\SSOTBedSteadyEstimateCheckLoss\,\mathrm{W}$，与额定功率之差约为$\SSOTBedSteadyEstimateCheckMargin\,\mathrm{W}$。因此，在所设边界与系数下，选用$\SSOTConfirmedHardwareBedPower\,\mathrm{W}$加热垫可覆盖该参考温度的估算稳态热负荷，并保留一定的加热功率余量。
 
 上述平衡温度不是设备实测最高温度，也不是硅胶加热垫、粘接层或玻璃的允许使用温度，不能用连续满功率试验代替温控与独立过温保护。实际支承导热、自然对流系数、表面发射率及板间温差均会影响结果；腔体加热与循环风开启后也需重新考虑边界条件。本计算不涉及材料比热，因此只评价稳态功率，不给出升温时间或床面均匀性结论。后续通过升温曲线、稳态加热输出及多点温度测量检验实际性能。
 
 \section{整机框架与成形腔热结构设计}
+\label{sec:chamber-structure-design}
 
-\subsection{整体机械框架设计}
+整机框架为运动平台、热床升降组件及加热装置提供安装支承，成形腔围护结构则限定加热空间并减少热量向外扩散。本节结合各部件的安装关系，说明框架、腔壁和顶部活动围护的结构设计，并通过稳态热负荷估算讨论双侧加热装置的功率配置。
 
-高温FFF 3D打印机不仅要在常温环境下实现高动态精密运动，更要在长时间处于$150 \sim 200^{\circ}\mathrm{C}$高温烘烤下维持机构几何精度与刚度稳定。整机装配三维视图与内部承载框架分别如图~\ref{fig:printer-overview}与图~\ref{fig:printer-frame}所示。
+\subsection{整机框架与部件安装设计}
+
+主体框架采用\SSOTChamberDesignFrameModel{}铝型材，通过型材端部加工孔位和内六角螺栓连接形成承载骨架。上下安装板均采用厚度为$\SSOTChamberDesignPlateThickness\,\mathrm{mm}$的冷轧钢板，与型材框架连接。框架及整机装配关系如图~\ref{fig:printer-structure}所示。
 
 \begin{figure}[htbp]
   \centering
@@ -394,65 +388,113 @@ Z轴采用$\SSOTConfirmedHardwareZMotorCount$台雷赛\SSOTConfirmedHardwareZMot
   \label{fig:printer-structure}
 \end{figure}
 
-整机采用内外双层重型机械结构设计。主体承载内框架选用$40\times40\,\mathrm{mm}$工业级加厚挤压铝型材，配合高强度铸铝角件与淬火T型螺栓构建高刚性矩形受力骨架，主要承载顶置CoreXY运动平台、Z轴升降导向系统及成型腔体内部总成；外层防护箱体采用耐高温不锈钢板材与方形钢管焊接成型，内外层之间留有专用绝热夹层空间。为解决铝合金与不锈钢在高温交变工况下热膨胀系数不一致所产生的内应力，内层铝型材框架与外层不锈钢箱体之间采用滑动腰形槽配合耐高温隔热垫块进行浮动连接，有效吸收热变形位移，防止框架在长周期升温过程中发生扭曲失超。底座四角安装重型阻尼水平调节地脚，用于整机调平并吸收高加速度频繁换向引起的惯性冲击与地面振动。
+上安装板采用环形结构，中央开口为打印头运动及顶部风琴罩布置留出空间，周边板面用于设置电机座、直线导轨等部件的安装孔位。安装板将相邻型材连接起来，兼顾框架加固与运动部件定位。下底板承担底部安装支承，左右加热箱固定于下底板上，其位置与两侧腔壁的开孔相对应。该布置将运动部件和加热部件的安装位置落实到框架及板件上，便于分别装配与维护。
 
+整机外部采用一体式钣金外壳罩装，内部腔壁与外壳分别安装。电气仓布置于设备后侧，与成形腔后壁分开设置。承载框架、内部围护及外部覆盖件各自承担支承、围合和防护作用，腔壁保温层布置在朝向外壳及背部电气仓的一侧。
 
+\subsection{成形腔围护与隔热结构设计}
 
-\subsection{强迫热风自循环加热与多级隔热系统}
+成形腔由左、右、后三片内壁、下底板、前侧玻璃门及顶部风琴罩共同围成，其空间关系如图~\ref{fig:chamber-enclosure-layout}所示。三片内壁分别固定于铝型材和上下安装板，左右壁采用厚度为$\SSOTChamberDesignSideThickness\,\mathrm{mm}$的冷轧钢板，后壁厚度为$\SSOTChamberDesignRearThickness\,\mathrm{mm}$，表面均作黑色喷塑处理。内壁外侧粘贴厚度为$\SSOTChamberDesignInsulationThickness\,\mathrm{mm}$的气凝胶毡，以增加腔壁向外传热的热阻。下底板直接构成腔体底面，其外侧为裸金属，不设置保温层。
 
-热端与成型腔需要维持各自的工作温度，而顶置CoreXY机构及底部电气元件需要避免受到腔内热量影响。热端喉管的轴向导热、腔内热空气向顶部的对流，以及腔壁和底板的传热，是需要控制的主要热流路径。为满足成型腔升温需求并限制热量向运动机构、电气仓和外界扩散，系统采用对称式外部加热强迫热风自循环结构，并设置相应的隔热防护结构。
-
-成型空间对称式外部加热强迫热风自循环系统原理如图~\ref{fig:chamber-heating-scheme}所示。
-
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.88\textwidth]{fig/chapter2/加热方案.png}
-    \caption{成型空间对称式外部加热强迫热风双循环系统原理图}
-    \label{fig:chamber-heating-scheme}
+\begin{figure}[!htb]
+  \centering
+  \includegraphics[width=\textwidth]{fig/chapter2/chamber_enclosure_layout.pdf}
+  \caption{成形腔围护、保温层及外置部件布置示意图}
+  \label{fig:chamber-enclosure-layout}
 \end{figure}
 
-该加热系统采用热风双循环加热方式，主要由外置加热单元、热分配驱动流道以及绝热保温模块构成。两套独立的加热箱体对称分布于成型空间左右外壁，将电加热元件与内部打印空间物理隔离，彻底避免了加热管表面高温辐射对成型件的局部直接灼伤。在动力与热源配置上，两侧箱体内各布置一组400W翅片式电热管（总功率800W），安装于靠近排气口位置以减小沿程热损；箱体底部采用耐高温长轴电机驱动直径为100mm的轴流风叶产生负压，实现强制抽吸循环。
+前侧玻璃门安装于前板，为观察打印过程和取放制件提供开口。玻璃外形尺寸为$\SSOTChamberDesignGlassWidth\times\SSOTChamberDesignGlassHeight\,\mathrm{mm}$，由两片厚度为$\SSOTChamberDesignGlassPane\,\mathrm{mm}$的玻璃和中间$\SSOTChamberDesignGlassGap\,\mathrm{mm}$间隔层组成。玻璃周围整圈金属区域采用黑色喷塑，并覆盖与腔壁相同厚度的气凝胶毡，使门体周边也参与保温，而非仅依靠双层玻璃限制正面散热。
 
-系统工作时形成完整闭环的强迫内循环流动：成型空间下端温度相对较低的空气经两侧底部进气口（直径120mm）被轴流风叶强制抽入外置风道；气体由下至上掠过翅片电热管表面受热升温；高温热风随后经上端狭长喷射口（$220\times14\,\mathrm{mm}$）以一定动量对称排入成型空间上部；左右两侧热气流在导流板作用下在成型空间上层相向交汇，自上而下形成微紊流并均匀充满整个成型空间，柔和包裹热床与成型件，最终重新汇聚至下侧回风口。该流道结构为腔体升温和温度分布测试提供了明确的物理边界，其实际温度响应与空间均匀性在整机测试中评价。
-
-在热物理屏障防护方面，系统针对空间对流与外壁散热设计了动静结合的多级隔热结构。
-
-针对成型腔上升热流对顶置运动部件的对流侵蚀，系统在成型腔顶部开口与CoreXY机构之间配置柔性耐高温风琴防护罩，如图~\ref{fig:bellows-combined}所示。
+顶部围护采用可伸缩的防火布风琴罩，其折叠结构及尺寸如图~\ref{fig:bellows-combined}所示。罩体收拢后的截面高度为50~mm，Y向采用蜂窝形折叠结构，X向采用Z字形折叠结构。Y向风琴罩由左右内壁的折弯边承托，X向风琴罩由两侧C形不锈钢支承件承托，以限制罩体下垂。打印头移动时，罩体随之展开或收拢，覆盖成形腔顶部与运动机构之间的开口。
 
 \begin{figure}[htbp]
   \centering
-  \begin{subfigure}[b]{0.48\textwidth}
+  \begin{subfigure}[b]{0.20\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{fig/chapter2/蜂窝形风琴罩.png}
-    \caption{Y轴方向蜂窝形风琴罩结构}
+    \includegraphics[width=\textwidth,height=40mm,keepaspectratio]{fig/chapter2/风琴罩折叠.png}
+    \caption{收拢状态截面}
+    \label{fig:bellows-collapsed}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[b]{0.35\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=40mm,keepaspectratio]{fig/chapter2/蜂窝形风琴罩.png}
+    \caption{Y向蜂窝形风琴罩}
     \label{fig:bellows-honeycomb}
   \end{subfigure}
   \hfill
-  \begin{subfigure}[b]{0.48\textwidth}
+  \begin{subfigure}[b]{0.40\textwidth}
     \centering
-    \includegraphics[width=\textwidth]{fig/chapter2/Z字形风琴罩.png}
-    \caption{X轴方向Z字形风琴罩结构}
+    \includegraphics[width=\textwidth,height=40mm,keepaspectratio]{fig/chapter2/Z字形风琴罩.png}
+    \caption{X向Z字形风琴罩}
     \label{fig:bellows-zigzag}
   \end{subfigure}
-  \caption{高温FFF打印机柔性风琴罩动态热隔离结构示意图}
+  \caption{顶部风琴罩折叠结构及尺寸（单位：mm）}
   \label{fig:bellows-combined}
 \end{figure}
 
-Y轴长行程运动方向选用六边形连续蜂窝形风琴罩，蜂窝单元具备良好的抗弯刚度与大伸缩比，在长行程往复移动中依靠自重稳定悬垂，阻隔上升热流向运动平台扩散；X轴横梁选用连续三角形波纹Z字形风琴罩，折叠厚度薄，能够适应打印头滑车的高频高速往复移动。两种风琴罩均采用多层阻燃芳纶织物与耐高温硅胶复合缝制，在$200^{\circ}\mathrm{C}$环境下长期工作无形变开裂，实现了运动部件与高温腔体的动态热解耦。
+上述围护中，固定腔壁和门框通过气凝胶毡增加传热热阻，玻璃门兼顾观察与封闭，顶部风琴罩则兼顾开口覆盖与运动适应。不同部位的材料和保温条件不同，加热功率估算因而按各围护面分别计算，不将整个腔体视作均匀保温箱体。
 
-针对成型腔向外界和底部的热散失通道，系统采用被动绝热包覆方案。成型仓内外钣金夹层内部大面积敷设厚度为20mm的二氧化硅纳米微孔气凝胶绝热毡，剖面结构与温度梯度如图~\ref{fig:aerogel-insulation}所示。
+\subsection{双侧热风循环结构与加热功率选型}
 
-\begin{figure}[htb]
-    \centering
-    \includegraphics[width=0.75\textwidth]{fig/chapter2/气凝胶保温示意.png}
-    \caption{3D打印机气凝胶保温腔体剖面结构与温度梯度示意图}
-    \label{fig:aerogel-insulation}
-\end{figure}
+成形腔采用左右两套外置加热箱提供热风。加热箱固定在下底板上，送风口和回风口分别与左右内壁的对应开孔对接。循环气流从腔内进入加热箱，经电热管加热后返回腔内，使热源布置于打印空间之外。每箱安装$\SSOTConfirmedHardwareTubesPerBox$根额定功率为$\SSOTConfirmedHardwareTubePower\,\mathrm{W}$的加热管，两箱总额定功率为
+\begin{equation}
+ P_{c,N}=\SSOTConfirmedHardwareChamberBoxCount
+ \times\SSOTConfirmedHardwareTubesPerBox
+ \times\SSOTConfirmedHardwareTubePower
+ =\SSOTConfirmedHardwareChamberTotalPower\,\mathrm{W}.
+ \label{eq:chamber-installed-power}
+\end{equation}
+两侧箱体外表面均包覆$\SSOTChamberDesignInsulationThickness\,\mathrm{mm}$气凝胶毡，以减少热风经过箱体时向腔外空间散热。循环通道属于系统内部气流路径，其循环风量不作为与室外交换的漏风量。
 
-气凝胶材料孔隙率达90\%以上，微孔孔径小于空气平均自由程，切断了空气微观对流，常温热导率低至$0.018\,\mathrm{W/(m\cdot K)}$。在腔内处于$180^{\circ}\mathrm{C}$恒温时，可将设备金属外壳温度限制在$45^{\circ}\mathrm{C}$的安全范围内，热散失降低65\%以上。在底置电气仓顶部铺设高密度耐高温环氧绝缘板并配合独立直流散热风道，防止控制器与驱动器发生高温降载。
+功率选型以腔温$T_c=\SSOTChamberDesignTargetTemperature\,^{\circ}\mathrm{C}$、环境温度$T_a=\SSOTChamberDesignAmbientTemperature\,^{\circ}\mathrm{C}$为参考工况。根据装配模型，左右内壁净宽为$\SSOTChamberDesignWidth\,\mathrm{mm}$，后内壁至前面板内表面的距离约为$\SSOTChamberDesignDepth\,\mathrm{mm}$；底板至风琴罩下、上包络的高度约为$\SSOTChamberDesignHeightLower\,\mathrm{mm}$和$\SSOTChamberDesignHeight\,\mathrm{mm}$，计算取上包络高度。各面采用投影面积，玻璃按门板可见开口计入，正面其余面积计为保温门框。计算暂不抵扣热床向腔体供热，也不计外壳遮挡及夹层空气升温；外侧空气和辐射环境均取室温，内侧等效辐射环境取腔温。
 
-上述加热与隔热设计分别限定了热端、腔体、运动机构和电气仓的热边界。热端传热模型与控制方法在第\ref{chap:mpc-temperature}章讨论；腔体升温及空间温度分布在第\ref{chap:integration-test}章结合实测数据评价。
+稳态下不计蓄热，加热输入用于补偿围护面、加热箱、漏风及连接热桥的热损失：
+\begin{equation}
+ P_{c,\mathrm{req}}=\sum_i A_iq_i+
+ \dot Q_{\mathrm{box}}+\dot Q_{\mathrm{leak}}+\dot Q_{\mathrm{bridge}},
+ \label{eq:chamber-steady-balance}
+\end{equation}
+其中$A_i$和$q_i$分别为第$i$个围护面的面积与热流密度。对钢板和保温层组成的平壁，采用一维导热及两侧对流、辐射热平衡\cite{mitConvectiveHeatTransfer,comsolRadiativeHeatRate}：
+\begin{equation}
+ \begin{aligned}
+ R_i&=\sum_j\frac{\delta_j}{\lambda_j},\qquad
+ T_{si}-T_{so}=q_iR_i,\\
+ q_i&=h_i(T_c-T_{si})+\varepsilon_i\sigma(T_c^4-T_{si}^4)\\
+ &=h_o(T_{so}-T_a)+\varepsilon_o\sigma(T_{so}^4-T_a^4).
+ \end{aligned}
+ \label{eq:chamber-panel-heat-transfer}
+\end{equation}
+式中，$R_i$为单位面积固体层热阻，$\delta_j$和$\lambda_j$为各层厚度与导热系数，$T_{si}$、$T_{so}$为内外表面温度，$h$和$\varepsilon$分别表示对流换热系数与表面发射率；辐射项使用开尔文温度。双层玻璃分别计算两片玻璃的导热，中间空气层采用气体传热与两表面辐射并联的形式。
+
+气凝胶导热系数取$\SSOTChamberDesignAerogelK\,\mathrm{W/(m\cdot K)}$，作为参考同类产品温度相关导热资料的工程近似\cite{nichiasPyrogelXte}；钢板导热系数取$45\,\mathrm{W/(m\cdot K)}$。玻璃导热系数取$1.0\,\mathrm{W/(m\cdot K)}$，按普通未镀膜玻璃取发射率0.84\cite{agcYourglassPocket,pilkingtonAts138}。间隔层按空气处理，导热系数取$0.033\,\mathrm{W/(m\cdot K)}$，基准努塞尔数取1。顶部风琴罩采用忽略固体热阻的薄膜近似。内侧对流换热系数统一取$20\,\mathrm{W/(m^2\cdot K)}$，外侧竖直面、顶部和底部分别取5、6和$3\,\mathrm{W/(m^2\cdot K)}$。除玻璃外，内侧等效发射率取0.8；外侧底板取0.3，其余表面取0.8。上述换热系数和发射率用于选型估算，并非由样机试验辨识。
+
+两加热箱按外形尺寸约$114\times484\times222\,\mathrm{mm}$估算外表面积，扣除朝向腔体的连接面，箱内平均空气温度按腔温处理。漏风热损失按$\dot Q_{\mathrm{leak}}=\rho_a c_p\dot V_{\mathrm{leak}}(T_c-T_a)$计算，取室温体积流量$3\,\mathrm{m^3/h}$、空气密度$1.184\,\mathrm{kg/m^3}$及比热$1007\,\mathrm{J/(kg\cdot K)}$；计算时将流量换算为$\mathrm{m^3/s}$。连接处及玻璃边缘的热桥损失另按围护面热损失的10\%留量。求解各表面热平衡后，得到表~\ref{tab:chamber-steady-load}所列结果。
+
+\begin{table}[htbp]
+  \centering
+  \caption{参考工况下成形腔稳态热负荷估算}
+  \label{tab:chamber-steady-load}
+  \begin{tabular}{lr}
+    \toprule
+    散热部位或损失项 & 估算热负荷/W \\
+    \midrule
+    左右侧壁及后壁 & \SSOTChamberDesignWallLoss \\
+    双层玻璃 & \SSOTChamberDesignGlassLoss \\
+    保温门框 & \SSOTChamberDesignSurroundLoss \\
+    顶部风琴罩 & \SSOTChamberDesignRoofLoss \\
+    未保温底板 & \SSOTChamberDesignBottomLoss \\
+    两侧保温加热箱 & \SSOTChamberDesignBoxLoss \\
+    漏风 & \SSOTChamberDesignLeakLoss \\
+    热桥留量 & \SSOTChamberDesignBridgeLoss \\
+    \midrule
+    合计 & \SSOTChamberDesignTotalLoss \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+在所设工况下，总稳态热负荷约为$\SSOTChamberDesignTotalLoss\,\mathrm{W}$，与$\SSOTConfirmedHardwareChamberTotalPower\,\mathrm{W}$额定配置接近。仅将底板外表面发射率在0.2至0.8之间改变，总热负荷即在约$\SSOTChamberDesignSensitivityLow$至$\SSOTChamberDesignSensitivityHigh\,\mathrm{W}$之间变化。现有设计采用双侧分散加热与箱体、门框保温相配合的方式；在该简化工况下，额定配置仅略高于基准热负荷，功率余量对底板表面状态较为敏感。实际升温时间、稳态加热输出及腔内温度分布在第\ref{chap:integration-test}章通过整机测试评价。
 
 \section{本章小结}
 
-本章根据高温FFF成形需求，给出了整机方案、CoreXY运动与挤出机构、高温热床、承载框架、强迫热风循环和隔热结构的设计，并建立了热床热负荷与加热功率的初步校核关系。电气硬件、分布式控制与状态监测由第\ref{chap:electrical-control}章进一步展开；本章所述热结构的性能仍需通过整机测试验证。
+本章根据高温FFF成形需求，给出了整机方案、CoreXY运动与挤出机构、高温热床、承载框架、强迫热风循环和隔热结构的设计，确定了运动传动与驱动部件配置，并依据热负荷估算说明了热床加热功率的选取。电气硬件、分布式控制与状态监测由第\ref{chap:electrical-control}章进一步展开，整机运行与热环境性能在第五章通过实验评价。

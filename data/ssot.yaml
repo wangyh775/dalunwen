@@ -1,31 +1,45 @@
 ---
-# ===================================================
-# SSOT 主入口与模块挂载清单 (Manifest)
-# ===================================================
-version: "1.0.0"
-tree_root: "ssot/"
-meta_file: "ssot/meta.yaml"
+version: 1.0.0
+tree_root: ssot/
+meta_file: ssot/meta.yaml
 modules:
-  - domain: "system_specs"
-    section: "thermal_limits"
-    file: "system_specs/thermal_limits.yaml"
-    status: "active"
-    description: "喷头/热床/腔室目标温度与加热功率边界"
-
-  - domain: "motion_control"
-    section: "motor_sizing"
-    file: "motion_control/motor_sizing.yaml"
-    status: "active"
-    description: "CoreXY 步进电机额定参数、力矩边界与惯量匹配"
-
-  - domain: "thermal_nozzle"
-    section: "identified_parameters"
-    file: "thermal_nozzle/identified_parameters.yaml"
-    status: "active"
-    description: "喷头三节点集总参数热模型辨识参数 (θ1~θ8)"
-
-  - domain: "thermal_chamber"
-    section: "chamber_performance"
-    file: "thermal_chamber/chamber_performance.yaml"
-    status: "active"
-    description: "恒温腔室阶跃响应、稳态波动范围与多通道垂直温差"
+  - domain: system_specs
+    section: thermal_limits
+    file: system_specs/thermal_limits.yaml
+    status: disabled
+    description: 喷头/热床/腔室目标温度与加热功率边界
+  - domain: motion_control
+    section: motor_sizing
+    file: motion_control/motor_sizing.yaml
+    status: disabled
+    description: CoreXY 步进电机额定参数、力矩边界与惯量匹配
+  - domain: thermal_nozzle
+    section: identified_parameters
+    file: thermal_nozzle/identified_parameters.yaml
+    status: active
+    description: 喷头三节点集总参数热模型辨识参数 (θ1~θ8)
+  - domain: thermal_chamber
+    section: chamber_performance
+    file: thermal_chamber/chamber_performance.yaml
+    status: active
+    description: 恒温腔室阶跃响应、稳态波动范围与多通道垂直温差
+  - domain: system_specs
+    section: confirmed_hardware
+    file: system_specs/confirmed_hardware.yaml
+    status: active
+    description: 用户确认的当前样机实装规格，非性能结果
+  - domain: experiments
+    section: whole_machine_plan
+    file: experiments/whole_machine_plan.yaml
+    status: active
+    description: 第5章初步实验设计数量，未实施、非实测数据
+  - domain: thermal_bed
+    section: bed_steady_estimate
+    file: thermal_bed/bed_steady_estimate.yaml
+    status: active
+    description: 热床稳态选型假设与计算值，非实测性能
+  - domain: thermal_chamber
+    section: chamber_design
+    file: thermal_chamber/chamber_design.yaml
+    status: active
+    description: 第二章成形腔实装结构与条件稳态估算

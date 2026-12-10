@@ -2,6 +2,8 @@
 
 本文档详细定义了《高温 FFF 3D 打印机控制系统》硕士学位论文参数树形 SSOT（Single Source of Truth）管理系统的架构设计、数据规范与实现方案。
 
+本文档中的目录树、章号、宏名和数值是结构示例，部分沿用早期规划，不是当前实装或实验结论；不能直接迁入论文。当前参数以挂载清单、启用模块及可核实来源为准。原始实验数据只读，`data/ssot/` 与清单是受控可写配置，不适用原始数据禁止更新的限制。派生分析结果不得覆盖原始记录。
+
 ---
 
 ## 1. 背景与设计目标
@@ -22,7 +24,7 @@
 - **树形解耦（Tree-structured Topology）**：按工程物理领域构建清晰的子目录树，支持双层命名空间隔离（`domain.section`）；
 - **动态插拔（Plug-and-Play Lifecycle）**：模块生命周期支持注册（Register）、软停用（Disable）、启用（Enable）、注销归档（Unregister/Archive），适应章节动态调整；
 - **强格式化与严格校验（Schema & Linting）**：脚手架自动生成标准模板，必填字段与量纲白名单强校验，排版格式自动对齐；
-- **论文双向联动（LaTeX Sync）**：一键将全树参数导出为 LaTeX 宏定义（`latex/ssot_defs.tex`），实现论文正文“零手工硬编码数字”。
+- **论文参数联动（LaTeX Sync）**：将核心共享参数导出为 LaTeX 宏定义（`latex/ssot_defs.tex`），避免同一参数多处维护；一般行文数字、数学常数和一次性文献数值不强制宏化。这是参数到正文的单向生成，不是自动双向同步。
 
 ---
 
@@ -238,6 +240,9 @@ python scripts/ssot_manager.py format
 ```bash
 # 扫描全部 active 状态的参数，自动生成 latex/ssot_defs.tex
 python scripts/ssot_manager.py export-latex
+
+# 只读检查：先校验 SSOT，再比较宏内容，忽略导出时间；不同步返回失败
+python scripts/ssot_manager.py export-latex --check
 ```
 
 生成的 `latex/ssot_defs.tex` 示例：
@@ -264,7 +269,7 @@ python scripts/ssot_manager.py export-latex
 
 ### 4.5 Python 消费接口 (`load_ssot()`)
 
-任何绘图脚本、仿真脚本均可一键导入全局参数，杜绝代码内硬编码：
+涉及核心共享参数的绘图、仿真脚本通过加载接口读取；独立分析常数或非共享配置按用途记录，不为消除所有字面数值而过度配置化：
 
 ```python
 # scripts/plot_chamber_thermal.py 示例
@@ -299,7 +304,7 @@ print(f"目标腔温: {target_temp} °C, 稳态波动: ±{fluc_range} °C")
 1. 需求产生 ──> 确定需要录入/更新的系统参数或实验结果
                    ↓
 2. 注册/编辑 ──> python scripts/ssot_manager.py register <domain> <section>
-                   ↓ 编辑对应 YAML 文件
+                   ↓ 通过 import-parameters 校验并导入已确认参数，保留来源与变更记录
 3. 校验排版 ──> python scripts/ssot_manager.py validate
                 python scripts/ssot_manager.py format
                    ↓
@@ -309,7 +314,7 @@ print(f"目标腔温: {target_temp} °C, 稳态波动: ±{fluc_range} °C")
                    ↓
 6. 绘图脚本 ──> scripts/ 下绘图脚本调用 load_ssot() 绘制曲线
                    ↓
-7. 编译验证 ──> 四次编译链 (xelatex -> biber -> xelatex -> xelatex)
+7. 编译验证 ──> 统一构建入口：只读宏同步检查、引用检查、latexmk 自动收敛
 ```
 
 ---
@@ -321,4 +326,4 @@ print(f"目标腔温: {target_temp} °C, 稳态波动: ±{fluc_range} °C")
 | **Phase 1** | 初始化目录与清单骨架 | `data/ssot.yaml`、`data/ssot/meta.yaml`、`data/ssot/_archive/` |
 | **Phase 2** | 编写核心管理脚本 | `scripts/ssot_manager.py`（具备 register/disable/enable/unregister/validate/format/export-latex 功能） |
 | **Phase 3** | 录入种子示范模块 | 将现有第3章电机参数、第4章MPC辨识数据、第5章腔室实测数据规范化录入 |
-| **Phase 4** | 论文宏文件接入验证 | 生成 `latex/ssot_defs.tex`，在 `latex/main.tex` 中 `\input` 引入，执行四次编译链确保完全兼容 |
+| **Phase 4** | 论文宏文件接入验证 | 生成 `latex/ssot_defs.tex`，在主文档中引入，经统一构建入口验证并检查实际排版 |

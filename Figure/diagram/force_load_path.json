@@ -1,0 +1,150 @@
+{
+  "name": "喷嘴接触力的机械与采集路径",
+  "height": 550,
+  "nodes": [
+    {
+      "id": "frame",
+      "text": "滑车与固定支架",
+      "x": 60,
+      "y": 30,
+      "w": 360,
+      "h": 70,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "cell",
+      "text": "称重传感器 / 弹性件",
+      "x": 60,
+      "y": 170,
+      "w": 360,
+      "h": 70,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "nozzle",
+      "text": "浮动热端与喷嘴",
+      "x": 60,
+      "y": 310,
+      "w": 360,
+      "h": 70,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "surface",
+      "text": "床面接触反力",
+      "x": 60,
+      "y": 430,
+      "w": 360,
+      "h": 70,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "adc",
+      "text": "ADS1220采集",
+      "x": 600,
+      "y": 170,
+      "w": 300,
+      "h": 70,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "rp",
+      "text": "RP2040节点\n串口状态传输",
+      "x": 600,
+      "y": 310,
+      "w": 300,
+      "h": 80,
+      "role": "control",
+      "dashed": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "cell",
+      "to": "frame",
+      "points": [
+        [
+          240,
+          170
+        ],
+        [
+          240,
+          100
+        ]
+      ],
+      "dashed": false,
+      "role": "thermal"
+    },
+    {
+      "from": "nozzle",
+      "to": "cell",
+      "points": [
+        [
+          240,
+          310
+        ],
+        [
+          240,
+          240
+        ]
+      ],
+      "dashed": false,
+      "role": "thermal"
+    },
+    {
+      "from": "surface",
+      "to": "nozzle",
+      "points": [
+        [
+          240,
+          430
+        ],
+        [
+          240,
+          380
+        ]
+      ],
+      "dashed": false,
+      "role": "thermal"
+    },
+    {
+      "from": "cell",
+      "to": "adc",
+      "points": [
+        [
+          420,
+          205
+        ],
+        [
+          600,
+          205
+        ]
+      ],
+      "dashed": false,
+      "role": "control"
+    },
+    {
+      "from": "adc",
+      "to": "rp",
+      "points": [
+        [
+          750,
+          240
+        ],
+        [
+          750,
+          310
+        ]
+      ],
+      "dashed": false,
+      "role": "control"
+    }
+  ],
+  "note": "棕：接触反力传递；蓝：采集链；安装尺寸待实装图核对",
+  "output": "latex/fig/chapter2/force_load_path"
+}

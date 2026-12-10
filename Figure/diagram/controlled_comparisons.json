@@ -1,0 +1,201 @@
+{
+  "name": "补偿受控对比与工艺组合确认",
+  "height": 550,
+  "nodes": [
+    {
+      "id": "baseline",
+      "text": "同批材料 / 同一热状态\n固定其余打印条件",
+      "x": 35,
+      "y": 30,
+      "w": 930,
+      "h": 75,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "a",
+      "text": "A：输入整形关闭\n基准运动参数",
+      "x": 35,
+      "y": 180,
+      "w": 280,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "b",
+      "text": "B：输入整形开启\n与A相同运动参数",
+      "x": 360,
+      "y": 180,
+      "w": 280,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "c",
+      "text": "C（选做）：整形开启\n提高后运动参数",
+      "x": 685,
+      "y": 180,
+      "w": 280,
+      "h": 90,
+      "role": "control",
+      "dashed": true
+    },
+    {
+      "id": "ab",
+      "text": "A/B：整形质量效果\n不能混入加速度变化",
+      "x": 35,
+      "y": 370,
+      "w": 280,
+      "h": 100,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "bc",
+      "text": "B/C：效率与质量折中\n不单独归因于整形",
+      "x": 360,
+      "y": 370,
+      "w": 280,
+      "h": 100,
+      "role": "neutral",
+      "dashed": false
+    },
+    {
+      "id": "tq",
+      "text": "T × Q组合探索\n新打印件独立确认",
+      "x": 685,
+      "y": 370,
+      "w": 280,
+      "h": 100,
+      "role": "thermal",
+      "dashed": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "baseline",
+      "to": "a",
+      "points": [
+        [
+          175,
+          105
+        ],
+        [
+          175,
+          180
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "baseline",
+      "to": "b",
+      "points": [
+        [
+          500,
+          105
+        ],
+        [
+          500,
+          180
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "baseline",
+      "to": "c",
+      "points": [
+        [
+          825,
+          105
+        ],
+        [
+          825,
+          180
+        ]
+      ],
+      "dashed": true
+    },
+    {
+      "from": "a",
+      "to": "ab",
+      "points": [
+        [
+          175,
+          270
+        ],
+        [
+          175,
+          370
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "b",
+      "to": "ab",
+      "points": [
+        [
+          380,
+          270
+        ],
+        [
+          380,
+          320
+        ],
+        [
+          245,
+          320
+        ],
+        [
+          245,
+          370
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "b",
+      "to": "bc",
+      "points": [
+        [
+          560,
+          270
+        ],
+        [
+          560,
+          370
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "c",
+      "to": "bc",
+      "points": [
+        [
+          825,
+          270
+        ],
+        [
+          825,
+          330
+        ],
+        [
+          620,
+          330
+        ],
+        [
+          620,
+          370
+        ]
+      ],
+      "dashed": true
+    }
+  ],
+  "note": "关键组别采用独立打印重复；同件多次测量不是独立样本",
+  "output": "latex/fig/chapter5/controlled_comparisons"
+}

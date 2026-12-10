@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="150mm" height="78mm" viewBox="0 0 750 390">
+  <title>自适应床面网格的实测点与插值点</title>
+  <desc>四列三行的实测点与沿两个坐标方向细分得到的插值点。实测点以方形表示，插值点以圆形表示。</desc>
+  <style>
+    text { font-family: "Times New Roman", SimSun, serif; font-size: 21px; fill: #222; }
+    .sample { fill: #294f72; stroke: #294f72; }
+    .interpolated { fill: #6f767a; }
+    .grid { fill: none; stroke: #a8adb0; stroke-width: 1.2; }
+    .axis, .span { fill: none; stroke: #333; stroke-width: 1.3; }
+  </style>
+  <rect width="750" height="390" fill="white"/>
+  <g class="grid">
+    <path d="M55 43 H451 V307 H55 Z M187 43 V307 M319 43 V307 M55 175 H451"/>
+  </g>
+  <g>
+    <rect x="50.5" y="38.5" width="9" height="9" class="sample"/>
+    <circle cx="99" cy="43" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="43" r="2.5" class="interpolated"/>
+    <rect x="182.5" y="38.5" width="9" height="9" class="sample"/>
+    <circle cx="231" cy="43" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="43" r="2.5" class="interpolated"/>
+    <rect x="314.5" y="38.5" width="9" height="9" class="sample"/>
+    <circle cx="363" cy="43" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="43" r="2.5" class="interpolated"/>
+    <rect x="446.5" y="38.5" width="9" height="9" class="sample"/>
+    <circle cx="55" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="99" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="187" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="231" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="319" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="363" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="451" cy="87" r="2.5" class="interpolated"/>
+    <circle cx="55" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="99" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="187" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="231" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="319" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="363" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="131" r="2.5" class="interpolated"/>
+    <circle cx="451" cy="131" r="2.5" class="interpolated"/>
+    <rect x="50.5" y="170.5" width="9" height="9" class="sample"/>
+    <circle cx="99" cy="175" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="175" r="2.5" class="interpolated"/>
+    <rect x="182.5" y="170.5" width="9" height="9" class="sample"/>
+    <circle cx="231" cy="175" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="175" r="2.5" class="interpolated"/>
+    <rect x="314.5" y="170.5" width="9" height="9" class="sample"/>
+    <circle cx="363" cy="175" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="175" r="2.5" class="interpolated"/>
+    <rect x="446.5" y="170.5" width="9" height="9" class="sample"/>
+    <circle cx="55" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="99" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="187" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="231" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="319" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="363" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="451" cy="219" r="2.5" class="interpolated"/>
+    <circle cx="55" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="99" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="187" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="231" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="319" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="363" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="263" r="2.5" class="interpolated"/>
+    <circle cx="451" cy="263" r="2.5" class="interpolated"/>
+    <rect x="50.5" y="302.5" width="9" height="9" class="sample"/>
+    <circle cx="99" cy="307" r="2.5" class="interpolated"/>
+    <circle cx="143" cy="307" r="2.5" class="interpolated"/>
+    <rect x="182.5" y="302.5" width="9" height="9" class="sample"/>
+    <circle cx="231" cy="307" r="2.5" class="interpolated"/>
+    <circle cx="275" cy="307" r="2.5" class="interpolated"/>
+    <rect x="314.5" y="302.5" width="9" height="9" class="sample"/>
+    <circle cx="363" cy="307" r="2.5" class="interpolated"/>
+    <circle cx="407" cy="307" r="2.5" class="interpolated"/>
+    <rect x="446.5" y="302.5" width="9" height="9" class="sample"/>
+  </g>
+  <g class="span">
+    <path d="M55 324 V340 M187 324 V340 M55 332 H187"/>
+  </g>
+  <text x="121" y="366" text-anchor="middle">实测点间距</text>
+  <g>
+    <rect x="505.5" y="104.5" width="9" height="9" class="sample"/>
+    <circle cx="510" cy="154" r="2.5" class="interpolated"/>
+    <path d="M503 199 H517" class="grid"/>
+    <text x="532" y="116">实测点</text>
+    <text x="532" y="161">插值点</text>
+    <text x="532" y="206">实测网格线</text>
+  </g>
+  <g class="axis">
+    <path d="M510 307 H574"/>
+    <path d="M510 307 V243"/>
+  </g>
+  <path d="M574 307 L567 303.5 V310.5 Z M510 243 L506.5 250 H513.5 Z" fill="#333"/>
+  <text x="582" y="314" font-style="italic">X</text>
+  <text x="502" y="235" font-style="italic">Y</text>
+</svg>

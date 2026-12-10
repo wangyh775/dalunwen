@@ -1,0 +1,44 @@
+---
+whole_machine_plan:
+  probe_min:
+    value: 20
+    unit: '-'
+    description: 同一冷态或热态下拟定探测次数下限
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证
+  probe_max:
+    value: 30
+    unit: '-'
+    description: 同一冷态或热态下拟定探测次数上限
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证
+  print_repeats:
+    value: 3
+    unit: '-'
+    description: 关键组别及候选组合的初步独立打印次数
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证
+  temperature_levels:
+    value: 3
+    unit: '-'
+    description: T–Q探索中的候选温度水平数
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证
+  flow_levels:
+    value: 3
+    unit: '-'
+    description: T–Q探索中的指令流量水平数
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证
+  screening_combinations:
+    value: 9
+    unit: '-'
+    description: 温度与流量全组合探索次数（3×3）
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证
+  confirmation_prints:
+    value: 6
+    unit: '-'
+    description: 基准与选优两组确认打印总次数（2×3）
+    source: 2026-10-13第5章实验设计初稿；未实施，非实测数据
+    note: 初步方案，需根据预试验离散和安全条件调整；非统计充分样本量保证

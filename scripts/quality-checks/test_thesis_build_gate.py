@@ -28,12 +28,12 @@ class BuildGateTests(unittest.TestCase):
         with patch.object(gate.subprocess, "run", side_effect=self.successful_command) as run:
             self.assertTrue(gate.verify(self.root)["ok"])
             self.assertTrue(gate.verify(self.root)["cached"])
-            self.assertEqual(run.call_count, 2)
+            self.assertEqual(run.call_count, 3)
             (self.root / "latex" / "main.tex").write_text("changed source", encoding="utf-8")
             self.assertFalse(gate.verify(self.root)["cached"])
             (self.root / "latex" / "build" / "main.pdf").write_bytes(b"changed output")
             self.assertFalse(gate.verify(self.root)["cached"])
-            self.assertEqual(run.call_count, 6)
+            self.assertEqual(run.call_count, 9)
 
     def test_nonzero_command_cannot_be_cached_as_success(self):
         with patch.object(gate.subprocess, "run", return_value=type("Result", (), {"returncode": 1})()):
@@ -61,6 +61,23 @@ class BuildGateTests(unittest.TestCase):
             result = gate.verify(self.root)
             self.assertFalse(result["ok"])
             self.assertTrue(any("Sources changed" in error for error in result["errors"]))
+
+    def test_ssot_generator_changes_invalidate_fingerprint(self):
+        scripts = self.root / "scripts"
+        scripts.mkdir()
+        generator = scripts / "ssot_manager.py"
+        generator.write_text("original", encoding="utf-8")
+        before = gate.fingerprint(self.root)
+        generator.write_text("changed", encoding="utf-8")
+        self.assertNotEqual(before, gate.fingerprint(self.root))
+
+    def test_pollution_cannot_bypass_checks_via_cache(self):
+        with patch.object(gate.subprocess, "run", side_effect=self.successful_command):
+            self.assertTrue(gate.verify(self.root)["ok"])
+            (self.root / "latex" / "main.aux").write_text("stray output", encoding="utf-8")
+            result = gate.verify(self.root)
+            self.assertFalse(result["ok"])
+            self.assertTrue(any("Unexpected source-root outputs" in error for error in result["errors"]))
 
 
 if __name__ == "__main__":

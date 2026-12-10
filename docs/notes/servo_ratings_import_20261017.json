@@ -1,0 +1,74 @@
+{
+  "xy_servo_model": {
+    "value": "MS1H4-75B30CB-A334R",
+    "unit": "-",
+    "description": "X/Y伺服电机完整型号（标准型号拼写）",
+    "source": "用户2026-10-17确认ms1h4-75b30-cb-a334r，按官方型号规范为MS1H4-75B30CB-A334R"
+  },
+  "xy_servo_voltage": {
+    "value": 220,
+    "unit": "V",
+    "description": "XY伺服电机电压等级",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_rated_torque": {
+    "value": 2.39,
+    "unit": "N*m",
+    "description": "XY单台伺服电机额定转矩",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_peak_torque": {
+    "value": 8.37,
+    "unit": "N*m",
+    "description": "XY单台伺服电机最大转矩，非连续转矩",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_rated_speed": {
+    "value": 3000,
+    "unit": "r/min",
+    "description": "XY伺服电机额定转速",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_rated_current": {
+    "value": 4.4,
+    "unit": "A",
+    "description": "XY单台伺服电机额定电流（Arms）",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_peak_current": {
+    "value": 16.9,
+    "unit": "A",
+    "description": "XY单台伺服电机最大电流（Arms）",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_rotor_inertia": {
+    "value": 0.000151,
+    "unit": "kg*m^2",
+    "description": "A334R抱闸电机转子惯量，1.51 kg·cm²换算",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_flange": {
+    "value": 80,
+    "unit": "mm",
+    "description": "XY伺服电机机座尺寸",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_encoder_bits": {
+    "value": 23,
+    "unit": "-",
+    "description": "A3编码器位数，多圈绝对值",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_brake_voltage": {
+    "value": 24,
+    "unit": "V",
+    "description": "A334R抱闸额定直流供电电压",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  },
+  "xy_servo_brake_holding_torque": {
+    "value": 3.2,
+    "unit": "N*m",
+    "description": "A334R抱闸保持转矩，非运行驱动转矩",
+    "source": "汇川SV660F系列伺服选型手册EN-A02，3.7.5印刷页74/PDF页75；编码规则印刷页28/PDF页29；https://portal-file.inovance.com/owfile/ProdDoc/SC/PS00004276_PDF_EN/A02/SV660F%E7%B3%BB%E5%88%97%E4%BC%BA%E6%9C%8D%E9%80%89%E5%9E%8B%E6%89%8B%E5%86%8C-EN-A02.PDF"
+  }
+}

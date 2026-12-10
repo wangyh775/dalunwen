@@ -1,0 +1,135 @@
+{
+  "name": "整机实验的证据衔接",
+  "height": 550,
+  "nodes": [
+    {
+      "id": "thermal",
+      "text": "热状态与预热条件\n温升 / 温差 / 波动",
+      "x": 40,
+      "y": 30,
+      "w": 280,
+      "h": 90,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "motion",
+      "text": "运动基线与补偿\n几何 / 共振 / 运行",
+      "x": 360,
+      "y": 30,
+      "w": 280,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "mesh",
+      "text": "床面准备\n接触归零与网格补偿",
+      "x": 680,
+      "y": 30,
+      "w": 280,
+      "h": 90,
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "id": "process",
+      "text": "PEEK工艺与挤出评价\n温度 × 指令体积流量",
+      "x": 360,
+      "y": 240,
+      "w": 280,
+      "h": 90,
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "id": "part",
+      "text": "冻结配置后的独立零件\n尺寸 / 缺陷 / 实际时间",
+      "x": 360,
+      "y": 420,
+      "w": 280,
+      "h": 90,
+      "role": "neutral",
+      "dashed": false
+    }
+  ],
+  "edges": [
+    {
+      "from": "thermal",
+      "to": "process",
+      "points": [
+        [
+          180,
+          120
+        ],
+        [
+          180,
+          190
+        ],
+        [
+          430,
+          190
+        ],
+        [
+          430,
+          240
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "motion",
+      "to": "process",
+      "points": [
+        [
+          500,
+          120
+        ],
+        [
+          500,
+          240
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "mesh",
+      "to": "process",
+      "points": [
+        [
+          820,
+          120
+        ],
+        [
+          820,
+          190
+        ],
+        [
+          570,
+          190
+        ],
+        [
+          570,
+          240
+        ]
+      ],
+      "dashed": false
+    },
+    {
+      "from": "process",
+      "to": "part",
+      "points": [
+        [
+          500,
+          330
+        ],
+        [
+          500,
+          420
+        ]
+      ],
+      "dashed": false
+    }
+  ],
+  "output": "latex/fig/chapter5/test_evidence_chain"
+}

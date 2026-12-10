@@ -1,0 +1,195 @@
+{
+  "name": "称重传感器与采集节点电气接口",
+  "width": 1000,
+  "height": 288,
+  "width_mm": 145,
+  "source": "EPLAN 称重传感器及 Raspberry Pi Pico 外部接口图 23、31 页",
+  "nodes": [
+    {
+      "id": "bridge",
+      "text": "四线应变全桥\nHY928D",
+      "x": 16,
+      "y": 64,
+      "w": 193,
+      "h": 106,
+      "role": "neutral"
+    },
+    {
+      "id": "adc",
+      "text": "ADS1220\n比例式差分采集",
+      "x": 376,
+      "y": 64,
+      "w": 191,
+      "h": 106,
+      "role": "control"
+    },
+    {
+      "id": "pico",
+      "text": "Pico\nRP2040",
+      "x": 660,
+      "y": 64,
+      "w": 149,
+      "h": 106,
+      "role": "control"
+    },
+    {
+      "id": "host",
+      "text": "上位机\nRK3588",
+      "x": 878,
+      "y": 64,
+      "w": 108,
+      "h": 106,
+      "role": "neutral"
+    },
+    {
+      "id": "exc",
+      "text": "电桥激励\nE+/E−",
+      "x": 225,
+      "y": 2,
+      "w": 129,
+      "h": 61,
+      "role": "neutral"
+    },
+    {
+      "id": "sig",
+      "text": "差分输出\nS+/S−",
+      "x": 225,
+      "y": 179,
+      "w": 129,
+      "h": 61,
+      "role": "neutral"
+    }
+  ],
+  "edges": [
+    {
+      "from": "adc",
+      "to": "exc",
+      "points": [
+        [
+          376,
+          83
+        ],
+        [
+          362,
+          83
+        ],
+        [
+          362,
+          32
+        ],
+        [
+          354,
+          32
+        ]
+      ],
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "from": "exc",
+      "to": "bridge",
+      "points": [
+        [
+          225,
+          32
+        ],
+        [
+          216,
+          32
+        ],
+        [
+          216,
+          83
+        ],
+        [
+          209,
+          83
+        ]
+      ],
+      "role": "thermal",
+      "dashed": false
+    },
+    {
+      "from": "bridge",
+      "to": "sig",
+      "points": [
+        [
+          209,
+          149
+        ],
+        [
+          217,
+          149
+        ],
+        [
+          217,
+          209
+        ],
+        [
+          225,
+          209
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "sig",
+      "to": "adc",
+      "points": [
+        [
+          354,
+          209
+        ],
+        [
+          362,
+          209
+        ],
+        [
+          362,
+          149
+        ],
+        [
+          376,
+          149
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "adc",
+      "to": "pico",
+      "points": [
+        [
+          567,
+          109
+        ],
+        [
+          660,
+          109
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    },
+    {
+      "from": "pico",
+      "to": "host",
+      "points": [
+        [
+          809,
+          109
+        ],
+        [
+          878,
+          109
+        ]
+      ],
+      "role": "control",
+      "dashed": false
+    }
+  ],
+  "note": "激励与ADC参考同源。ADC经SPI与DRDY连接Pico，Pico经USB连接上位机。",
+  "output": "latex/fig/chapter3/loadcell_electrical_interface"
+}

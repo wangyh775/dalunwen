@@ -1,0 +1,11 @@
+Fitted shaper 'zv' frequency = 117.4 Hz (vibrations = 0.8%, smoothing ~= 0.017)
+To avoid too much smoothing with 'zv', suggested max_accel <= 53700 mm/sec^2
+Fitted shaper 'mzv' frequency = 122.6 Hz (vibrations = 0.0%, smoothing ~= 0.017)
+To avoid too much smoothing with 'mzv', suggested max_accel <= 44300 mm/sec^2
+Fitted shaper 'ei' frequency = 146.6 Hz (vibrations = 0.0%, smoothing ~= 0.018)
+To avoid too much smoothing with 'ei', suggested max_accel <= 40000 mm/sec^2
+Fitted shaper '2hump_ei' frequency = 149.8 Hz (vibrations = 0.0%, smoothing ~= 0.028)
+To avoid too much smoothing with '2hump_ei', suggested max_accel <= 25000 mm/sec^2
+Fitted shaper '3hump_ei' frequency = 149.8 Hz (vibrations = 0.0%, smoothing ~= 0.040)
+To avoid too much smoothing with '3hump_ei', suggested max_accel <= 16400 mm/sec^2
+Recommended: zv @ 117.4 Hz

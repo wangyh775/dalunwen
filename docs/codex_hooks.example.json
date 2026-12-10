@@ -1,0 +1,17 @@
+{
+  "description": "Verify changed thesis sources at delivery; build output stays in latex/build.",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoProfile -File \"D:/DJTU/Lunwen/dalunwen/scripts/quality-checks/invoke_thesis_build.ps1\" -Hook",
+            "timeout": 900,
+            "statusMessage": "Checking thesis compilation and citations"
+          }
+        ]
+      }
+    ]
+  }
+}
