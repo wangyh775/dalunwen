@@ -39,7 +39,11 @@ def main():
         (target / "build-meta.json").write_text(json.dumps({
             "schema": 1, "mode": "full", "source": B, "head": B, "base": A,
             "run": "123", "built_at": "2026-12-11T12:00:00+00:00"}))
-        prs = [{"number": 3, "title": "Browser smoke", "head": B, "base": A, "draft": True}]
+        history = preview / "pr/2"
+        shutil.copytree(target, history)
+        prs = [{"number": 3, "title": "Browser smoke", "head": B, "base": A, "draft": True},
+               {"number": 2, "title": "Merged review", "head": B, "base": A,
+                "merged_at": "2026-12-10T00:00:00Z"}]
         out = root / "site"
         build_site(preview, out, ROOT / "site", prs, A)
         install_pdfjs(ROOT / "site", out)
@@ -62,16 +66,59 @@ def main():
                 page.wait_for_function("document.querySelector('#chapter').options.length >= 3", timeout=30000)
                 page.select_option("#chapter", "2")
                 page.wait_for_function("() => document.querySelectorAll('iframe')[1]?.contentWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber === 2")
-                page.select_option("#mode", "diff")
+                page.locator("[data-mode=diff]").click()
                 page.wait_for_function("document.querySelectorAll('iframe').length===1")
                 page.wait_for_function("() => document.querySelector('iframe')?.contentWindow.PDFViewerApplication?.pdfDocument?.numPages === 2", timeout=60000)
-                page.select_option("#mode", "compare")
+                page.locator("[data-mode=compare]").click()
                 page.wait_for_function("document.querySelectorAll('iframe').length===2")
                 page.wait_for_function("() => document.querySelectorAll('iframe')[1]?.contentWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber === 2", timeout=30000)
+                # Full-height layout, resizable split and optional synchronization.
+                # Measure the real layout, including the warning bar and PDF title.
+                metrics = page.evaluate("""() => {
+                    const rect = s => document.querySelector(s).getBoundingClientRect();
+                    return {viewport: innerHeight, iframe: rect('iframe').height,
+                            bottom: rect('iframe').bottom, panes: rect('#panes').height,
+                            title: rect('.pane-title').height, header: rect('.masthead').height,
+                            metadata: rect('.workspace-bar').height, toolbar: rect('.toolbar').height,
+                            notice: rect('#notice').height};
+                }""")
+                print("Desktop layout:", metrics)
+                assert metrics["iframe"] >= 740, metrics
+                assert abs(metrics["bottom"] - metrics["viewport"]) <= 2, metrics
+                assert abs(metrics["iframe"] + metrics["title"] - metrics["panes"]) <= 2, metrics
+                handle = page.get_by_role("separator")
+                handle.focus()
+                handle.press("ArrowRight")
+                assert handle.get_attribute("aria-valuenow") == "55"
+                page.locator("#reset-split").click()
+                assert handle.get_attribute("aria-valuenow") == "50"
+                page.wait_for_function("Array.from(document.querySelectorAll('iframe')).every(f=>f.contentWindow.PDFViewerApplication?.pdfDocument?.numPages===2)")
+                page.evaluate("document.querySelectorAll('iframe')[0].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber=1")
+                page.evaluate("document.querySelectorAll('iframe')[1].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber=1")
+                page.locator("#sync").check()
+                page.evaluate("document.querySelectorAll('iframe')[1].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber=2")
+                page.wait_for_function("document.querySelectorAll('iframe')[0].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber===2")
+                page.locator("#sync").uncheck()
+                page.locator("#sidebar-toggle").click()
+                assert not page.locator("#sidebar").is_visible()
+                page.locator("#zen").click()
+                assert not page.locator(".masthead").is_visible()
+                assert page.locator("iframe").first.bounding_box()["height"] >= 890
+                page.locator("#exit-zen").click()
+                page.locator("#sidebar-toggle").click()
+                page.locator("#version-search").fill("Merged")
+                page.locator("[data-version=pr-2]").click()
+                page.locator("[data-mode=diff]").click()
+                page.wait_for_function("document.querySelectorAll('iframe').length===1")
+                assert "pr-2" in page.url
+                page.wait_for_function("document.querySelector('iframe')?.contentWindow.PDFViewerApplication?.pdfDocument?.numPages===2")
+                page.locator("[data-mode=compare]").click()
+                page.wait_for_function("document.querySelectorAll('iframe').length===2")
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.locator("#panes").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 1
+                assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
                 browser.close()
-            print("Browser smoke passed: real PDF.js rendering, compare, bookmarks, diff, page restore, mobile stack.")
+            print("Browser smoke passed: PDF.js, bookmarks, Diff, position restore, full-height layout, split, sync, zen, merged PR history and mobile stack.")
         finally:
             server.shutdown()
             server.server_close()

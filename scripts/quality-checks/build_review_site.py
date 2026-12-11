@@ -23,6 +23,8 @@ FILES = {"full": "thesis.pdf", "diff": "thesis-diff.pdf", "base": "base.pdf",
          "previous": "previous.pdf", "incremental": "incremental.pdf"}
 MAX_PDF = 100 * 1024**2
 MAX_SITE = 800 * 1024**2
+MAX_MERGED = 10
+HISTORY_BUDGET = 600 * 1024**2
 
 
 def sha(value):
@@ -112,7 +114,7 @@ def build_site(preview: Path, out: Path, source: Path, prs: list[dict], main_sha
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     entries = [{"id": "main", "kind": "main", "title": "main · 最新稳定版",
                 "head": sha(main_sha), "base": "", "full": copy_build(preview, out, "main", "main", "full")}]
-    for pr in sorted(prs, key=lambda p: p["number"]):
+    for pr in sorted((p for p in prs if not p.get("merged_at")), key=lambda p: p["number"]):
         number = pr["number"]
         if type(number) is not int or number < 1:
             raise ValueError("Invalid PR number")
@@ -137,6 +139,32 @@ def build_site(preview: Path, out: Path, source: Path, prs: list[dict], main_sha
             if build:
                 entries.append({"id": ident, "kind": "tag", "title": "里程碑 · " + folder.name,
                                 "head": build["source"], "base": "", "full": build})
+    # Keep active PRs and milestone archives ahead of optional merged history.
+    history = sorted((p for p in prs if p.get("merged_at")), key=lambda p: (str(p["merged_at"]), p["number"]), reverse=True)
+    used = sum(p.stat().st_size for p in out.rglob("*") if p.is_file())
+    retained = 0
+    for pr in history:
+        if retained >= MAX_MERGED:
+            break
+        number = pr["number"]
+        if type(number) is not int or number < 1:
+            raise ValueError("Invalid merged PR number")
+        ident = "pr-" + str(number)
+        prefix = "pr/" + str(number)
+        if not safe_file(preview, prefix + "/thesis.pdf"):
+            continue
+        size = sum(p.stat().st_size for name in FILES.values() if (p := safe_file(preview, prefix + "/" + name)))
+        if used + size > HISTORY_BUDGET:
+            continue
+        full = copy_build(preview, out, prefix, ident, "full")
+        if not full:
+            continue
+        entries.append({"id": ident, "kind": "merged_pr", "number": number,
+                        "title": f"PR #{number} · {str(pr.get('title', ''))[:250]}",
+                        "head": sha(pr.get("head")), "base": sha(pr.get("base")),
+                        "merged_at": str(pr["merged_at"]), "full": full})
+        used += size
+        retained += 1
     data = {"schema": 1, "generated_at": datetime.now(timezone.utc).isoformat(), "entries": entries}
     (out / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return data
