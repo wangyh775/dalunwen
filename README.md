@@ -22,7 +22,8 @@ python scripts/quality-checks/thesis_build_gate.py --mode preview
 - [仓库治理与文件跟踪规则](docs/repository_standards.md)
 - [统一样式与字体](style/README.md)
 - [本地构建钩子](docs/build_hook.md)
-- [写作规则](AGENTS.md)
+- [写作规则（统一入口）](AGENTS.md)
+- [本地工作流](docs/local_workflow.md) · [远程工作流](docs/remote_workflow.md) · [跨环境交接](docs/writing_workflow.md#跨环境交接)
 
 章节常驻 Issue 管任务，阶段性 PR 管修改；同一任务在现有 PR 迭代，不使用 OpenSpec。公开仓库不代表第三方素材可自由再分发。
 
