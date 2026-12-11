@@ -1,6 +1,6 @@
 # 论文构建报告
 
-- 构建提交：76fcde9b5bf900d5d2f0c1bc24c2adad5d53e766
+- 构建提交：66decd89e5a9e5441b1b56145aee7b98c414657e
 - 统一门禁：success
 - 修订版：skipped（非 PR 不生成）
 - 基线 PDF：skipped
