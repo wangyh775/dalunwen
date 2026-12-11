@@ -6,7 +6,6 @@
   <meta name="robots" content="noindex, nofollow">
   <title>DALUNWEN · 论文审阅工作台</title>
   <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
 </head>
 <body>
   <header class="masthead">
@@ -79,6 +78,8 @@
         detail.textContent = String(reason).slice(0, 400);
         const status = document.getElementById("status");
         if (status) status.textContent = "加载失败，请重试";
+        const title = document.getElementById("current-title");
+        if (title && title.textContent === "加载版本…") title.textContent = "工作台尚未就绪";
       };
       window.addEventListener("error", event => {
         if (root.dataset.boot !== "pending") return;
@@ -97,5 +98,6 @@
       }, 30000);
     })();
   </script>
+  <script src="app.js" defer></script>
 </body>
 </html>
