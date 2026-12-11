@@ -3,6 +3,7 @@ const el = id => document.getElementById(id);
 const repo = "wangyh775/dalunwen";
 const query = new URLSearchParams(location.search);
 let manifest = null, selected = query.get("v") || "main";
+const release=document.documentElement.dataset.release;
 let mode = query.get("mode") || "auto";
 let split=50, syncBusy=false;
 let renderKey = "", frames = [], loading = false, live = null, lastLive = 0, liveBusy = false;
@@ -166,18 +167,40 @@ async function liveStatus(force=false){
     if(selected===e.id){live={id:e.id,head:pr.head.sha,base:pr.base.sha,runs};render();}
   }catch(_){/* Index remains available if public GitHub API is rate limited. */}finally{liveBusy=false;}
 }
+function bootFailure(reason){
+  if(typeof window.reviewBootFailure==="function")window.reviewBootFailure(reason);
+  else {const status=el("status");if(status)status.textContent="加载失败："+String(reason);}
+}
+async function fetchIndex(){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+  try{
+    const url=new URL("manifest.json",location.href);url.searchParams.set("t",Date.now());
+    const r=await fetch(url,{cache:"no-store",signal:controller.signal});
+    if(!r.ok)throw Error("索引请求 HTTP "+r.status);
+    const data=await r.json();
+    if(data.schema!==1||!Array.isArray(data.entries)||!data.entries.length)throw Error("索引格式不支持或无版本");
+    if(data.release!==release)throw Error("页面与版本索引不一致；请重新加载页面");
+    if(!data.entries.every(e=>e&&typeof e.id==="string"&&typeof e.title==="string"&&["main","pr","merged_pr","tag"].includes(e.kind)))throw Error("索引条目无效");
+    return data;
+  }catch(err){if(err.name==="AbortError")throw Error("索引请求超时（12 秒）");throw err;}
+  finally{clearTimeout(timeout);}
+}
 async function refresh(force=false){
   if(loading)return;loading=true;
   try{
-    const r=await fetch("manifest.json?t="+Date.now(),{cache:"no-store"});
-    if(!r.ok)throw Error("索引尚未部署");
-    const data=await r.json();
-    if(data.schema!==1||!Array.isArray(data.entries))throw Error("索引版本不支持");
+    if(force&&!manifest)el("status").textContent="读取版本索引…";
+    const data=await fetchIndex();
     manifest=data;
     if(!selectedEntry())selected=data.entries[0]?.id||"main";
-    render();void liveStatus(force);
+    render();
+    document.documentElement.dataset.boot="ready";
+    el("startup-fallback").hidden=true;
+    void liveStatus(force);
   }catch(err){
-    el("status").textContent="索引加载失败："+err.message+"；保留已打开的 PDF。";
+    if(frames.length && document.documentElement.dataset.boot==="ready"){
+      el("status").textContent="索引更新失败："+err.message+"；保留已打开的 PDF。";
+      el("status").title=el("status").textContent;
+    }else bootFailure(err.message||String(err));
   }finally{loading=false;}
 }
 function chooseVersion(id){
@@ -252,6 +275,7 @@ async function attachSync(record){
     a.eventBus.on("pagechanging",()=>follow("page"));a.eventBus.on("scalechanging",()=>follow("zoom"));
   }catch(_){}
 }
+function initialize(){
 const last=safeStore.get("dalunwen-last");
 if(!query.has("v")&&last?.selected){selected=last.selected;if(!query.has("mode"))mode=last.mode||"auto";}
 el("version-search").addEventListener("input",()=>{if(manifest)renderVersions();});
@@ -274,3 +298,5 @@ window.addEventListener("pagehide",savePositions);
 setInterval(savePositions,3000);
 setInterval(()=>{if(el("auto").checked&&!document.hidden)void refresh();},30000);
 void refresh(true);
+}
+try{initialize();}catch(err){bootFailure(err.message||String(err));}

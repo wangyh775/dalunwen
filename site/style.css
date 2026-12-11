@@ -54,3 +54,5 @@ body.zen .masthead,body.zen #sidebar,body.zen .workspace-bar,body.zen .toolbar,b
 @media(max-width:700px){#sidebar{position:absolute;top:43px;bottom:0;left:0;z-index:5;width:min(86vw,290px);box-shadow:4px 0 18px #0003}body.zen #sidebar{display:none}.panes.two{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr))}.splitter{display:none}.toolbar{flex-wrap:wrap}#compare-tools{padding:3px 8px}.masthead h1{font-size:12px}.masthead{gap:5px}.top-actions{gap:3px}.top-actions button{padding:4px 5px}.title-line{gap:4px}.notice{max-height:48px}}
 
 @media(min-width:1100px){.workspace-bar{display:flex;align-items:center;gap:12px;min-height:30px}.title-line{flex:1 1 55%}.meta-line{flex:1 1 45%;margin:0}.links{flex:none}#current-title{min-width:0}#status{flex:none;max-width:45%}}
+
+.startup-fallback{flex:none;margin:12px;padding:12px 16px;border:1px solid var(--line);background:var(--surface);border-radius:5px;overflow-wrap:anywhere}.startup-fallback p{margin:6px 0}.fallback-actions{display:flex;flex-wrap:wrap;gap:8px 16px}.fallback-actions a{font-weight:600}body.zen .startup-fallback:not([hidden]){display:block}

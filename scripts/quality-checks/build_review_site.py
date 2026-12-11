@@ -108,8 +108,27 @@ def build_site(preview: Path, out: Path, source: Path, prs: list[dict], main_sha
     if out.exists() and any(out.iterdir()):
         raise ValueError("Output directory must be empty")
     out.mkdir(parents=True, exist_ok=True)
-    for name in ("index.html", "style.css", "app.js"):
-        shutil.copyfile(source / name, out / name)
+    # Content-address the coupled HTML/CSS/JS release. A new HTML must never
+    # fetch a stale, unversioned application bundle.
+    asset_dir = out / "assets"
+    asset_dir.mkdir()
+    template = (source / "index.html").read_text(encoding="utf-8")
+    assets = {}
+    release_hash = hashlib.sha256(template.encode("utf-8"))
+    for name in ("style.css", "app.js"):
+        content = (source / name).read_bytes()
+        release_hash.update(content)
+        digest = hashlib.sha256(content).hexdigest()
+        stem, suffix = name.rsplit(".", 1)
+        relative = f"assets/{stem}.{digest[:16]}.{suffix}"
+        (out / relative).write_bytes(content)
+        assets[name] = relative
+    release = release_hash.hexdigest()[:16]
+    html = template.replace("__REVIEW_RELEASE__", release)
+    for name, relative in assets.items():
+        html = html.replace('href="' + name + '"', 'href="' + relative + '"')
+        html = html.replace('src="' + name + '"', 'src="' + relative + '"')
+    (out / "index.html").write_text(html, encoding="utf-8")
     (out / ".nojekyll").touch()
     (out / "robots.txt").write_text("User-agent: *\nDisallow: /\n", encoding="utf-8")
     entries = [{"id": "main", "kind": "main", "title": "main · 最新稳定版",
@@ -165,7 +184,7 @@ def build_site(preview: Path, out: Path, source: Path, prs: list[dict], main_sha
                         "merged_at": str(pr["merged_at"]), "full": full})
         used += size
         retained += 1
-    data = {"schema": 1, "generated_at": datetime.now(timezone.utc).isoformat(), "entries": entries}
+    data = {"schema": 1, "release": release, "assets": assets, "generated_at": datetime.now(timezone.utc).isoformat(), "entries": entries}
     (out / "manifest.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     return data
 

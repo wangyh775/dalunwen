@@ -45,7 +45,7 @@ def main():
                {"number": 2, "title": "Merged review", "head": B, "base": A,
                 "merged_at": "2026-12-10T00:00:00Z"}]
         out = root / "site"
-        build_site(preview, out, ROOT / "site", prs, A)
+        manifest = build_site(preview, out, ROOT / "site", prs, A)
         install_pdfjs(ROOT / "site", out)
         server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(out)))
         thread = threading.Thread(target=server.serve_forever, daemon=True)
@@ -117,6 +117,37 @@ def main():
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.locator("#panes").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 1
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+                # Fault injection: the exact versioned JS is missing (CDN skew).
+                page.set_viewport_size({"width": 1440, "height": 900})
+                base_url = f"http://127.0.0.1:{server.server_port}/?v=pr-3&mode=auto"
+                js_route = "**/" + manifest["assets"]["app.js"]
+                page.route(js_route, lambda route: route.abort())
+                page.goto(base_url)
+                page.wait_for_function("document.documentElement.dataset.boot === 'failed'", timeout=35000)
+                assert page.locator("#startup-fallback").is_visible()
+                assert page.locator("#startup-fallback a").first.get_attribute("href").endswith("/preview/main/thesis.pdf")
+                page.unroute(js_route)
+                # Failure and recovery on a missing index.
+                index_route = "**/manifest.json*"
+                page.route(index_route, lambda route: route.fulfill(status=503, body="unavailable"))
+                page.goto(base_url)
+                page.wait_for_function("document.documentElement.dataset.boot === 'failed'")
+                assert "HTTP 503" in page.locator("#startup-detail").inner_text()
+                page.unroute(index_route)
+                page.locator("#refresh").click()
+                page.wait_for_function("document.documentElement.dataset.boot === 'ready'")
+                assert not page.locator("#startup-fallback").is_visible()
+                page.wait_for_function("document.querySelector('iframe')?.contentWindow.PDFViewerApplication?.pdfDocument?.numPages===2")
+                # A cached old HTML/manifest must be rejected, not silently mixed.
+                stale = dict(manifest, release="0"*16)
+                page.route(index_route, lambda route: route.fulfill(status=200, json=stale))
+                page.goto(base_url)
+                page.wait_for_function("document.documentElement.dataset.boot === 'failed'")
+                assert "不一致" in page.locator("#startup-detail").inner_text()
+                page.unroute(index_route)
+                page.locator("#refresh").click()
+                page.wait_for_function("document.documentElement.dataset.boot === 'ready'")
+                print("Startup fault tests passed: missing JS, failed manifest, release mismatch, retry recovery.")
                 browser.close()
             print("Browser smoke passed: PDF.js, bookmarks, Diff, position restore, full-height layout, split, sync, zen, merged PR history and mobile stack.")
         finally:

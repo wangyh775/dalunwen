@@ -110,6 +110,33 @@ class SiteTests(unittest.TestCase):
         self.assertIn("tag-v1.0", ids)
         self.assertNotIn("pr-2", ids)
 
+    def test_release_assets_are_content_addressed(self):
+        data = self.index()
+        html = (self.out / "index.html").read_text(encoding="utf-8")
+        self.assertRegex(data["release"], r"^[a-f0-9]{16}$")
+        self.assertIn('data-release="' + data["release"] + '"', html)
+        for name, relative in data["assets"].items():
+            payload = (self.out / relative).read_bytes()
+            self.assertEqual(payload, (ROOT / "site" / name).read_bytes())
+            self.assertIn(hashlib.sha256(payload).hexdigest()[:16], relative)
+            self.assertIn('"' + relative + '"', html)
+        self.assertNotIn('src="app.js"', html)
+        self.assertNotIn('href="style.css"', html)
+        self.assertIn("startup-fallback", html)
+        self.assertIn("blob/preview/main/thesis.pdf", html)
+
+    def test_asset_update_changes_release_and_script_path(self):
+        data = self.index()
+        source = self.root / "modified"
+        shutil.copytree(ROOT / "site", source)
+        with (source / "app.js").open("a", encoding="utf-8") as stream:
+            stream.write("\n// release test\n")
+        other = self.root / "new_site"
+        changed = build_site(self.preview, other, source, self.prs, A)
+        self.assertNotEqual(data["release"], changed["release"])
+        self.assertNotEqual(data["assets"]["app.js"], changed["assets"]["app.js"])
+        self.assertEqual(data["assets"]["style.css"], changed["assets"]["style.css"])
+
     def test_bad_pdf_and_inconsistent_metadata_fail(self):
         target = self.build("pr/3")
         (target / "thesis.pdf").write_text("not a pdf")
