@@ -1,0 +1,186 @@
+name: Thesis quick preview
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, converted_to_draft]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: thesis-quick-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  quick:
+    name: Quick preview (not a merge gate)
+    if: github.event.pull_request.draft && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: 记录实际检出提交
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: 安装 LaTeX 预览依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            latexmk texlive-xetex texlive-lang-chinese texlive-bibtex-extra \
+            texlive-latex-extra texlive-plain-generic texlive-fonts-recommended biber \
+            fonts-texgyre fonts-noto-cjk
+      - name: 快速全文编译（不代替质量门禁）
+        run: |
+          set -euo pipefail
+          cd latex
+          mkdir -p build/quick-artifacts
+          printf '\\def\\ThesisFontMode{preview}\n' > build/font-mode.tex
+          latexmk -xelatex -halt-on-error main.tex
+          python ../scripts/quality-checks/check_preview_pdf.py build/main.pdf build/main.log
+          cp build/main.pdf build/quick-artifacts/thesis.pdf
+          printf '# 快速预览\n\n- 未执行完整质量门禁或 latexdiff。\n- 构建提交：%s\n' "$GITHUB_SHA" > build/quick-artifacts/build-report.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: quick-${{ github.run_id }}-${{ github.run_attempt }}
+          path: latex/build/quick-artifacts/
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    name: Publish quick preview
+    needs: quick
+    if: needs.quick.result == 'success' && github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: quick-${{ github.run_id }}-${{ github.run_attempt }}
+          path: artifacts
+      - name: 发布快速预览（独立目录）
+        id: publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          REPO: ${{ github.repository }}
+          EXPECTED_PRIVATE: ${{ github.event.repository.private }}
+          SOURCE_SHA: ${{ needs.quick.outputs.source_sha }}
+        run: |
+          set -euo pipefail
+          # 接受公开及私有仓库；可见性在运行期间变化则停止发布。
+          test "$(gh api "repos/$REPO" --jq .private)" = "$EXPECTED_PRIVATE"
+          [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
+          test -s artifacts/thesis.pdf
+          test "$(head -c 5 artifacts/thesis.pdf)" = "%PDF-"
+          test "$(stat -c %s artifacts/thesis.pdf)" -le 104857600
+          for name in thesis-diff.pdf base.pdf previous.pdf incremental.pdf; do
+            if [ -f "artifacts/$name" ]; then
+              test ! -L "artifacts/$name"
+              test "$(head -c 5 "artifacts/$name")" = "%PDF-"
+              test "$(stat -c %s "artifacts/$name")" -le 104857600
+            fi
+          done
+          test ! -L artifacts/thesis.pdf
+          if [ -f artifacts/previous.pdf ]; then
+            [[ "$(cat artifacts/previous-source.txt)" =~ ^[0-9a-f]{40}$ ]]
+          fi
+          if [ -n "$PR_NUMBER" ]; then
+            [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+            target="quick/$PR_NUMBER"
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            [[ "$GITHUB_REF_NAME" =~ ^v[0-9A-Za-z][0-9A-Za-z._-]*$ ]]
+            target="tags/$GITHUB_REF_NAME"
+          else
+            target=main
+          fi
+          # 采用普通 fast-forward push；并发冲突时重新获取分支后重试。
+          gh auth setup-git
+          git init preview-work
+          cd preview-work
+          git remote add origin "https://github.com/$REPO.git"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          # 旧运行不能发布到更新后的 PR、main 或移动后的标签。
+          is_current() {
+            local current refs sha
+            current="$(gh api "repos/$REPO" --jq .private)" || return 2
+            [ "$current" = "$EXPECTED_PRIVATE" ] || return 1
+            if [ -n "$PR_NUMBER" ]; then
+              current="$(gh api "repos/$REPO/pulls/$PR_NUMBER" --jq '[.state,.head.sha,.base.sha] | join(" ")')" || return 2
+              [ "$current" = "open $HEAD_SHA $BASE_SHA" ]
+            else
+              refs="$(git ls-remote origin "$GITHUB_REF" "$GITHUB_REF^{}")" || return 2
+              sha="$(printf '%s\n' "$refs" | awk -v ref="$GITHUB_REF^{}" '$2==ref {print $1}')"
+              [ -n "$sha" ] || sha="$(printf '%s\n' "$refs" | awk -v ref="$GITHUB_REF" '$2==ref {print $1}')"
+              [ "$sha" = "$SOURCE_SHA" ]
+            fi
+          }
+          check_current() {
+            local status=0
+            is_current || status=$?
+            case "$status" in
+              0) return 0 ;;
+              1) echo "跳过已过时或可见性已变化的构建" >> "$GITHUB_STEP_SUMMARY"; exit 0 ;;
+              *) exit "$status" ;;
+            esac
+          }
+          for attempt in 1 2 3 4 5; do
+            check_current
+            set +e
+            git ls-remote --exit-code origin refs/heads/preview >/dev/null
+            exists=$?
+            set -e
+            case "$exists" in
+              0) git fetch --no-tags origin refs/heads/preview; git switch --detach FETCH_HEAD ;;
+              2) git switch --orphan "preview-init-$attempt" ;;
+              *) exit "$exists" ;;
+            esac
+            # 已归档的里程碑不可被移动标签或重新构建覆盖。
+            if [ "$GITHUB_REF_TYPE" = tag ] && [ -e "$target/thesis.pdf" ]; then
+              test "$(cat "$target/source-commit.txt")" = "$SOURCE_SHA"
+            else
+              mkdir -p "$target"
+              rm -f "$target/thesis-diff.pdf" "$target/base.pdf" "$target/previous.pdf" "$target/previous-source.txt" "$target/incremental.pdf"
+              cp ../artifacts/thesis.pdf "$target/thesis.pdf"
+              cp ../artifacts/build-report.md "$target/build-report.md"
+              printf '%s\n' "$SOURCE_SHA" > "$target/source-commit.txt"
+              if [ -f ../artifacts/thesis-diff.pdf ]; then
+                cp ../artifacts/thesis-diff.pdf "$target/thesis-diff.pdf"
+              fi
+              if [ -n "$PR_NUMBER" ]; then
+                for name in base.pdf previous.pdf previous-source.txt incremental.pdf; do
+                  [ ! -f "../artifacts/$name" ] || cp "../artifacts/$name" "$target/$name"
+                done
+              fi
+              python3 -c 'import json,os; from datetime import datetime,timezone; print(json.dumps({"schema":1,"mode":"quick","source":os.environ["SOURCE_SHA"],"head":os.environ.get("HEAD_SHA",""),"base":os.environ.get("BASE_SHA",""),"run":os.environ.get("GITHUB_RUN_ID",""),"built_at":datetime.now(timezone.utc).isoformat()}))' > "$target/build-meta.json"
+              git add -A -- "$target"
+              if ! git diff --cached --quiet; then
+                git commit -m "preview: $target ($SOURCE_SHA)"
+              fi
+            fi
+            check_current
+            if git push origin HEAD:refs/heads/preview; then
+              commit="$(git rev-parse HEAD)"
+              encoded="$(python3 -c 'import sys,urllib.parse; print(urllib.parse.quote(sys.argv[1],safe="/"))' "$target")"
+              url="https://github.com/$REPO/blob/$commit/$encoded"
+              echo "url=$url/thesis.pdf" >> "$GITHUB_OUTPUT"
+              if [ -f "$target/thesis-diff.pdf" ]; then
+                echo "diff_url=$url/thesis-diff.pdf" >> "$GITHUB_OUTPUT"
+              fi
+              echo "[论文 PDF]($url/thesis.pdf)" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            git reset --hard HEAD
+            sleep "$((attempt * 2))"
+          done
+          exit 1
+

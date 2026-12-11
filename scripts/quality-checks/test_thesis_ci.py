@@ -194,7 +194,7 @@ class PublisherIntegrationTests(unittest.TestCase):
         return subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True,
                               check=True).stdout
 
-    def publish(self, pdf=b"%PDF-1.5\noriginal", with_diff=True, **overrides):
+    def publish(self, pdf=b"%PDF-1.5\noriginal", with_diff=True, with_previous=False, **overrides):
         self.count += 1
         work = self.root / ("run-" + str(self.count))
         work.mkdir()
@@ -204,6 +204,10 @@ class PublisherIntegrationTests(unittest.TestCase):
         (art / "build-report.md").write_text("test report", encoding="utf-8")
         if with_diff:
             (art / "thesis-diff.pdf").write_bytes(b"%PDF-1.5\ndiff")
+        if with_previous:
+            (art / "previous.pdf").write_bytes(b"%PDF-1.5\nprevious")
+            (art / "previous-source.txt").write_text("c"*40, encoding="utf-8")
+            (art / "incremental.pdf").write_bytes(b"%PDF-1.5\nincremental")
         out = work / "output"
         out.touch()
         env = {**self.env, **overrides, "GITHUB_OUTPUT": str(out),
@@ -234,6 +238,15 @@ class PublisherIntegrationTests(unittest.TestCase):
         self.assertNotIn("diff_url=", links)
         tree = self.git("--git-dir", str(self.remote), "ls-tree", "-r", "--name-only", "preview")
         self.assertNotIn("pr/7/thesis-diff.pdf", tree)
+
+    def test_same_source_rerun_keeps_distinct_previous_comparison(self):
+        result, _ = self.publish(with_previous=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.file("pr/7/previous-source.txt").strip(), "c"*40)
+        result, _ = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("previous", self.file("pr/7/previous.pdf"))
+        self.assertIn("incremental", self.file("pr/7/incremental.pdf"))
 
     def test_main_and_annotated_tag_archive_are_independent(self):
         result, links = self.publish(PR_NUMBER="", GITHUB_REF_TYPE="branch",

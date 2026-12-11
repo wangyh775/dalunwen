@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>DALUNWEN · 论文在线审阅</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div><div class="eyebrow">DALUNWEN / THESIS REVIEW</div>
+      <h1>高温 FFF 打印机控制系统 · 在线审阅</h1></div>
+    <a id="repo-link" href="https://github.com/wangyh775/dalunwen">GitHub 仓库 ↗</a>
+  </header>
+  <main>
+    <section class="control-panel" aria-label="论文版本和模式">
+      <div class="selectors">
+        <label>论文版本<select id="version"><option>加载中…</option></select></label>
+        <label>阅读模式<select id="mode"><option>加载中…</option></select></label>
+        <label id="chapter-label">章节跳转（右侧 / 当前）<select id="chapter"><option value="">PDF 书签 / 目录</option></select></label>
+        <label class="auto"><input id="auto" type="checkbox" checked> 自动刷新版本</label>
+        <button id="refresh" type="button">检查更新</button>
+      </div>
+      <div class="details">
+        <p id="status" role="status" aria-live="polite">正在读取发布索引…</p>
+        <p id="build-info"></p>
+        <div class="links"><a id="pr-link" hidden>PR 审查 ↗</a><a id="run-link" hidden>构建日志 ↗</a><a id="download" hidden>下载当前 PDF ↓</a></div>
+      </div>
+      <p id="notice" class="notice" hidden></p>
+    </section>
+    <section id="panes" class="panes" aria-label="PDF 阅读区"></section>
+    <noscript>请启用 JavaScript 以使用版本索引与在线阅读器。</noscript>
+  </main>
+  <footer>公开预览 · PDF.js · 仅供论文审阅，正式交付需核验学校字体与格式。快速预览不代表合并门禁通过。</footer>
+</body>
+</html>

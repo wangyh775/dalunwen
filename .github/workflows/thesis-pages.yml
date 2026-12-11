@@ -1,0 +1,98 @@
+name: Thesis review Pages
+
+on:
+  workflow_run:
+    workflows: ["Thesis CI", "Thesis quick preview"]
+    types: [completed]
+  workflow_dispatch:
+
+# This workflow lives on main. It must never run a PR checkout, restore a PR cache,
+# or download and execute artifacts from the triggering workflow.
+permissions:
+  contents: read
+
+concurrency:
+  group: thesis-pages-deploy
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package trusted static review site
+    if: >-
+      github.ref == 'refs/heads/main' && github.event.repository.private == false &&
+      (github.event_name == 'workflow_dispatch' || github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+      pages: read
+    outputs:
+      enabled: ${{ steps.visibility.outputs.enabled }}
+    steps:
+      - name: 检查 Pages 是否启用及仓库公开状态
+        id: visibility
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          repo="$(gh api "repos/$REPO")"
+          if [ "$(jq -r .private <<< "$repo")" = false ] && [ "$(jq -r .has_pages <<< "$repo")" = true ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo 'Pages 未启用或仓库不是公开状态；跳过部署。' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.visibility.outputs.enabled == 'true'
+        with:
+          ref: main
+          persist-credentials: false
+          path: trusted
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: steps.visibility.outputs.enabled == 'true'
+        with:
+          ref: preview
+          persist-credentials: false
+          path: preview-snapshot
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+        if: steps.visibility.outputs.enabled == 'true'
+      - name: 构建静态索引与同源 PDF.js
+        if: steps.visibility.outputs.enabled == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api --paginate --slurp "repos/$REPO/pulls?state=open&base=main&per_page=100" \
+            | jq --arg repo "$REPO" '[.[][] | select(.head.repo.full_name == $repo) | {number,title,draft,head:.head.sha,base:.base.sha}]' > prs.json
+          main_sha="$(gh api "repos/$REPO/branches/main" --jq .commit.sha)"
+          python trusted/scripts/quality-checks/build_review_site.py --preview preview-snapshot --out _site --prs prs.json --main-sha "$main_sha"
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        if: steps.visibility.outputs.enabled == 'true'
+        with:
+          path: _site
+
+  deploy:
+    name: Deploy review website
+    needs: package
+    if: needs.package.outputs.enabled == 'true'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: 再次确认仓库公开状态
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          test "$(gh api "repos/$REPO" --jq .private)" = false
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
