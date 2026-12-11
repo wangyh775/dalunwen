@@ -1,0 +1,17 @@
+% 字体模式由 main.tex 在文档类加载前确定；本文件不复制或分发商业字体。
+\usepackage{fontspec}
+\ifx\ThesisFontMode\ThesisReleaseMode
+  \newcommand{\ThesisRequireFont}[1]{%
+    \IfFontExistsTF{#1}{}{\PackageError{thesis-fonts}{Required release font missing: #1}{Install a licensed copy; do not silently substitute fonts.}}}
+  \ThesisRequireFont{Times New Roman}
+  \ThesisRequireFont{SimSun}
+  \ThesisRequireFont{SimHei}
+  \ThesisRequireFont{KaiTi}
+  \ThesisRequireFont{FangSong}
+  \setmainfont{Times New Roman}
+  \typeout{THESIS-FONT-MODE: release; CTeX windows; Times New Roman}
+\else
+  \IfFontExistsTF{TeX Gyre Termes}{\setmainfont{TeX Gyre Termes}}{%
+    \PackageError{thesis-fonts}{TeX Gyre Termes missing}{Install TeX Gyre fonts.}}
+  \typeout{THESIS-FONT-MODE: preview; CTeX fandol; TeX Gyre Termes}
+\fi

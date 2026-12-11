@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "preview": {
+    "latin": "TeX Gyre Termes",
+    "chinese": "CTeX fandol",
+    "installation": "TeX Live (fonts-texgyre, texlive-lang-chinese)"
+  },
+  "release": {
+    "latin": "Times New Roman",
+    "chinese": [
+      "SimSun",
+      "SimHei",
+      "KaiTi",
+      "FangSong"
+    ],
+    "installation": "locally installed licensed fonts; no redistribution"
+  },
+  "vendored": []
+}

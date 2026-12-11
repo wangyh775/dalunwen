@@ -1,26 +1,10 @@
-# Quarto 生成产物
-_book/
-.quarto/
-build/
+# LaTeX / Quarto 构建输出；不全局忽略 PDF 插图
+/latex/build/
+/latex/main.pdf
+/build/
+/_book/
+/.quarto/
 **/*.quarto_ipynb
-
-# 编辑器配置
-.history/
-/.luarc.json
-
-# 本地参考文献备份（已入库为 references.bib）
-ref.bib
-
-# 文献原文（体积大，不入库）
-literature/PDF/
-
-# 临时文件
-temp/
-__pycache__/
-*.bkp
-
-# LaTeX 编译产物
-latex/build/
 *.aux
 *.log
 *.bbl
@@ -33,20 +17,47 @@ latex/build/
 *.synctex.gz
 *.xdv
 *.toc
-*.pdf
-latex/main.pdf
+*.lof
+*.lot
+*.nav
+*.snm
 
-/.quarto/
-.workbuddy/
-.claude/
-.codex
-.hermes
-.opencode
-.trae
-.pi
+# 本地临时文件、备份及可重建缓存
+/temp/
+/cache/
+**/bak/
+*.bkp
+*.bak
+*.tmp
+.history/
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.DS_Store
+Thumbs.db
+/.luarc.json
 
-openspec/
+# 原始资料：不忽略正式图源、生成原件、正式插图和实验数据
+/ref.bib
+/literature/PDF/
+/data/cache/
+/data/processed/
+/style/fonts/local/
 
-Figure/generated
-Figure/cad
-Figure/bak
+# 本地智能体状态；共享规则由 AGENTS.md 维护
+/openspec/
+/.workbuddy/
+/.claude/
+/.codex/
+/.hermes/
+/.opencode/
+/.trae/
+/.pi/
+
+# 本地凭据/环境配置
+.env
+.env.*
+!.env.example
