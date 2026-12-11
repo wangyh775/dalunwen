@@ -1,0 +1,11 @@
+{
+  "preview": {
+    "latin": "TeX Gyre Termes",
+    "chinese": "FandolSong"
+  },
+  "release": {
+    "latin": "Times New Roman",
+    "chinese": "SimSun"
+  },
+  "note": "绘图工具需实际检查字体覆盖与渲染；不同后端字体名称可能不同。现有图不自动重绘。"
+}

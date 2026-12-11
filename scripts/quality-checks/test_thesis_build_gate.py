@@ -79,6 +79,36 @@ class BuildGateTests(unittest.TestCase):
             self.assertFalse(result["ok"])
             self.assertTrue(any("Unexpected source-root outputs" in error for error in result["errors"]))
 
+    def test_style_changes_invalidate_fingerprint(self):
+        path = self.root / "style/latex/thesis-layout.tex"
+        path.parent.mkdir(parents=True)
+        path.write_text("original", encoding="utf-8")
+        before = gate.fingerprint(self.root)
+        path.write_text("changed", encoding="utf-8")
+        self.assertNotEqual(before, gate.fingerprint(self.root))
+
+    def test_font_mode_changes_force_rebuild_and_never_reuse_other_mode(self):
+        with patch.object(gate.subprocess, "run", side_effect=self.successful_command) as run:
+            self.assertTrue(gate.verify(self.root, mode="preview")["ok"])
+            self.assertTrue(gate.verify(self.root, mode="preview")["cached"])
+            result = gate.verify(self.root, mode="release")
+            self.assertFalse(result["cached"])
+            self.assertEqual(result["font_mode"], "release")
+            self.assertEqual(run.call_count, 6)
+            self.assertIn("-g", result["commands"][-1])
+            self.assertIn(r"\def\ThesisFontMode{release}",
+                          (self.root / "latex/build/font-mode.tex").read_text())
+            self.assertTrue(gate.verify(self.root, mode="release")["cached"])
+
+    def test_font_mode_must_be_confirmed_in_log(self):
+        path = self.root / "style/latex/thesis-fonts.tex"
+        path.parent.mkdir(parents=True)
+        path.write_text("font declaration", encoding="utf-8")
+        with patch.object(gate.subprocess, "run", side_effect=self.successful_command):
+            result = gate.verify(self.root)
+        self.assertFalse(result["ok"])
+        self.assertIn("Requested font mode not confirmed by LaTeX log", result["errors"])
+
 
 if __name__ == "__main__":
     unittest.main()

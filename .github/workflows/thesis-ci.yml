@@ -51,7 +51,7 @@ jobs:
         run: python -m unittest discover -s scripts/quality-checks -p 'test_thesis*.py'
       - name: 统一构建入口（SSOT、引用、XeLaTeX、Biber）
         id: gate
-        run: python scripts/quality-checks/thesis_build_gate.py --force
+        run: python scripts/quality-checks/thesis_build_gate.py --force --mode preview --require-tracked-assets
       - name: PDF 结构审计
         if: steps.gate.outcome == 'success'
         run: python scripts/quality-checks/audit_pdf.py latex/build/main.pdf --out-dir latex/build/audit
@@ -81,7 +81,7 @@ jobs:
           if [ "$DIFF" = success ] && [ -s latex/build/diff/thesis-diff.pdf ]; then
             cp latex/build/diff/thesis-diff.pdf "$out/thesis-diff.pdf"
           fi
-          for f in latex/build/build_verification.json latex/build/build_verification_console.log latex/build/main.log latex/build/audit/audit.json latex/build/diff/diff-status.json; do
+          for f in latex/build/build_verification.json latex/build/repository-check.json latex/build/build_verification_console.log latex/build/main.log latex/build/audit/audit.json latex/build/diff/diff-status.json; do
             [ ! -f "$f" ] || cp "$f" "$out/"
           done
           for f in latex/build/diff/*/console.log latex/build/diff/*/thesis-diff.log; do
@@ -94,7 +94,7 @@ jobs:
             echo "- 统一门禁：$GATE"
             echo "- 修订版：$DIFF（非 PR 不生成）"
             echo '- 修订样式与失败原因见 diff-status.json；图像内容本身不做像素级对照。'
-            echo '- 云端字体：缺少 Times New Roman 时采用 TeX Gyre Termes；中文采用 CTeX 平台字体集。最终版仍需核对学校字体。'
+            echo '- 字体模式：preview（固定 TeX Gyre Termes + CTeX Fandol）；正式交付用 release，需本地授权字体。'
             echo '- 原始 PDF 插图不存在时，使用仓库中的同名 PNG。'
             echo '- 详见 build_verification.json、日志和 audit.json；审计不代替人工审阅。'
           } > "$out/build-report.md"

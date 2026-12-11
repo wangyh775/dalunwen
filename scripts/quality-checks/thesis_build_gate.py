@@ -16,6 +16,8 @@ import subprocess
 import sys
 import time
 
+from check_repository import inspect as inspect_repository
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SUFFIXES = {".tex", ".bib", ".sty", ".cls", ".bbx", ".cbx", ".def",
                    ".cfg", ".png", ".jpg", ".jpeg", ".pdf", ".eps", ".svg"}
@@ -27,6 +29,9 @@ def fingerprint(root: Path) -> str:
     paths = [p for p in latex.rglob("*") if p.is_file()
              and "build" not in p.relative_to(latex).parts
              and (p.suffix.lower() in SOURCE_SUFFIXES or p.name == "latexmkrc")]
+    paths += [p for p in (root / "style" / "latex").rglob("*") if p.is_file()]
+    paths += [root / "style" / "fonts" / "manifest.json", root / ".gitignore",
+              root / "scripts" / "quality-checks" / "check_repository.py"]
     paths += [p for p in (root / "data" / "ssot").rglob("*.yaml") if p.is_file()]
     paths += [root / "data" / "ssot.yaml", root / "scripts" / "verify_citations.py",
               root / "scripts" / "ssot_manager.py",
@@ -100,22 +105,37 @@ def build_lock(path: Path):
         stream.close()
 
 
-def verify(root: Path, force: bool = False) -> dict:
+def verify(root: Path, force: bool = False, mode: str = "preview", require_tracked_assets: bool = False) -> dict:
+    if mode not in {"preview", "release"}:
+        raise ValueError("Invalid font mode")
     build = root / "latex" / "build"
     build.mkdir(exist_ok=True)
     state_path = build / "build_verification.json"
     console_path = build / "build_verification_console.log"
     with build_lock(build / "build_verification.lock"):
+        # Always recheck Git policy before a cached success, including staged files.
+        repo_check = inspect_repository(root, require_tracked_assets) if (root / ".git").exists() else {"ok": True, "warnings": [], "errors": [], "skipped": True}
+        (build / "repository-check.json").write_text(json.dumps(repo_check, ensure_ascii=False, indent=2), encoding="utf-8")
         source_hash = fingerprint(root)
         previous = read_state(state_path)
+        mode_file = build / "font-mode.tex"
+        mode_text = r"\def\ThesisFontMode{" + mode + "}\n"
+        mode_changed = not mode_file.exists() or mode_file.read_text(encoding="utf-8") != mode_text
+        if mode_changed:
+            mode_file.write_text(mode_text, encoding="utf-8")
+        force = force or mode_changed or previous.get("font_mode") != mode
+        if not repo_check["ok"]:
+            result = {"ok": False, "font_mode": mode, "errors": repo_check["errors"], "repository": repo_check}
+            state_path.write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding="utf-8")
+            return result
         if (not force and previous.get("ok")
                 and not source_pollution(root)
                 and previous.get("source_hash") == source_hash
                 and set(previous.get("outputs", {})) == {"main.pdf", "main.log"}
                 and previous["outputs"] == outputs(root)):
-            return {**previous, "cached": True}
+            return {**previous, "cached": True, "repository": repo_check}
         result = {"ok": False, "source_hash": source_hash, "cached": False,
-                  "console_log": str(console_path), "errors": []}
+                  "console_log": str(console_path), "errors": [], "font_mode": mode, "repository": repo_check}
         checker = root / "scripts" / "verify_citations.py"
         ssot_checker = root / "scripts" / "ssot_manager.py"
         commands = [[sys.executable, str(ssot_checker), "export-latex", "--check"],
@@ -135,7 +155,10 @@ def verify(root: Path, force: bool = False) -> dict:
             log = build / "main.log"
             if not log.is_file() or not (build / "main.pdf").is_file():
                 raise RuntimeError("Build did not produce main.log and main.pdf")
-            result["errors"] = log_errors(log.read_text(encoding="utf-8", errors="replace"))
+            log_text = log.read_text(encoding="utf-8", errors="replace")
+            result["errors"] = log_errors(log_text)
+            if (root / "style" / "latex" / "thesis-fonts.tex").is_file() and "THESIS-FONT-MODE: " + mode not in log_text:
+                result["errors"].append("Requested font mode not confirmed by LaTeX log")
             pollution = source_pollution(root)
             if pollution:
                 result["errors"].append("Unexpected source-root outputs: " + ", ".join(pollution))
@@ -167,6 +190,8 @@ def hook_response(result: dict, event: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--hook", action="store_true")
+    parser.add_argument("--mode", choices=("preview", "release"), default="preview")
+    parser.add_argument("--require-tracked-assets", action="store_true")
     parser.add_argument("--force", action="store_true", help="Force a latexmk rebuild")
     args = parser.parse_args()
     event = json.load(sys.stdin) if args.hook else {}
@@ -174,7 +199,7 @@ def main() -> int:
         print("{}")
         return 0
     try:
-        result = verify(ROOT, args.force)
+        result = verify(ROOT, args.force, args.mode, args.require_tracked_assets)
     except Exception as error:
         result = {"ok": False, "errors": [str(error)]}
     response = hook_response(result, event) if args.hook else result

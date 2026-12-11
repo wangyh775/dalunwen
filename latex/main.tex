@@ -1,66 +1,20 @@
 % !TEX program = xelatex
 % !BIB program = biber
 % 大连交通大学学术学位硕士学位论文LaTeX模板
+% 默认预览；统一构建入口在 build/ 中写入本次字体模式。
+\def\ThesisFontMode{preview}
+\def\ThesisReleaseMode{release}
+\InputIfFileExists{build/font-mode.tex}{}{}
+\ifx\ThesisFontMode\ThesisReleaseMode
+  \PassOptionsToClass{fontset=windows}{ctexbook}
+\else
+  \PassOptionsToClass{fontset=fandol}{ctexbook}
+\fi
 \documentclass[12pt,a4paper,openany]{ctexbook}
 
-\usepackage[top=2.5cm,bottom=2cm,left=2cm,right=2cm,headheight=14.5pt,headsep=0.5cm,footskip=1.0cm]{geometry}
-\usepackage{fontspec}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
-\usepackage{setspace}
-\usepackage{fancyhdr}
-\usepackage{amsmath,amssymb,mathtools}
-\usepackage{graphicx}
-\usepackage{booktabs}
-\usepackage{tabularx}
-\usepackage{float}
-\usepackage{caption}
-\usepackage{subcaption}
-\usepackage{xcolor}
-\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,bookmarks=true,bookmarksnumbered=true,pdfstartview=FitH]{hyperref}
-\usepackage{cleveref}
-\usepackage[backend=biber,style=gb7714-2015,gbpub=false,gbnamefmt=lowercase]{biblatex}
+\input{../style/latex/thesis-fonts.tex}
+\input{../style/latex/thesis-layout.tex}
 \addbibresource{references.bib}
-\usepackage{enumitem}
-\usepackage{longtable}
-\usepackage{multirow}
-\usepackage{makecell}
-\usepackage{appendix}
-\usepackage{pdfpages}
-\usepackage{tikz}
-\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit,backgrounds,matrix,decorations.pathreplacing,decorations.pathmorphing}
-
-\ctexset{
-  chapter={format=\centering\heiti\zihao{-3}\setstretch{1.5},nameformat={},titleformat={},number=\arabic{chapter},name={第,章},aftername=\hspace{1em},beforeskip=0pt,afterskip=11pt,fixskip=true},
-  section={format=\heiti\zihao{4}\setstretch{1.5},beforeskip=6pt,afterskip=6pt},
-  subsection={format=\heiti\zihao{-4}\setstretch{1.5},beforeskip=6pt,afterskip=6pt},
-}
-\setcounter{secnumdepth}{2}  % 正文标题编号至章内小节（2.4.1 形式）
-\setcounter{tocdepth}{2}
-
-\setlength{\parindent}{2em}
-\AtBeginDocument{\zihao{-4}\setstretch{1.25}}
-
-\captionsetup{font={small},labelfont={bf},labelsep=space,justification=centering}
-\captionsetup[figure]{name=图}
-\captionsetup[table]{name=表}
-\renewcommand{\thefigure}{\thechapter.\arabic{figure}}
-\renewcommand{\thetable}{\thechapter.\arabic{table}}
-\renewcommand{\theequation}{\thechapter.\arabic{equation}}
-\makeatletter
-\def\tagform@#1{\maketag@@@{（#1）}\@@italiccorr}
-\makeatother
-
-\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[C]{\songti\zihao{5}\leftmark}\fancyfoot[C]{\thepage}}
-\fancypagestyle{frontmatter}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[C]{\songti\zihao{5}\leftmark}\fancyfoot[C]{\thepage}}
-\fancypagestyle{mainmatter}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[CE]{\songti\zihao{5}大连交通大学学术学位硕士学位论文}\fancyhead[CO]{\songti\zihao{5}\leftmark}\fancyfoot[C]{\thepage}}
-
-\setlength\bibitemsep{0pt}
-\setlength\bibnamesep{0pt}
-
-\newcommand{\figref}[1]{图\ref{#1}}
-\newcommand{\tabref}[1]{表\ref{#1}}
-\newcommand{\eqnref}[1]{式(\ref{#1})}
-\newcommand{\chapref}[1]{第\ref{#1}章}
 
 % 引入 SSOT 全局参数宏定义 (scripts/ssot_manager.py 自动生成维护)
 \input{ssot_defs.tex}

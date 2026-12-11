@@ -23,6 +23,8 @@
 
 ## 编译策略
 
-云端调用现有 Python 门禁（SSOT、引用、latexmk、最终日志）和单元测试，避免 Windows 专属的绝对路径。PDF 审计作为构建步骤，结构检查不是人工排版审阅。云端 Linux 缺少 Times New Roman 时使用 TeX Gyre Termes，CTeX 默认选择 Linux 中文字体；学校正式稿继续在具有授权宋体和 Times New Roman 的本地环境编译。七处原有显式 PDF 插图改为不带扩展名，优先使用 PDF，否则采用已有 PNG。没有将位图包装成矢量图，也不修改实验数据。
+云端调用现有 Python 门禁（SSOT、引用、latexmk、最终日志）和单元测试，避免 Windows 专属的绝对路径。PDF 审计作为构建步骤，结构检查不是人工排版审阅。云端固定 preview 模式：TeX Gyre Termes + CTeX Fandol；本地默认相同模式。正式 release 需本地合法安装的 Times New Roman 与指定中文字体。七处原有显式 PDF 插图改为不带扩展名，优先使用 PDF，否则采用已有 PNG。没有将位图包装成矢量图，也不修改实验数据。
 
 本地流程保持不变，见 docs/build_hook.md。新增 texlive-plain-generic（提供 ulem.sty），UTF-8 显式编码、两种修订样式和中文多文件真实编译冒烟测试，以及工作流权限、固定 SHA、保留期限和 Bash 语法回归检查。发布集成测试使用临时本地 Git 裸仓库与模拟 gh，覆盖公开/私有 PR、过时跳过、旧修订版清理、main 发布、附注标签归档及移动标签拒绝；不向实际 GitHub 推送。最终仍需人工审读 PDF。GitHub Pages 未启用。
+
+仓库跟踪检查、字面图完整性及字体登记已纳入统一门禁；CI 使用 `--require-tracked-assets`。详见 [仓库治理规范](repository_standards.md) 和 [统一样式](../style/README.md)。
