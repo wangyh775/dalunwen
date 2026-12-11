@@ -22,18 +22,20 @@ def git_paths(root: Path, *args: str) -> set[str]:
 def inspect(root: Path, require_tracked_assets: bool = False) -> dict:
     errors, warnings = [], []
     tracked = git_paths(root)
-    for path in sorted(git_paths(root, "-ci", "--exclude-standard")):
+    for path in sorted(git_paths(root, "-ci", "--exclude-per-directory=.gitignore")):
         errors.append("Tracked ignored file: " + path)
 
     manifest_path = root / "style/fonts/manifest.json"
     allowed = {}
+    if require_tracked_assets and ("style/fonts/manifest.json" not in tracked or not manifest_path.is_file()):
+        errors.append("Missing tracked font manifest")
     if manifest_path.exists():
         try:
             for entry in json.loads(manifest_path.read_text(encoding="utf-8"))["vendored"]:
                 path, license_path = entry["path"], entry["license"]
                 for item in (path, license_path):
                     pp = PurePosixPath(item)
-                    if pp.is_absolute() or ".." in pp.parts or not item.startswith("style/fonts/"):
+                    if pp.is_absolute() or ".." in pp.parts or not item.startswith("style/fonts/") or item.startswith("style/fonts/local/"):
                         raise ValueError("Invalid font manifest path: " + item)
                     if item not in tracked or not (root / item).is_file():
                         raise ValueError("Untracked or missing font/license: " + item)

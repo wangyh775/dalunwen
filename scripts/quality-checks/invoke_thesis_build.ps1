@@ -13,9 +13,11 @@ if ($Hook) { $gateArguments += '--hook' }
 if ($Force) { $gateArguments += '--force' }
 if ($Python) {
     & $Python @gateArguments
+} elseif (Get-Command python -ErrorAction SilentlyContinue) {
+    & python @gateArguments
 } elseif (Get-Command uv -ErrorAction SilentlyContinue) {
     & uv run --offline --no-project --python 3.12 --with PyYAML python @gateArguments
 } else {
-    & python @gateArguments
+    throw 'Install Python with PyYAML, or set THESIS_PYTHON to the authorized interpreter.'
 }
 exit $LASTEXITCODE

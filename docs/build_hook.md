@@ -11,7 +11,7 @@
 2. `verify_citations.py latex/`：递归检查源码目录（含 `chapters/`），排除 `build/`。只查引用键是否存在，不因候选文献未引用而阻断。
 3. 在 `latex/` 运行 `latexmk -xelatex main.tex`，检查最终日志、输出及源码区散落产物。
 
-latexmk负责Biber和交叉引用收敛，不机械执行固定四遍。日志检查针对最后一轮`main.log`，不是中途的暂时提示。入口本身使用标准库，SSOT 检查另需 PyYAML；本地环境须安装 PyYAML；Windows 包装器优先使用 -Python / THESIS_PYTHON，或 uv 的 Python 3.12 + PyYAML（离线缓存需提前准备），无 uv 时使用 PATH 中的 Python。生成器和入口脚本的变化也会使验证缓存失效，源码区散落产物即使在缓存命中时也须检查。
+latexmk负责Biber和交叉引用收敛，不机械执行固定四遍。日志检查针对最后一轮`main.log`，不是中途的暂时提示。入口本身使用标准库，SSOT 检查另需 PyYAML；本地环境须安装 PyYAML；Windows 包装器优先使用 -Python / THESIS_PYTHON，其次使用 PATH 中的 Python，若无 Python 则使用 uv 的 Python 3.12 + PyYAML（离线缓存需提前准备）。生成器和入口脚本的变化也会使验证缓存失效，源码区散落产物即使在缓存命中时也须检查。
 
 状态、锁和完整命令输出均放在`latex/build/`：
 
