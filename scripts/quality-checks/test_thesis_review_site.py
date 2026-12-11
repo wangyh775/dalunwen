@@ -138,7 +138,6 @@ class ReviewWorkflowTests(unittest.TestCase):
         self.assertEqual(package["permissions"]["contents"], "read")
         checkout = [s for s in package["steps"] if "actions/checkout@" in s.get("uses","")]
         self.assertEqual([s["with"]["ref"] for s in checkout], ["main","preview"])
-        self.assertNotIn("contents", w["jobs"]["deploy"]["permissions"].keys()-{"contents"})
         self.assertEqual(w["jobs"]["deploy"]["permissions"]["contents"],"read")
         self.assertEqual(w["jobs"]["deploy"]["permissions"]["pages"],"write")
         for job in w["jobs"].values():

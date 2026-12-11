@@ -80,6 +80,8 @@ def copy_build(preview: Path, out: Path, prefix: str, ident: str, mode: str) -> 
         return None
     base = sha(meta.get("base"))
     previous = sha(small_text(preview, prefix + "/previous-source.txt"))
+    if previous == source or safe_file(preview, prefix + "/previous.pdf") is None:
+        previous = ""
     files = {}
     for key, filename in FILES.items():
         if key != "full" and mode == "quick":

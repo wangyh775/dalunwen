@@ -231,7 +231,9 @@ jobs:
           done
           test ! -L artifacts/thesis.pdf
           if [ -f artifacts/previous.pdf ]; then
+            test ! -L artifacts/previous-source.txt
             [[ "$(cat artifacts/previous-source.txt)" =~ ^[0-9a-f]{40}$ ]]
+            test "$(cat artifacts/previous-source.txt)" != "$SOURCE_SHA"
           fi
           if [ -n "$PR_NUMBER" ]; then
             [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
@@ -289,7 +291,11 @@ jobs:
               test "$(cat "$target/source-commit.txt")" = "$SOURCE_SHA"
             else
               mkdir -p "$target"
-              rm -f "$target/thesis-diff.pdf" "$target/base.pdf" "$target/previous.pdf" "$target/previous-source.txt" "$target/incremental.pdf"
+              rm -f "$target/thesis-diff.pdf" "$target/base.pdf"
+              # A rerun of the same source must not discard the prior distinct comparison.
+              if [ ! -f "$target/source-commit.txt" ] || [ "$(cat "$target/source-commit.txt")" != "$SOURCE_SHA" ] || [ -f ../artifacts/previous.pdf ]; then
+                rm -f "$target/previous.pdf" "$target/previous-source.txt" "$target/incremental.pdf"
+              fi
               cp ../artifacts/thesis.pdf "$target/thesis.pdf"
               cp ../artifacts/build-report.md "$target/build-report.md"
               printf '%s\n' "$SOURCE_SHA" > "$target/source-commit.txt"

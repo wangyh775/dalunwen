@@ -53,21 +53,21 @@ def main():
                 page.route("https://api.github.com/**", lambda route: route.fulfill(status=403, body="{}"))
                 page.goto(f"http://127.0.0.1:{server.server_port}/?v=pr-3&mode=compare")
                 page.wait_for_function("document.querySelectorAll('iframe').length===2")
+                # Poll from the same-origin outer page. Do not evaluate strings inside
+                # PDF.js's strict-CSP viewer or weaken its Content Security Policy.
                 for i in range(2):
-                    frame = page.locator("iframe").nth(i).element_handle().content_frame()
-                    frame.wait_for_function("window.PDFViewerApplication?.pdfDocument?.numPages === 2", timeout=60000)
+                    page.wait_for_function(
+                        "(i) => document.querySelectorAll('iframe')[i]?.contentWindow.PDFViewerApplication?.pdfDocument?.numPages === 2",
+                        arg=i, timeout=60000)
                 page.wait_for_function("document.querySelector('#chapter').options.length >= 3", timeout=30000)
                 page.select_option("#chapter", "2")
-                right = page.locator("iframe").nth(1).element_handle().content_frame()
-                right.wait_for_function("PDFViewerApplication.pdfViewer.currentPageNumber===2")
+                page.wait_for_function("() => document.querySelectorAll('iframe')[1]?.contentWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber === 2")
                 page.select_option("#mode", "diff")
                 page.wait_for_function("document.querySelectorAll('iframe').length===1")
-                f = page.locator("iframe").element_handle().content_frame()
-                f.wait_for_function("window.PDFViewerApplication?.pdfDocument?.numPages===2", timeout=60000)
+                page.wait_for_function("() => document.querySelector('iframe')?.contentWindow.PDFViewerApplication?.pdfDocument?.numPages === 2", timeout=60000)
                 page.select_option("#mode", "compare")
                 page.wait_for_function("document.querySelectorAll('iframe').length===2")
-                right = page.locator("iframe").nth(1).element_handle().content_frame()
-                right.wait_for_function("PDFViewerApplication.pdfViewer.currentPageNumber===2", timeout=30000)
+                page.wait_for_function("() => document.querySelectorAll('iframe')[1]?.contentWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber === 2", timeout=30000)
                 page.set_viewport_size({"width": 390, "height": 844})
                 assert page.locator("#panes").evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length") == 1
                 browser.close()
