@@ -18,8 +18,9 @@ function option(select, value, label) {
 function selectedEntry() { return manifest?.entries.find(e=>e.id===selected); }
 function currentBuild(b,e) { return !!b && (e.kind==="pr" ? b.head===e.head && b.base===e.base : b.source===e.head || e.kind==="tag"); }
 function autoBuild(e) {
-  if (currentBuild(e.full,e)) return e.full;
-  if (currentBuild(e.quick,e)) return e.quick;
+  const effective=live?.id===e.id?{...e,head:live.head,base:live.base}:e;
+  if (currentBuild(e.full,effective)) return e.full;
+  if (currentBuild(e.quick,effective)) return e.quick;
   if (e.full && e.quick) return (e.quick.built_at||"")>(e.full.built_at||"")?e.quick:e.full;
   return e.full || e.quick;
 }
@@ -69,7 +70,7 @@ function pane(title,file,side) {
   frame.addEventListener("load",()=>attachOutline(record,side));
 }
 async function attachOutline(record,side) {
-  if(side!=="right" && frames.length===2) return;
+  if(side!=="right") return;
   try {
     const a=record.frame.contentWindow.PDFViewerApplication;
     if(!a) return;
@@ -90,7 +91,8 @@ async function attachOutline(record,side) {
         if(dest) a.pdfLinkService.goToDestination(dest);
       };
     };
-    if(a.pdfDocument) await load(); else a.eventBus.on("documentloaded",()=>load().catch(()=>{}));
+    if(a.pdfDocument) await load();
+    a.eventBus.on("documentloaded",()=>load().catch(()=>{}));
   } catch (_) { /* The PDF.js sidebar remains available. */ }
 }
 function describe(e,b) {

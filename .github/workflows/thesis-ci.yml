@@ -49,6 +49,19 @@ jobs:
           latexdiff --version
       - name: 执行既有论文门禁测试
         run: python -m unittest discover -s scripts/quality-checks -p 'test_thesis*.py'
+      - name: 审阅站前端语法与浏览器冒烟（站点变更时）
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          node --check site/app.js
+          if [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]] && git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null &&
+             ! git diff --quiet "$BASE_SHA" HEAD -- site scripts/quality-checks/build_review_site.py scripts/quality-checks/smoke_review_site.py .github/workflows/thesis-pages.yml; then
+            python -m pip install playwright==1.56.0
+            python scripts/quality-checks/smoke_review_site.py
+          else
+            echo "Site sources unchanged; browser smoke skipped."
+          fi
       - name: 统一构建入口（SSOT、引用、XeLaTeX、Biber）
         id: gate
         run: python scripts/quality-checks/thesis_build_gate.py --force --mode preview --require-tracked-assets

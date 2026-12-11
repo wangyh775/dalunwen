@@ -17,6 +17,7 @@ python scripts/quality-checks/thesis_build_gate.py --mode preview
 
 - [最新正式分支 PDF](https://github.com/wangyh775/dalunwen/blob/preview/main/thesis.pdf)（main 成功构建后更新）
 - [Actions 构建记录](https://github.com/wangyh775/dalunwen/actions)
+- [在线审阅站与快速预览（启用说明）](docs/online_review.md)
 - [云端 CI 与 PR 预览说明](docs/github_thesis_ci.md)
 - [仓库治理与文件跟踪规则](docs/repository_standards.md)
 - [统一样式与字体](style/README.md)
