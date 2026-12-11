@@ -42,7 +42,7 @@ class WorkflowPolicyTests(unittest.TestCase):
     def test_publisher_has_freshness_and_non_force_push(self):
         steps = self.workflow["jobs"]["publish"]["steps"]
         shell = next(s["run"] for s in steps if s.get("id") == "publish")
-        self.assertIn('check_current\n            if git push origin HEAD:refs/heads/preview', shell)
+        self.assertRegex(shell, r"check_current\n\s+if git push origin HEAD:refs/heads/preview")
         self.assertNotIn("git push --force", shell)
         self.assertIn("source-commit.txt", shell)
         self.assertIn("EXPECTED_PRIVATE", shell)
