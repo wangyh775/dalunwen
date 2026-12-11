@@ -65,8 +65,8 @@ jobs:
           REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          gh api --paginate --slurp "repos/$REPO/pulls?state=open&base=main&per_page=100" \
-            | jq --arg repo "$REPO" '[.[][] | select(.head.repo.full_name == $repo) | {number,title,draft,head:.head.sha,base:.base.sha}]' > prs.json
+          gh api --paginate --slurp "repos/$REPO/pulls?state=all&base=main&per_page=100" \
+            | jq --arg repo "$REPO" '[.[][] | select(.head.repo.full_name == $repo and (.state == "open" or .merged_at != null)) | {number,title,draft,head:.head.sha,base:.base.sha,merged_at}]' > prs.json
           main_sha="$(gh api "repos/$REPO/branches/main" --jq .commit.sha)"
           python trusted/scripts/quality-checks/build_review_site.py --preview preview-snapshot --out _site --prs prs.json --main-sha "$main_sha"
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3

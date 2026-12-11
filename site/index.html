@@ -4,35 +4,57 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
-  <title>DALUNWEN · 论文在线审阅</title>
+  <title>DALUNWEN · 论文审阅工作台</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
 </head>
 <body>
   <header class="masthead">
-    <div><div class="eyebrow">DALUNWEN / THESIS REVIEW</div>
-      <h1>高温 FFF 打印机控制系统 · 在线审阅</h1></div>
-    <a id="repo-link" href="https://github.com/wangyh775/dalunwen">GitHub 仓库 ↗</a>
+    <button id="sidebar-toggle" aria-controls="sidebar" aria-expanded="true" title="展开或折叠版本侧栏">☰ <span>版本</span></button>
+    <h1>DALUNWEN <span>论文审阅工作台</span></h1>
+    <div class="top-actions">
+      <button id="refresh" title="检查已发布版本">↻ <span>刷新</span></button>
+      <button id="theme" title="切换工作台主题">主题</button>
+      <button id="fullscreen" title="浏览器全屏">⛶ <span>全屏</span></button>
+      <button id="zen" aria-pressed="false" title="隐藏工具栏和侧栏">沉浸</button>
+      <a class="header-link" href="https://github.com/wangyh775/dalunwen" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
   </header>
-  <main>
-    <section class="control-panel" aria-label="论文版本和模式">
-      <div class="selectors">
-        <label>论文版本<select id="version"><option>加载中…</option></select></label>
-        <label>阅读模式<select id="mode"><option>加载中…</option></select></label>
-        <label id="chapter-label">章节跳转（右侧 / 当前）<select id="chapter"><option value="">PDF 书签 / 目录</option></select></label>
-        <label class="auto"><input id="auto" type="checkbox" checked> 自动刷新版本</label>
-        <button id="refresh" type="button">检查更新</button>
+  <div class="workbench">
+    <aside id="sidebar" aria-label="版本与章节导航">
+      <div class="sidebar-head"><strong>版本浏览器</strong><span id="version-count"></span></div>
+      <div class="sidebar-content">
+        <label class="sr-only" for="version-search">搜索版本</label>
+        <input id="version-search" type="search" placeholder="搜索 PR / 标题 / Tag" autocomplete="off">
+        <div id="versions" aria-label="论文版本列表"></div>
+        <div class="section-heading">章节导航</div>
+        <label for="chapter" class="muted">当前 / 右侧 PDF</label>
+        <select id="chapter"><option value="">PDF 书签 / 目录</option></select>
+        <div class="section-heading">设置</div>
+        <label class="auto"><input id="auto" type="checkbox" checked> 自动检查新版本</label>
+        <p class="hint">公开预览 · 每 30 秒检查发布索引。正式交付需核验学校字体。</p>
       </div>
-      <div class="details">
-        <p id="status" role="status" aria-live="polite">正在读取发布索引…</p>
-        <p id="build-info"></p>
-        <div class="links"><a id="pr-link" hidden>PR 审查 ↗</a><a id="run-link" hidden>构建日志 ↗</a><a id="download" hidden>下载当前 PDF ↓</a></div>
+    </aside>
+    <main id="workspace" aria-label="论文工作区">
+      <div class="workspace-bar">
+        <div class="title-line">
+          <strong id="current-title">加载版本…</strong>
+          <span id="status" role="status" aria-live="polite">读取索引…</span>
+        </div>
+        <div class="meta-line"><span id="build-info"></span><div class="links"><a id="pr-link" hidden>PR ↗</a><a id="run-link" hidden>日志 ↗</a><a id="download" download hidden>下载 PDF ↓</a></div></div>
+      </div>
+      <div class="toolbar">
+        <nav id="modes" aria-label="阅读模式"></nav>
+        <div id="compare-tools" hidden>
+          <label><input id="sync" type="checkbox"> 同步页码 / 缩放</label>
+          <button id="reset-split" title="恢复等宽双栏">等宽</button>
+        </div>
       </div>
       <p id="notice" class="notice" hidden></p>
-    </section>
-    <section id="panes" class="panes" aria-label="PDF 阅读区"></section>
-    <noscript>请启用 JavaScript 以使用版本索引与在线阅读器。</noscript>
-  </main>
-  <footer>公开预览 · PDF.js · 仅供论文审阅，正式交付需核验学校字体与格式。快速预览不代表合并门禁通过。</footer>
+      <section id="panes" class="panes" aria-label="PDF 阅读区"></section>
+      <noscript>请启用 JavaScript 使用阅读器。</noscript>
+    </main>
+  </div>
+  <button id="exit-zen" hidden title="退出沉浸模式（Esc）">退出沉浸 · Esc</button>
 </body>
 </html>

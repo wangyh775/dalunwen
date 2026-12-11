@@ -4,10 +4,10 @@ const repo = "wangyh775/dalunwen";
 const query = new URLSearchParams(location.search);
 let manifest = null, selected = query.get("v") || "main";
 let mode = query.get("mode") || "auto";
+let split=50, syncBusy=false;
 let renderKey = "", frames = [], loading = false, live = null, lastLive = 0, liveBusy = false;
-const labels = {auto:"自动选择最新预览",full:"完整验证版",quick:"快速预览（未完整验证）",
-  diff:"累计修订标记 · PR 基线",compare:"PR 基线 / 修改后 · 双栏",
-  previous:"上次完整预览 / 本次 · 双栏",incremental:"增量修订标记 · 上次完整版"};
+const labels={auto:"正文 · 最新",full:"完整版",quick:"快速版",diff:"Diff 修订版",compare:"基线双栏",previous:"上次双栏",incremental:"增量 Diff"};
+const unavailable={full:"尚无完整构建",quick:"尚无快速预览",diff:"需要已生成的累计 latexdiff",compare:"需要精确基线 PDF",previous:"需要上一份完整预览 PDF",incremental:"需要已生成的增量 latexdiff"};
 const safeStore = {
   get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (_) { return null; } },
   set(k,v) { try { localStorage.setItem(k,JSON.stringify(v)); } catch (_) {} }
@@ -16,7 +16,7 @@ function option(select, value, label) {
   const o = document.createElement("option"); o.value=value; o.textContent=label; select.append(o);
 }
 function selectedEntry() { return manifest?.entries.find(e=>e.id===selected); }
-function currentBuild(b,e) { return !!b && (e.kind==="pr" ? b.head===e.head && b.base===e.base : b.source===e.head || e.kind==="tag"); }
+function currentBuild(b,e) { return !!b && (e.kind==="pr" ? b.head===e.head && b.base===e.base : b.source===e.head || e.kind==="tag" || e.kind==="merged_pr"); }
 function autoBuild(e) {
   const effective=live?.id===e.id?{...e,head:live.head,base:live.base}:e;
   if (currentBuild(e.full,effective)) return e.full;
@@ -67,7 +67,7 @@ function pane(title,file,side) {
   const key=stateKey(side);
   frame.src=viewerURL(file,key);box.append(bar,frame);el("panes").append(box);
   const record={frame,key};frames.push(record);
-  frame.addEventListener("load",()=>attachOutline(record,side));
+  frame.addEventListener("load",()=>{void attachOutline(record,side);void attachSync(record);});
 }
 async function attachOutline(record,side) {
   if(side!=="right") return;
@@ -98,9 +98,11 @@ async function attachOutline(record,side) {
 function describe(e,b) {
   const latest=live?.id===e.id ? live : e;
   const match=currentBuild(b,{...e,head:latest.head,base:latest.base});
-  const status=b?.mode==="quick"?"快速预览 · 未通过完整门禁":b?"完整构建通过":"等待首次构建";
+  const status=b?.mode==="quick"?"快速预览 · 未执行完整门禁":b?"完整构建通过":"等待首次构建";
+  el("current-title").textContent=e.title;
   const liveStatus=live?.id===e.id && live.runs?.length ? " · "+live.runs.join(" / ") : "";
   el("status").textContent=status+(b&&!match&&e.kind!=="tag"?" · 当前显示旧版本":"")+liveStatus;
+  el("status").title=el("status").textContent;
   el("build-info").textContent=b?"源提交 "+b.source.slice(0,10)+(b.base?" · 基线 "+b.base.slice(0,10):"")+(b.built_at?" · "+b.built_at.replace("T"," ").slice(0,19)+" UTC":""):"暂无 PDF";
   const warn=[];
   if(b&&!match&&e.kind!=="tag") warn.push("最新提交尚未发布；保留上次成功 PDF，不代表本次通过。");
@@ -108,18 +110,22 @@ function describe(e,b) {
   if(mode==="previous"||mode==="incremental") warn.push("对照基准为上次成功的完整预览，不是每一次快速预览。");
   if(mode==="compare") warn.push("左右 PDF 对应 PR 固定基线与当前修改版，分页可能不同。");
   el("notice").hidden=!warn.length;el("notice").textContent=warn.join(" ");
-  const pr=el("pr-link");pr.hidden=e.kind!=="pr";if(!pr.hidden)pr.href="https://github.com/"+repo+"/pull/"+e.number;
+  if(e.kind==="merged_pr" && e.full?.head!==e.head) warn.push("历史 PDF 是合并前最后成功预览，可能并非最终合并提交。");
+  el("notice").hidden=!warn.length;el("notice").textContent=warn.join(" ");
+  const pr=el("pr-link");pr.hidden=!["pr","merged_pr"].includes(e.kind);if(!pr.hidden)pr.href="https://github.com/"+repo+"/pull/"+e.number;
   const run=el("run-link");run.hidden=!b?.run;if(!run.hidden)run.href="https://github.com/"+repo+"/actions/runs/"+b.run;
 }
 function syncURL(){
   const q=new URLSearchParams();q.set("v",selected);q.set("mode",mode);
   history.replaceState(null,"","?"+q.toString());
+  safeStore.set("dalunwen-last",{selected,mode});
 }
 function render(){
   const e=selectedEntry();
   if(!e){savePositions();frames=[];el("panes").replaceChildren();el("status").textContent="暂无可用版本";return;}
   const avail=available(e);if(!avail.includes(mode))mode="auto";
-  const select=el("mode");select.replaceChildren();avail.forEach(v=>option(select,v,labels[v]));select.value=mode;
+  renderModes(avail);
+  renderVersions();
   const b=mode==="quick"?e.quick:mode==="auto"?autoBuild(e):e.full;
   describe(e,b);syncURL();
   let items=[];
@@ -134,10 +140,12 @@ function render(){
   items=items.filter(x=>x[1]);
   const key=JSON.stringify([selected,mode,items.map(x=>[x[1].path,x[1].sha])]);
   const download=el("download");download.hidden=!items.length;if(items.length)download.href=sourceFor(items.at(-1)[1]);
+  el("compare-tools").hidden=items.length!==2;
   if(key===renderKey)return;
   savePositions();renderKey=key;frames=[];el("panes").replaceChildren();el("chapter").replaceChildren();option(el("chapter"),"","PDF 书签 / 目录");
   el("panes").classList.toggle("two",items.length===2);
-  items.forEach((x,i)=>pane(x[0],x[1],i===items.length-1?"right":"left"));
+  items.forEach((x,i)=>{if(i===1)addSplitter();pane(x[0],x[1],i===items.length-1?"right":"left");});
+  if(!items.length){const p=document.createElement("p");p.className="empty";p.textContent="当前版本尚无已发布 PDF。请查看构建日志，或选择其他版本。";el("panes").append(p);}
 }
 async function liveStatus(force=false){
   const e=selectedEntry();if(!e||e.kind!=="pr"||document.hidden||liveBusy)return;
@@ -167,17 +175,96 @@ async function refresh(force=false){
     const data=await r.json();
     if(data.schema!==1||!Array.isArray(data.entries))throw Error("索引版本不支持");
     manifest=data;
-    const versions=el("version");versions.replaceChildren();
-    data.entries.forEach(e=>option(versions,e.id,e.title));
     if(!selectedEntry())selected=data.entries[0]?.id||"main";
-    versions.value=selected;
     render();void liveStatus(force);
   }catch(err){
     el("status").textContent="索引加载失败："+err.message+"；保留已打开的 PDF。";
   }finally{loading=false;}
 }
-el("version").addEventListener("change",()=>{savePositions();selected=el("version").value;mode="auto";live=null;lastLive=0;render();void liveStatus(true);});
-el("mode").addEventListener("change",()=>{savePositions();mode=el("mode").value;render();});
+function chooseVersion(id){
+  if(id===selected)return;
+  savePositions();selected=id;mode="auto";live=null;lastLive=0;
+  if(matchMedia("(max-width:700px)").matches)setSidebar(false);
+  render();void liveStatus(true);
+}
+function renderVersions(){
+  const root=el("versions"),search=el("version-search").value.trim().toLowerCase();
+  root.replaceChildren();el("version-count").textContent=String(manifest?.entries.length||0);
+  const groups=[["main","稳定版本"],["pr","进行中的 PR"],["merged_pr","已合并 PR"],["tag","里程碑"]];
+  for(const [kind,title] of groups){
+    const heading=document.createElement("div");heading.className="section-heading";heading.textContent=title;
+    const entries=manifest.entries.filter(e=>e.kind===kind&&(!search||(e.title+" "+e.id).toLowerCase().includes(search)));
+    if(!entries.length){if(search)continue;root.append(heading);const msg=document.createElement("p");msg.className="hint";msg.textContent="暂无版本";root.append(msg);continue;}
+    root.append(heading);
+    for(const e of entries){
+      const b=document.createElement("button");b.className="version-button";b.type="button";b.dataset.version=e.id;b.setAttribute("aria-current",String(e.id===selected));b.textContent=e.title;
+      const small=document.createElement("small");small.textContent=(e.full?.files.diff?"Diff · ":"")+(e.full?.files.base?"双栏 · ":"")+(e.kind==="merged_pr"?"合并前归档":e.draft?"Draft":e.full?"已构建":e.quick?"快速预览":"等待构建");
+      b.append(small);b.addEventListener("click",()=>chooseVersion(e.id));root.append(b);
+    }
+  }
+}
+function renderModes(avail){
+  const root=el("modes");root.replaceChildren();
+  for(const value of Object.keys(labels)){
+    const b=document.createElement("button");b.type="button";b.className="mode-tab";b.dataset.mode=value;b.textContent=labels[value];b.disabled=!avail.includes(value);
+    b.title=b.disabled?(unavailable[value]||"暂无产物"):labels[value];b.setAttribute("aria-pressed",String(mode===value));
+    b.addEventListener("click",()=>{if(mode!==value){savePositions();mode=value;render();}});root.append(b);
+  }
+}
+function setSidebar(open,remember=true){
+  document.body.classList.toggle("sidebar-hidden",!open);el("sidebar-toggle").setAttribute("aria-expanded",String(open));
+  if(remember)safeStore.set("dalunwen-sidebar",open);
+}
+function setZen(on){
+  document.body.classList.toggle("zen",on);el("exit-zen").hidden=!on;el("zen").setAttribute("aria-pressed",String(on));safeStore.set("dalunwen-zen",on);
+}
+function applyTheme(theme){
+  const value=theme==="dark"?"dark":"light";document.documentElement.dataset.theme=value;el("theme").textContent=value==="dark"?"浅色":"深色";safeStore.set("dalunwen-theme",value);
+}
+function setSplit(value){
+  split=Math.max(25,Math.min(75,Number(value)||50));el("panes").style.setProperty("--split",split+"%");
+  const handle=el("panes").querySelector(".splitter");if(handle)handle.setAttribute("aria-valuenow",String(Math.round(split)));
+  safeStore.set("dalunwen-split",split);
+}
+function addSplitter(){
+  const h=document.createElement("div");h.className="splitter";h.tabIndex=0;h.setAttribute("role","separator");h.setAttribute("aria-label","调整双栏宽度");h.setAttribute("aria-orientation","vertical");h.setAttribute("aria-valuemin","25");h.setAttribute("aria-valuemax","75");h.setAttribute("aria-valuenow",String(Math.round(split)));
+  h.addEventListener("pointerdown",e=>{e.preventDefault();h.setPointerCapture(e.pointerId);document.body.classList.add("resizing");});
+  h.addEventListener("pointermove",e=>{if(!h.hasPointerCapture(e.pointerId))return;const r=el("panes").getBoundingClientRect();setSplit((e.clientX-r.left)/r.width*100);});
+  h.addEventListener("lostpointercapture",()=>document.body.classList.remove("resizing"));
+  h.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();setSplit(split+(e.key==="ArrowLeft"?-5:5));}});
+  h.addEventListener("dblclick",()=>setSplit(50));el("panes").append(h);
+}
+async function attachSync(record){
+  try{
+    const a=record.frame.contentWindow.PDFViewerApplication;if(!a)return;await a.initializedPromise;
+    const follow=(kind)=>{
+      if(syncBusy||!el("sync").checked||frames.length!==2||!frames.includes(record))return;
+      try{
+        const other=frames.find(f=>f!==record)?.frame.contentWindow.PDFViewerApplication;
+        if(!other?.pdfDocument||!a.pdfDocument)return;
+        syncBusy=true;
+        if(kind==="page"){const n=Math.min(a.pdfViewer.currentPageNumber,other.pdfDocument.numPages);if(other.pdfViewer.currentPageNumber!==n)other.pdfViewer.currentPageNumber=n;}
+        else{const z=a.pdfViewer.currentScaleValue;if(z&&other.pdfViewer.currentScaleValue!==z)other.pdfViewer.currentScaleValue=z;}
+      }catch(_){}finally{syncBusy=false;}
+    };
+    a.eventBus.on("pagechanging",()=>follow("page"));a.eventBus.on("scalechanging",()=>follow("zoom"));
+  }catch(_){}
+}
+const last=safeStore.get("dalunwen-last");
+if(!query.has("v")&&last?.selected){selected=last.selected;if(!query.has("mode"))mode=last.mode||"auto";}
+el("version-search").addEventListener("input",()=>{if(manifest)renderVersions();});
+el("sidebar-toggle").addEventListener("click",()=>setSidebar(document.body.classList.contains("sidebar-hidden")));
+el("zen").addEventListener("click",()=>setZen(true));el("exit-zen").addEventListener("click",()=>setZen(false));
+window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.body.classList.contains("zen"))setZen(false);});
+el("theme").addEventListener("click",()=>applyTheme(document.documentElement.dataset.theme==="dark"?"light":"dark"));
+el("fullscreen").addEventListener("click",async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(_){el("fullscreen").title="浏览器未允许全屏；可使用沉浸模式";}});
+el("reset-split").addEventListener("click",()=>setSplit(50));
+el("sync").checked=safeStore.get("dalunwen-sync")===true;
+el("sync").addEventListener("change",()=>safeStore.set("dalunwen-sync",el("sync").checked));
+setSplit(safeStore.get("dalunwen-split")||50);
+setSidebar(matchMedia("(max-width:700px)").matches?false:safeStore.get("dalunwen-sidebar")!==false,false);
+applyTheme(safeStore.get("dalunwen-theme")||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light"));
+setZen(safeStore.get("dalunwen-zen")===true);
 el("refresh").addEventListener("click",()=>refresh(true));
 el("auto").checked=safeStore.get("dalunwen-auto")!==false;
 el("auto").addEventListener("change",()=>safeStore.set("dalunwen-auto",el("auto").checked));
