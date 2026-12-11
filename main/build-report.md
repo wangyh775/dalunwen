@@ -1,8 +1,10 @@
 # 论文构建报告
 
-- 构建提交：652c9726eab3077a2a2be167600e49c0b2840775
+- 构建提交：2718e4f0c9b7bf139b6806eb8a62360c8293b47a
 - 统一门禁：success
 - 修订版：skipped（非 PR 不生成）
+- 基线 PDF：skipped
+- 增量步骤：skipped（具体结果见 incremental-status.txt）
 - 修订样式与失败原因见 diff-status.json；图像内容本身不做像素级对照。
 - 字体模式：preview（固定 TeX Gyre Termes + CTeX Fandol）；正式交付用 release，需本地授权字体。
 - 原始 PDF 插图不存在时，使用仓库中的同名 PNG。
