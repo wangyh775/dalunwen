@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-release="__REVIEW_RELEASE__" data-boot="pending">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -51,10 +51,51 @@
         </div>
       </div>
       <p id="notice" class="notice" hidden></p>
+      <div id="startup-fallback" role="status" class="startup-fallback">
+        <strong id="startup-message">正在启动工作台…</strong>
+        <p id="startup-detail">如果无法加载，可以直接阅读已发布的 PDF，或重新加载本页。</p>
+        <div class="fallback-actions"><a href="https://github.com/wangyh775/dalunwen/blob/preview/main/thesis.pdf">打开 main PDF（GitHub） ↗</a><a href="./pdf/main/full/thesis.pdf">直接打开站点 PDF ↗</a><a href="https://github.com/wangyh775/dalunwen/actions">构建与部署日志 ↗</a><a id="hard-reload" href="./?v=main&amp;mode=auto">重新加载</a></div>
+        <p class="hint">工作台版本：<code id="release-id">__REVIEW_RELEASE__</code></p>
+      </div>
       <section id="panes" class="panes" aria-label="PDF 阅读区"></section>
       <noscript>请启用 JavaScript 使用阅读器。</noscript>
     </main>
   </div>
   <button id="exit-zen" hidden title="退出沉浸模式（Esc）">退出沉浸 · Esc</button>
+  <script>
+    (() => {
+      const root = document.documentElement;
+      const fallback = document.getElementById("startup-fallback");
+      const message = document.getElementById("startup-message");
+      const detail = document.getElementById("startup-detail");
+      const reload = document.getElementById("hard-reload");
+      const url = new URL(location.href);
+      url.searchParams.set("reload", Date.now().toString());
+      reload.href = url.href;
+      window.reviewBootFailure = function (reason) {
+        root.dataset.boot = "failed";
+        fallback.hidden = false;
+        message.textContent = "工作台加载异常";
+        detail.textContent = String(reason).slice(0, 400);
+        const status = document.getElementById("status");
+        if (status) status.textContent = "加载失败，请重试";
+      };
+      window.addEventListener("error", event => {
+        if (root.dataset.boot !== "pending") return;
+        const target = event.target;
+        if (target && target.tagName === "SCRIPT") {
+          window.reviewBootFailure("前端脚本未加载，可能是部署缓存不一致。请重新加载。");
+        } else if (event.message) {
+          window.reviewBootFailure(event.message);
+        }
+      }, true);
+      window.addEventListener("unhandledrejection", event => {
+        if (root.dataset.boot === "pending") window.reviewBootFailure(event.reason || "初始化异常");
+      });
+      setTimeout(() => {
+        if (root.dataset.boot === "pending") window.reviewBootFailure("初始化超过 30 秒。请重试或直接打开 PDF。");
+      }, 30000);
+    })();
+  </script>
 </body>
 </html>
