@@ -2,6 +2,8 @@
 
 基于 Quarto book 的硕士论文写作项目，研究高温 FFF（Fused Filament Fabrication）3D 打印机的控制系统设计。
 
+> 当前正文以 `latex/main.tex` 为准。GitHub 自动编译、在线 PDF 预览和合并门禁配置见 [论文云端构建指南](docs/github_thesis_ci.md)。以下 Quarto 内容为历史流程。
+
 ## 快速开始
 
 ```bash
