@@ -109,8 +109,7 @@ function describe(e,b) {
   if(b?.mode==="quick") warn.push("快速预览仅检查 PDF 与最终编译日志，合并仍须等待 Thesis build gate。");
   if(mode==="previous"||mode==="incremental") warn.push("对照基准为上次成功的完整预览，不是每一次快速预览。");
   if(mode==="compare") warn.push("左右 PDF 对应 PR 固定基线与当前修改版，分页可能不同。");
-  el("notice").hidden=!warn.length;el("notice").textContent=warn.join(" ");
-  if(e.kind==="merged_pr" && e.full?.head!==e.head) warn.push("历史 PDF 是合并前最后成功预览，可能并非最终合并提交。");
+  if(e.kind==="merged_pr" && (!e.full?.head || e.full.head!==e.head)) warn.push("历史 PDF 是合并前最后成功预览，可能并非最终合并提交。");
   el("notice").hidden=!warn.length;el("notice").textContent=warn.join(" ");
   const pr=el("pr-link");pr.hidden=!["pr","merged_pr"].includes(e.kind);if(!pr.hidden)pr.href="https://github.com/"+repo+"/pull/"+e.number;
   const run=el("run-link");run.hidden=!b?.run;if(!run.hidden)run.href="https://github.com/"+repo+"/actions/runs/"+b.run;
@@ -182,13 +181,14 @@ async function refresh(force=false){
   }finally{loading=false;}
 }
 function chooseVersion(id){
-  if(id===selected)return;
+  if(id===selected){if(matchMedia("(max-width:700px)").matches)setSidebar(false);return;}
   savePositions();selected=id;mode="auto";live=null;lastLive=0;
   if(matchMedia("(max-width:700px)").matches)setSidebar(false);
   render();void liveStatus(true);
 }
 function renderVersions(){
   const root=el("versions"),search=el("version-search").value.trim().toLowerCase();
+  const active=document.activeElement?.dataset?.version;
   root.replaceChildren();el("version-count").textContent=String(manifest?.entries.length||0);
   const groups=[["main","稳定版本"],["pr","进行中的 PR"],["merged_pr","已合并 PR"],["tag","里程碑"]];
   for(const [kind,title] of groups){
@@ -202,14 +202,16 @@ function renderVersions(){
       b.append(small);b.addEventListener("click",()=>chooseVersion(e.id));root.append(b);
     }
   }
+  if(active)Array.from(root.querySelectorAll("button")).find(b=>b.dataset.version===active)?.focus({preventScroll:true});
 }
 function renderModes(avail){
-  const root=el("modes");root.replaceChildren();
+  const root=el("modes"),active=document.activeElement?.dataset?.mode;root.replaceChildren();
   for(const value of Object.keys(labels)){
     const b=document.createElement("button");b.type="button";b.className="mode-tab";b.dataset.mode=value;b.textContent=labels[value];b.disabled=!avail.includes(value);
     b.title=b.disabled?(unavailable[value]||"暂无产物"):labels[value];b.setAttribute("aria-pressed",String(mode===value));
     b.addEventListener("click",()=>{if(mode!==value){savePositions();mode=value;render();}});root.append(b);
   }
+  if(active)Array.from(root.querySelectorAll("button")).find(b=>b.dataset.mode===active&&!b.disabled)?.focus({preventScroll:true});
 }
 function setSidebar(open,remember=true){
   document.body.classList.toggle("sidebar-hidden",!open);el("sidebar-toggle").setAttribute("aria-expanded",String(open));

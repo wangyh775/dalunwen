@@ -74,6 +74,42 @@ class SiteTests(unittest.TestCase):
         self.assertFalse(any(self.out.rglob("build-report.md")))
         self.assertFalse((self.out / "pdf/pr-99").exists())
 
+    def test_merged_history_retains_diff_and_exact_baseline(self):
+        self.build("pr/3")
+        self.build("pr/2", files=("thesis.pdf","thesis-diff.pdf","base.pdf"))
+        self.build("quick/2", mode="quick")
+        self.build("pr/99")
+        self.prs.append({"number": 2, "title": "Merged", "head": B, "base": A,
+                         "merged_at": "2026-12-10T00:00:00Z"})
+        e = next(x for x in self.index()["entries"] if x["id"] == "pr-2")
+        self.assertEqual(e["kind"], "merged_pr")
+        self.assertEqual(set(e["full"]["files"]), {"full","diff","base"})
+        self.assertNotIn("quick", e)
+        self.assertFalse((self.out / "pdf/pr-99").exists())
+
+    def test_merged_limit_and_missing_build(self):
+        for n in range(10, 23):
+            self.prs.append({"number": n, "title": str(n), "head": B, "base": A,
+                             "merged_at": f"2026-12-{n:02d}T00:00:00Z"})
+            if n != 22:
+                self.build(f"pr/{n}")
+        data = self.index()
+        ids = [e["number"] for e in data["entries"] if e["kind"] == "merged_pr"]
+        self.assertEqual(ids, list(range(21, 11, -1)))
+
+    def test_history_budget_preserves_active_and_tags(self):
+        from unittest.mock import patch
+        self.build("pr/3")
+        self.build("pr/2")
+        self.build("tags/v1.0")
+        self.prs.append({"number": 2, "title": "Merged", "head": B, "base": A,
+                         "merged_at": "2026-12-10T00:00:00Z"})
+        with patch("build_review_site.HISTORY_BUDGET", 1):
+            ids = [e["id"] for e in self.index()["entries"]]
+        self.assertIn("pr-3", ids)
+        self.assertIn("tag-v1.0", ids)
+        self.assertNotIn("pr-2", ids)
+
     def test_bad_pdf_and_inconsistent_metadata_fail(self):
         target = self.build("pr/3")
         (target / "thesis.pdf").write_text("not a pdf")
