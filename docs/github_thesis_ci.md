@@ -1,15 +1,15 @@
-# 论文云端构建与私有预览
+# 论文云端构建与在线预览
 
 ## 日常使用
 
-向 main 提交 PR 后，Thesis CI 自动运行。通过 PR 的 Checks / Actions 查看日志；自动评论提供完整 PDF、可用时的 latexdiff PDF，以及 30 天下载包。main 合并后更新 preview 分支的 main/thesis.pdf。推送 v* 标签（例如 v0.9.0）后，将对应 PDF 长期归档在 preview 的 tags/<标签>/thesis.pdf。也可以手动运行 Actions。PR 使用 GitHub 生成的合并测试提交，确保预览对应合并后的内容。
+向 main 提交 PR 后，Thesis CI 自动运行。通过 PR 的 Checks / Actions 查看日志；自动评论提供完整 PDF、可用时的 latexdiff PDF，以及 30 天下载包。main 合并后更新 preview 分支的 main/thesis.pdf。推送简单的 v* 标签（例如 v0.9.0，不含斜杠）后，将对应 PDF 长期归档在 preview 的 tags/<标签>/thesis.pdf。也可以手动运行 Actions。PR 使用 GitHub 生成的合并测试提交，确保预览对应合并后的内容。
 
 - 最新合并版：https://github.com/wangyh775/dalunwen/blob/preview/main/thesis.pdf
 - PR 预览：preview 分支 pr/<PR 编号>/thesis.pdf，报告中的链接固定到发布提交，便于复核。
-- 修订版：thesis-diff.pdf，使用 PR 基线与合并测试提交的 LaTeX 展开文件生成。复杂宏、图表和引用变动可能令 latexdiff 无法编译；失败不会阻止完整论文审阅，但会记录日志。
+- 修订版：thesis-diff.pdf，使用 PR 基线与合并测试提交的 LaTeX 展开文件生成。先用 UNDERLINE 下划线/删除线样式，失败再用 CFONT 字体颜色样式；保留两次日志及 diff-status.json，明确最终样式。图像文件的像素变化不做标记，旧图删除、复杂公式、宏、引文仍可能导致失败；失败不会阻止完整版审阅，且绝不以普通 PDF 冒充修订版。
 - 构建包：完整 PDF、成功生成的修订版、构建报告、门禁 JSON、日志及 PDF 审计（如生成）。
-- 不使用公开 Pages 或外部存储。仓库必须保持 private；发布前再次检查。只有同仓库 PR 才允许发布或评论，编译任务只有只读权限。
-- preview 分支只保存构建产物，不是正文来源；请勿在其中写作。发布用普通推送并重试并发冲突。30 天针对 Actions artifacts；preview 的历史与标签归档并不自动删除。历史会增加仓库体积，必要时另行制定清理策略，禁止擅自改写历史。
+- 不启用 Pages，不向外部服务上传。支持 public 和 private；可见性跟随仓库，公开仓库的源码、PDF、历史、日志及构建产物可能被外部访问。发布期间仓库可见性变化时停止发布。仅同仓库 PR 可发布或评论；fork PR 只在 GitHub 托管环境执行只读构建，不给发布任务写权限，不使用 pull_request_target。写权限任务不 checkout 或执行论文代码，仅复制 PDF、报告。Actions 固定至提交 SHA。
+- preview 分支只保存构建产物，不是正文来源；请勿在其中写作。发布用普通推送并重试并发冲突，PR 的 head/base、main、标签在每次尝试和实际推送前检查是否仍匹配；过时任务跳过。每个目录记录 source-commit.txt，标签归档不得覆盖不同源提交（同一标签重跑保留原 PDF）。该机制不是跨 API 原子事务，极短竞态仍可能出现，后续构建刷新 PR/main。30 天针对 Actions artifacts；preview 的历史与标签归档并不自动删除。历史会增加仓库体积，必要时另行制定清理策略，禁止擅自改写历史。
 
 ## 首次启用必做：合并门禁
 
@@ -25,4 +25,4 @@
 
 云端调用现有 Python 门禁（SSOT、引用、latexmk、最终日志）和单元测试，避免 Windows 专属的绝对路径。PDF 审计作为构建步骤，结构检查不是人工排版审阅。云端 Linux 缺少 Times New Roman 时使用 TeX Gyre Termes，CTeX 默认选择 Linux 中文字体；学校正式稿继续在具有授权宋体和 Times New Roman 的本地环境编译。七处原有显式 PDF 插图改为不带扩展名，优先使用 PDF，否则采用已有 PNG。没有将位图包装成矢量图，也不修改实验数据。
 
-本地流程保持不变，见 docs/build_hook.md。仓库未配置 GitHub Pages，且不应将私有论文公开部署。
+本地流程保持不变，见 docs/build_hook.md。新增 texlive-plain-generic（提供 ulem.sty），UTF-8 显式编码、两种修订样式和中文多文件真实编译冒烟测试，以及工作流权限、固定 SHA、保留期限和 Bash 语法回归检查。最终仍需人工审读 PDF。GitHub Pages 未启用。
