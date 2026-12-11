@@ -113,6 +113,8 @@ uv run --with nicegui python scripts/ssot_web.py  # 启动 Web 可视化表格�
 
 ## 6. 参考文献规范 (GB/T 7714-2015 顺序编码制)
 
+- **Zotero 单一来源**：`latex/references.bib` 由用户本地 Zotero 导出并纳入 Git，智能体不得擅自修改、重排或覆盖其元数据及引用键。新增文献先核对 DOI、作者、题名和来源，记录待导入清单，用户在 Zotero 导入并重新导出后提交；缺少键时不以虚构条目通过检查。保持引用键稳定，避免导出覆盖并发修改。
+
 ### 6.1 宏包与底层配置
 - **标准版本**：统一采用 TeX Live 内置官方权威宏包 `biblatex-gb7714-2015`（顺序编码制）。
 - **编译后端**：必须配置 `backend=biber`，禁止使用老旧的 `bibtex` 后端。

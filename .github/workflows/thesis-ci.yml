@@ -67,11 +67,66 @@ jobs:
           git worktree add --detach "$old" "$BASE_SHA"
           trap 'git worktree remove --force "$old"' EXIT
           python scripts/quality-checks/build_thesis_diff.py "$old/latex" latex
+      - name: 生成精确 PR 基线 PDF
+        id: baseline
+        if: github.event_name == 'pull_request' && steps.gate.outcome == 'success'
+        continue-on-error: true
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/thesis-compare-base"
+          git worktree add --detach "$old" "$BASE_SHA"
+          trap 'git worktree remove --force "$old"' EXIT
+          mkdir -p latex/build/compare
+          (cd "$old/latex" && latexmk -xelatex -halt-on-error main.tex) > latex/build/compare/base.log 2>&1
+          python scripts/quality-checks/check_preview_pdf.py "$old/latex/build/main.pdf" "$old/latex/build/main.log"
+          cp "$old/latex/build/main.pdf" latex/build/compare/base.pdf
+      - name: 生成相对于上次完整预览的增量对照
+        id: incremental
+        if: github.event_name == 'pull_request' && steps.gate.outcome == 'success' && github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p latex/build/compare
+          out="$PWD/latex/build/compare"
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          if ! git fetch --no-tags origin refs/heads/preview; then
+            echo "No accessible preview branch" > "$out/incremental-status.txt"
+            exit 0
+          fi
+          prev="$(git show "FETCH_HEAD:pr/$PR_NUMBER/source-commit.txt" 2>/dev/null || true)"
+          if ! [[ "$prev" =~ ^[0-9a-f]{40}$ ]] || [ "$prev" = "$SOURCE_SHA" ]; then
+            echo "No distinct previous full preview" > "$out/incremental-status.txt"
+            exit 0
+          fi
+          git show "FETCH_HEAD:pr/$PR_NUMBER/thesis.pdf" > "$out/previous.tmp"
+          test "$(head -c 5 "$out/previous.tmp")" = "%PDF-"
+          mv "$out/previous.tmp" "$out/previous.pdf"
+          printf '%s\n' "$prev" > "$out/previous-source.txt"
+          if ! git cat-file -e "$prev^{commit}" 2>/dev/null; then
+            if ! git fetch --no-tags origin "$prev"; then
+              echo "Previous PDF available; source commit not fetchable" > "$out/incremental-status.txt"
+              exit 0
+            fi
+          fi
+          old="$RUNNER_TEMP/thesis-previous"
+          git worktree add --detach "$old" "$prev"
+          trap 'git worktree remove --force "$old"' EXIT
+          echo "Incremental diff attempted; inspect diff-status.json" > "$out/incremental-status.txt"
+          python scripts/quality-checks/build_thesis_diff.py "$old/latex" latex --output-dir "$out/incremental"
+          cp "$out/incremental/thesis-diff.pdf" "$out/incremental.pdf"
+          echo "Incremental diff available" > "$out/incremental-status.txt"
       - name: 汇总 PDF 与构建报告
         if: always()
         env:
           GATE: ${{ steps.gate.outcome }}
           DIFF: ${{ steps.diff.outcome }}
+          BASELINE: ${{ steps.baseline.outcome }}
+          INCREMENTAL: ${{ steps.incremental.outcome }}
         run: |
           mkdir -p latex/build/ci-artifacts
           out=latex/build/ci-artifacts
@@ -80,6 +135,12 @@ jobs:
           fi
           if [ "$DIFF" = success ] && [ -s latex/build/diff/thesis-diff.pdf ]; then
             cp latex/build/diff/thesis-diff.pdf "$out/thesis-diff.pdf"
+          fi
+          for name in base.pdf previous.pdf previous-source.txt incremental.pdf incremental-status.txt base.log; do
+            [ ! -f "latex/build/compare/$name" ] || cp "latex/build/compare/$name" "$out/"
+          done
+          if [ -f latex/build/compare/incremental/diff-status.json ]; then
+            cp latex/build/compare/incremental/diff-status.json "$out/incremental-diff-status.json"
           fi
           for f in latex/build/build_verification.json latex/build/repository-check.json latex/build/build_verification_console.log latex/build/main.log latex/build/audit/audit.json latex/build/diff/diff-status.json; do
             [ ! -f "$f" ] || cp "$f" "$out/"
@@ -93,6 +154,8 @@ jobs:
             echo "- 构建提交：$GITHUB_SHA"
             echo "- 统一门禁：$GATE"
             echo "- 修订版：$DIFF（非 PR 不生成）"
+            echo "- 基线 PDF：$BASELINE"
+            echo "- 增量步骤：$INCREMENTAL（具体结果见 incremental-status.txt）"
             echo '- 修订样式与失败原因见 diff-status.json；图像内容本身不做像素级对照。'
             echo '- 字体模式：preview（固定 TeX Gyre Termes + CTeX Fandol）；正式交付用 release，需本地授权字体。'
             echo '- 原始 PDF 插图不存在时，使用仓库中的同名 PNG。'
@@ -146,9 +209,16 @@ jobs:
           test -s artifacts/thesis.pdf
           test "$(head -c 5 artifacts/thesis.pdf)" = "%PDF-"
           test "$(stat -c %s artifacts/thesis.pdf)" -le 104857600
-          if [ -f artifacts/thesis-diff.pdf ]; then
-            test "$(head -c 5 artifacts/thesis-diff.pdf)" = "%PDF-"
-            test "$(stat -c %s artifacts/thesis-diff.pdf)" -le 104857600
+          for name in thesis-diff.pdf base.pdf previous.pdf incremental.pdf; do
+            if [ -f "artifacts/$name" ]; then
+              test ! -L "artifacts/$name"
+              test "$(head -c 5 "artifacts/$name")" = "%PDF-"
+              test "$(stat -c %s "artifacts/$name")" -le 104857600
+            fi
+          done
+          test ! -L artifacts/thesis.pdf
+          if [ -f artifacts/previous.pdf ]; then
+            [[ "$(cat artifacts/previous-source.txt)" =~ ^[0-9a-f]{40}$ ]]
           fi
           if [ -n "$PR_NUMBER" ]; then
             [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
@@ -206,13 +276,19 @@ jobs:
               test "$(cat "$target/source-commit.txt")" = "$SOURCE_SHA"
             else
               mkdir -p "$target"
-              rm -f "$target/thesis-diff.pdf"
+              rm -f "$target/thesis-diff.pdf" "$target/base.pdf" "$target/previous.pdf" "$target/previous-source.txt" "$target/incremental.pdf"
               cp ../artifacts/thesis.pdf "$target/thesis.pdf"
               cp ../artifacts/build-report.md "$target/build-report.md"
               printf '%s\n' "$SOURCE_SHA" > "$target/source-commit.txt"
               if [ -f ../artifacts/thesis-diff.pdf ]; then
                 cp ../artifacts/thesis-diff.pdf "$target/thesis-diff.pdf"
               fi
+              if [ -n "$PR_NUMBER" ]; then
+                for name in base.pdf previous.pdf previous-source.txt incremental.pdf; do
+                  [ ! -f "../artifacts/$name" ] || cp "../artifacts/$name" "$target/$name"
+                done
+              fi
+              python3 -c 'import json,os; from datetime import datetime,timezone; print(json.dumps({"schema":1,"mode":"full","source":os.environ["SOURCE_SHA"],"head":os.environ.get("HEAD_SHA",""),"base":os.environ.get("BASE_SHA",""),"run":os.environ.get("GITHUB_RUN_ID",""),"built_at":datetime.now(timezone.utc).isoformat()}))' > "$target/build-meta.json"
               git add -A -- "$target"
               if ! git diff --cached --quiet; then
                 git commit -m "preview: $target ($SOURCE_SHA)"
@@ -275,6 +351,9 @@ jobs:
             [ -z "$PDF_URL" ] || echo "- [在线阅读完整论文]($PDF_URL)"
             [ -z "$DIFF_URL" ] || echo "- [在线阅读修订对照版]($DIFF_URL)"
             [ -n "$DIFF_URL" ] || echo '- 修订版未发布；请查看构建报告与日志。'
+            if [ -n "$PDF_URL" ] && [ "$(gh api "repos/$REPO" --jq .has_pages)" = true ]; then
+              echo "- [论文在线审阅站](https://${REPO%%/*}.github.io/${REPO#*/}/?v=pr-$PR_NUMBER)"
+            fi
             echo
             echo '云端字体可能与本地不同；审阅后再合并。'
           } > report.md

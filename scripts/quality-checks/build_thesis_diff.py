@@ -12,9 +12,9 @@ from thesis_build_gate import log_errors
 STYLES = ("UNDERLINE", "CFONT")
 
 
-def build_diff(old: Path, new: Path) -> dict:
+def build_diff(old: Path, new: Path, output_dir: Path | None = None) -> dict:
     old, new = old.resolve(), new.resolve()
-    out = new / "build" / "diff"
+    out = output_dir.resolve() if output_dir else new / "build" / "diff"
     out.mkdir(parents=True, exist_ok=True)
     final_pdf = out / "thesis-diff.pdf"
     final_pdf.unlink(missing_ok=True)
@@ -75,7 +75,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("old_latex", type=Path)
     parser.add_argument("new_latex", type=Path)
+    parser.add_argument("--output-dir", type=Path)
     args = parser.parse_args()
-    result = build_diff(args.old_latex, args.new_latex)
+    result = build_diff(args.old_latex, args.new_latex, args.output_dir)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     raise SystemExit(0 if result["ok"] else 1)

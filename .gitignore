@@ -61,3 +61,7 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# GitHub Pages 本地构建产物
+/_site/
+/site-preview/
