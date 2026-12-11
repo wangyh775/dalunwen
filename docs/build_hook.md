@@ -1,5 +1,7 @@
 # 论文编译验证钩子
 
+本文件的 Codex Stop 钩子及 PowerShell 示例仅适用于实际具备对应工具链和授权的本地环境；不是所有智能体的强制生命周期接口。仅远程 API 的智能体应核验当前提交的完整 GitHub Actions 门禁；隔离 checkout 可以运行可用的统一构建入口，但不声称验证了用户本机。见 [本地工作流](local_workflow.md) 与 [远程工作流](remote_workflow.md)。
+
 ## 触发与检查
 
 使用项目级Codex `Stop`事件，在一轮工作准备结束时核对论文输入的内容指纹。输入包含LaTeX源码、参考文献、样式、引用图片、SSOT及验证脚本。输入与PDF、日志均与上次通过记录一致时跳过；首次运行或输入/输出变化时执行检查。
@@ -27,7 +29,7 @@ SSOT 校验或宏同步失败、引用缺失、构建失败、最终日志存在
 
 ## 配置与启用
 
-本机配置已写入`.codex/hooks.json`。该目录当前被项目Git忽略，配置模板另存为`docs/codex_hooks.example.json`，便于迁移；模板不能直接覆盖已有钩子，应合并Stop条目。Windows 入口不再绑定个人绝对 Python 路径；迁移时配置 Python 环境，钩子模板中的项目绝对路径仍需按本机调整。
+.codex/ 配置曾在作者本机写入`.codex/hooks.json`；当前环境须独立核验是否存在和启用。该目录当前被项目Git忽略，配置模板另存为`docs/codex_hooks.example.json`，便于迁移；模板不能直接覆盖已有钩子，应合并Stop条目。Windows 入口不再绑定个人绝对 Python 路径；迁移时配置 Python 环境，钩子模板中的项目绝对路径仍需按本机调整。
 
 官方说明：https://learn.chatgpt.com/docs/hooks
 
