@@ -1,5 +1,6 @@
 """Regression checks for the public/private CI and a real Chinese diff build."""
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import tempfile
@@ -114,10 +115,149 @@ class DiffTests(unittest.TestCase):
         self.assertTrue(result["ok"], result)
         with fitz.open(self.new / "build/diff/thesis-diff.pdf") as doc:
             text = "".join(page.get_text() for page in doc)
-        self.assertIn("old model", text)
-        self.assertIn("new model", text)
+        # Shared words may occur only once in a genuine diff.
+        self.assertIn("old", text)
+        self.assertIn("new", text)
+        self.assertIn("model", text)
+        status_dir = self.new / "build/diff" / result["style"].lower()
+        body = (status_dir / "thesis-diff.tex").read_text(encoding="utf-8").split(r"\begin{document}", 1)[-1]
+        self.assertIn(r"\DIFdel", body)
+        self.assertIn(r"\DIFadd", body)
         self.assertIn("新", text)
         self.assertIn("旧", text)
+
+
+@unittest.skipUnless(os.name != "nt" and shutil.which("git") and shutil.which("bash"),
+                     "requires POSIX git and bash")
+class PublisherIntegrationTests(unittest.TestCase):
+    """Run the actual publisher against a temporary bare remote, never GitHub."""
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.remote = self.root / "remote.git"
+        self.source = self.root / "source"
+        self.source.mkdir()
+        self.git("init", "--bare", str(self.remote))
+        self.git("init", "-b", "main", cwd=self.source)
+        self.git("config", "user.name", "test", cwd=self.source)
+        self.git("config", "user.email", "test@example.invalid", cwd=self.source)
+        self.git("commit", "--allow-empty", "-m", "first", cwd=self.source)
+        self.sha = self.git("rev-parse", "HEAD", cwd=self.source).strip()
+        self.git("push", str(self.remote), "main", cwd=self.source)
+        self.git("tag", "-a", "v1.0.0", "-m", "milestone", cwd=self.source)
+        self.git("push", str(self.remote), "refs/tags/v1.0.0", cwd=self.source)
+        stub = self.root / "bin"
+        stub.mkdir()
+        gh = stub / "gh"
+        gh.write_text(
+            "#!/bin/bash\n"
+            "set -eu\n"
+            "if [ \"$1\" = auth ]; then exit 0; fi\n"
+            "if [ \"$1\" = api ]; then\n"
+            "  case \"$2\" in\n"
+            "    repos/test/repo) printf '%s\\n' \"$TEST_PRIVATE\" ;;\n"
+            "    repos/test/repo/pulls/7) printf '%s\\n' \"$TEST_PR\" ;;\n"
+            "    *) exit 2 ;;\n"
+            "  esac\n"
+            "else exit 2; fi\n",
+            encoding="utf-8",
+        )
+        gh.chmod(0o755)
+        self.env = {
+            **os.environ,
+            "PATH": str(stub) + os.pathsep + os.environ["PATH"],
+            "GIT_CONFIG_COUNT": "1",
+            "GIT_CONFIG_KEY_0": "url." + self.remote.as_uri() + ".insteadOf",
+            "GIT_CONFIG_VALUE_0": "https://github.com/test/repo.git",
+            "GIT_ALLOW_PROTOCOL": "file",
+            "GH_TOKEN": "test-only",
+            "REPO": "test/repo",
+            "PR_NUMBER": "7",
+            "HEAD_SHA": self.sha,
+            "BASE_SHA": self.sha,
+            "SOURCE_SHA": self.sha,
+            "GITHUB_SHA": self.sha,
+            "GITHUB_REF_TYPE": "branch",
+            "GITHUB_REF_NAME": "7/merge",
+            "GITHUB_REF": "refs/pull/7/merge",
+            "EXPECTED_PRIVATE": "false",
+            "TEST_PRIVATE": "false",
+            "TEST_PR": "open " + self.sha + " " + self.sha,
+        }
+        workflow = yaml.load((ROOT / ".github/workflows/thesis-ci.yml").read_text(encoding="utf-8"),
+                             Loader=yaml.BaseLoader)
+        self.shell = next(s["run"] for s in workflow["jobs"]["publish"]["steps"] if s.get("id") == "publish")
+        self.count = 0
+
+    def git(self, *args, cwd=None):
+        return subprocess.run(["git", *args], cwd=cwd, text=True, capture_output=True,
+                              check=True).stdout
+
+    def publish(self, pdf=b"%PDF-1.5\noriginal", with_diff=True, **overrides):
+        self.count += 1
+        work = self.root / ("run-" + str(self.count))
+        work.mkdir()
+        art = work / "artifacts"
+        art.mkdir()
+        (art / "thesis.pdf").write_bytes(pdf)
+        (art / "build-report.md").write_text("test report", encoding="utf-8")
+        if with_diff:
+            (art / "thesis-diff.pdf").write_bytes(b"%PDF-1.5\ndiff")
+        out = work / "output"
+        out.touch()
+        env = {**self.env, **overrides, "GITHUB_OUTPUT": str(out),
+               "GITHUB_STEP_SUMMARY": str(work / "summary")}
+        result = subprocess.run(["bash", "-c", self.shell], cwd=work, env=env,
+                                text=True, capture_output=True, timeout=30)
+        return result, out.read_text(encoding="utf-8")
+
+    def preview_head(self):
+        return self.git("--git-dir", str(self.remote), "rev-parse", "refs/heads/preview").strip()
+
+    def file(self, path):
+        return self.git("--git-dir", str(self.remote), "show", "preview:" + path)
+
+    def test_public_and_private_pr_stale_and_diff_cleanup(self):
+        result, links = self.publish()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("/pr/7/thesis.pdf", links)
+        self.assertIn("/pr/7/thesis-diff.pdf", links)
+        self.assertEqual(self.file("pr/7/source-commit.txt").strip(), self.sha)
+        before = self.preview_head()
+        result, links = self.publish(TEST_PR="open " + "a"*40 + " " + self.sha)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(links, "")
+        self.assertEqual(self.preview_head(), before)
+        result, links = self.publish(EXPECTED_PRIVATE="true", TEST_PRIVATE="true", with_diff=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("diff_url=", links)
+        tree = self.git("--git-dir", str(self.remote), "ls-tree", "-r", "--name-only", "preview")
+        self.assertNotIn("pr/7/thesis-diff.pdf", tree)
+
+    def test_main_and_annotated_tag_archive_are_independent(self):
+        result, links = self.publish(PR_NUMBER="", GITHUB_REF_TYPE="branch",
+                                     GITHUB_REF_NAME="main", GITHUB_REF="refs/heads/main",
+                                     with_diff=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("/main/thesis.pdf", links)
+        tags = dict(PR_NUMBER="", GITHUB_REF_TYPE="tag", GITHUB_REF_NAME="v1.0.0",
+                    GITHUB_REF="refs/tags/v1.0.0")
+        result, links = self.publish(with_diff=False, **tags)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("/tags/v1.0.0/thesis.pdf", links)
+        before = self.preview_head()
+        result, links = self.publish(pdf=b"%PDF-1.5\nrecompiled", with_diff=False, **tags)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.preview_head(), before)
+        self.assertIn("original", self.file("tags/v1.0.0/thesis.pdf"))
+        self.git("commit", "--allow-empty", "-m", "second", cwd=self.source)
+        new = self.git("rev-parse", "HEAD", cwd=self.source).strip()
+        self.git("tag", "-f", "v1.0.0", cwd=self.source)
+        self.git("push", "--force", str(self.remote), "refs/tags/v1.0.0", cwd=self.source)
+        result, _ = self.publish(with_diff=False, SOURCE_SHA=new, GITHUB_SHA=new, **tags)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.preview_head(), before)
 
 
 if __name__ == "__main__":
