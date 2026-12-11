@@ -73,16 +73,31 @@ def main():
                 page.wait_for_function("document.querySelectorAll('iframe').length===2")
                 page.wait_for_function("() => document.querySelectorAll('iframe')[1]?.contentWindow.PDFViewerApplication?.pdfViewer?.currentPageNumber === 2", timeout=30000)
                 # Full-height layout, resizable split and optional synchronization.
-                assert page.locator("iframe").first.bounding_box()["height"] >= 740
+                # Measure the real layout, including the warning bar and PDF title.
+                metrics = page.evaluate("""() => {
+                    const rect = s => document.querySelector(s).getBoundingClientRect();
+                    return {viewport: innerHeight, iframe: rect('iframe').height,
+                            bottom: rect('iframe').bottom, panes: rect('#panes').height,
+                            title: rect('.pane-title').height, header: rect('.masthead').height,
+                            metadata: rect('.workspace-bar').height, toolbar: rect('.toolbar').height,
+                            notice: rect('#notice').height};
+                }""")
+                print("Desktop layout:", metrics)
+                assert metrics["iframe"] >= 740, metrics
+                assert abs(metrics["bottom"] - metrics["viewport"]) <= 2, metrics
+                assert abs(metrics["iframe"] + metrics["title"] - metrics["panes"]) <= 2, metrics
                 handle = page.get_by_role("separator")
                 handle.focus()
                 handle.press("ArrowRight")
                 assert handle.get_attribute("aria-valuenow") == "55"
                 page.locator("#reset-split").click()
                 assert handle.get_attribute("aria-valuenow") == "50"
-                page.locator("#sync").check()
+                page.wait_for_function("Array.from(document.querySelectorAll('iframe')).every(f=>f.contentWindow.PDFViewerApplication?.pdfDocument?.numPages===2)")
+                page.evaluate("document.querySelectorAll('iframe')[0].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber=1")
                 page.evaluate("document.querySelectorAll('iframe')[1].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber=1")
-                page.wait_for_function("document.querySelectorAll('iframe')[0].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber===1")
+                page.locator("#sync").check()
+                page.evaluate("document.querySelectorAll('iframe')[1].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber=2")
+                page.wait_for_function("document.querySelectorAll('iframe')[0].contentWindow.PDFViewerApplication.pdfViewer.currentPageNumber===2")
                 page.locator("#sync").uncheck()
                 page.locator("#sidebar-toggle").click()
                 assert not page.locator("#sidebar").is_visible()
